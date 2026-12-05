@@ -7,6 +7,7 @@ import colorsys
 # ==========================================
 INPUT_DIR = r"input_sprites"          # <-- Put your input folder path here
 OUTPUT_DIR = r"graphics/pokemon/torterra/ancestral"  # <-- Final sprites & .pal files save here
+SHINY_HUE_SHIFT = 0.18  # Hue shift for shiny palette (0.0-1.0)
 
 FILES = {
     "front": "front.png",
@@ -51,7 +52,7 @@ def make_shiny(img):
             if a > 0:
                 h, s, v = colorsys.rgb_to_hsv(r/255, g/255, b/255)
                 if s > 0.35 and v > 0.25:
-                    h = (h + 0.55) % 1.0
+                    h = (h + SHINY_HUE_SHIFT) % 1.0
                     nr, ng, nb = colorsys.hsv_to_rgb(h, s, v)
                     pixels[x, y] = (int(nr*255), int(ng*255), int(nb*255), a)
     return shiny
@@ -114,7 +115,7 @@ front_sheet.paste(f2, (0, 64))
 # Export Normal PNGs + normal.pal
 finalize_gba_sheet(
     [front_sheet, bk],
-    ["normal_front.png", "normal_back.png"],
+    ["anim_front.png", "back.png"],
     [(64, 128), (64, 64)],
     pal_filename="normal.pal"
 )
