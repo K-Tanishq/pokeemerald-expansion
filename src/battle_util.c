@@ -6041,7 +6041,7 @@ static bool32 IsBattlerUngroundedByAbilityItemOrEffect(enum BattlerId battler, e
         return TRUE;
     if (holdEffect == HOLD_EFFECT_AIR_BALLOON)
         return TRUE;
-    if (ability == ABILITY_LEVITATE || ability == ABILITY_EELEVATE)
+    if (ability == ABILITY_LEVITATE || ability == ABILITY_EELEVATE || ability == ABILITY_CLOUD_SOVEREIGN)
         return TRUE;
     return FALSE;
 }
@@ -7414,7 +7414,8 @@ uq4_12_t GetSameTypeAttackBonusModifier(struct DamageContext *ctx)
         if ((IS_BATTLER_OF_TYPE(ctx->battlerAtk, ctx->moveType) && ctx->move != MOVE_STRUGGLE)
          || (gBattleStruct->pledgeState == PLEDGE_COMBO_ATTACK && IS_BATTLER_OF_TYPE(GetPartnerBattler(ctx->battlerAtk), ctx->moveType)))
         {
-            return ctx->abilities[ctx->battlerAtk] == ABILITY_ADAPTABILITY ? UQ_4_12(2.0) : UQ_4_12(1.5);
+            return (ctx->abilities[ctx->battlerAtk] == ABILITY_ADAPTABILITY
+                 || ctx->abilities[ctx->battlerAtk] == ABILITY_CLOUD_SOVEREIGN) ? UQ_4_12(2.0) : UQ_4_12(1.5);
         }
     }
 
@@ -8360,7 +8361,7 @@ static inline uq4_12_t CalcTypeEffectivenessMultiplierInternal(struct DamageCont
         && !(ctx->holdEffects[ctx->battlerDef] == HOLD_EFFECT_RING_TARGET && IS_BATTLER_OF_TYPE(ctx->battlerDef, TYPE_FLYING) && !IsBattlerUngroundedByAbilityItemOrEffect(ctx->battlerDef, ctx->abilities[ctx->battlerDef], ctx->holdEffects[ctx->battlerDef])))
     {
         modifier = UQ_4_12(0.0);
-        if (ctx->updateFlags && (ctx->abilities[ctx->battlerDef] == ABILITY_LEVITATE || ctx->abilities[ctx->battlerDef] == ABILITY_EELEVATE))
+        if (ctx->updateFlags && (ctx->abilities[ctx->battlerDef] == ABILITY_LEVITATE || ctx->abilities[ctx->battlerDef] == ABILITY_EELEVATE || ctx->abilities[ctx->battlerDef] == ABILITY_CLOUD_SOVEREIGN))
         {
             gBattleStruct->moveResultFlags[ctx->battlerDef] |= (MOVE_RESULT_MISSED | MOVE_RESULT_DOESNT_AFFECT_FOE);
             gLastUsedAbility = ctx->abilities[ctx->battlerDef];
@@ -8486,7 +8487,7 @@ uq4_12_t CalcPartyMonTypeEffectivenessMultiplier(enum Move move, enum Species sp
             MulByTypeEffectiveness(&ctx, &modifier, GetSpeciesType(speciesDef, 1));
 
         if (ctx.moveType == TYPE_GROUND
-         && (abilityDef == ABILITY_LEVITATE || abilityDef == ABILITY_EELEVATE)
+         && (abilityDef == ABILITY_LEVITATE || abilityDef == ABILITY_EELEVATE || abilityDef == ABILITY_CLOUD_SOVEREIGN)
          && !(gFieldStatuses & STATUS_FIELD_GRAVITY))
             modifier = UQ_4_12(0.0);
         if (abilityDef == ABILITY_WONDER_GUARD && modifier <= UQ_4_12(1.0) && GetMovePower(move) != 0)
@@ -8624,6 +8625,7 @@ bool32 DoesSpeciesUseHoldItemToChangeForm(enum Species species, enum Item heldIt
         case FORM_CHANGE_BATTLE_MEGA_EVOLUTION_ITEM:
         case FORM_CHANGE_BATTLE_PRIMAL_REVERSION:
         case FORM_CHANGE_BATTLE_ULTRA_BURST:
+        case FORM_CHANGE_BATTLE_ANCESTRAL_RESONANCE:
         case FORM_CHANGE_ITEM_HOLD:
         case FORM_CHANGE_BEGIN_BATTLE:
             if (formChanges[i].param1 == heldItemId)
@@ -8710,6 +8712,27 @@ bool32 CanUltraBurst(enum BattlerId battler)
     return FALSE;
 }
 
+bool32 CanAncestralResonance(enum BattlerId battler)
+{
+    if (HasTrainerUsedGimmick(battler, GIMMICK_ANCESTRAL))
+        return FALSE;
+
+    if (GetActiveGimmick(battler) != GIMMICK_NONE)
+        return FALSE;
+
+    if (gBattleMons[battler].volatiles.semiInvulnerable == STATE_SKY_DROP_TARGET)
+        return FALSE;
+
+    enum Ability ability = GetBattlerAbility(battler);
+
+    if (GetBattleFormChangeTargetSpecies(battler, FORM_CHANGE_BATTLE_ANCESTRAL_RESONANCE, ability) == gBattleMons[battler].species)
+        return FALSE;
+
+    CheckAncestralResonanceHpUnlock(battler);
+
+    return gBattleStruct->gimmick.ancestralResonanceUnlocked[GetBattlerTrainer(battler)][gBattlerPartyIndexes[battler]];
+}
+
 void ActivateMegaEvolution(enum BattlerId battler)
 {
     enum Ability ability = GetBattlerAbility(battler);
@@ -8736,6 +8759,16 @@ void ActivateUltraBurst(enum BattlerId battler)
     SetGimmickAsActivated(battler, GIMMICK_ULTRA_BURST);
     TryBattleFormChange(battler, FORM_CHANGE_BATTLE_ULTRA_BURST, ability);
     BattleScriptPushCursorAndCallback(BattleScript_UltraBurst);
+}
+
+void ActivateAncestralResonance(enum BattlerId battler)
+{
+    enum Ability ability = GetBattlerAbility(battler);
+    gLastUsedItem = gBattleMons[battler].item;
+    SetActiveGimmick(battler, GIMMICK_ANCESTRAL);
+    SetGimmickAsActivated(battler, GIMMICK_ANCESTRAL);
+    TryBattleFormChange(battler, FORM_CHANGE_BATTLE_ANCESTRAL_RESONANCE, ability);
+    BattleScriptPushCursorAndCallback(BattleScript_AncestralResonance);
 }
 
 bool32 IsBattlerMegaEvolved(enum BattlerId battler)
@@ -9848,7 +9881,7 @@ bool32 CanMonParticipateInSkyBattle(struct Pokemon *mon)
     u32 monAbilityNum = GetMonData(mon, MON_DATA_ABILITY_NUM);
     enum Ability ability = GetSpeciesAbility(species, monAbilityNum);
 
-    bool32 hasLevitateAbility = (ability == ABILITY_LEVITATE || ability == ABILITY_EELEVATE);
+    bool32 hasLevitateAbility = (ability == ABILITY_LEVITATE || ability == ABILITY_EELEVATE || ability == ABILITY_CLOUD_SOVEREIGN);
     bool32 isFlyingType = GetSpeciesType(species, 0) == TYPE_FLYING || GetSpeciesType(species, 1) == TYPE_FLYING;
     bool32 monIsValidAndNotEgg = GetMonData(mon, MON_DATA_SANITY_HAS_SPECIES) && !GetMonData(mon, MON_DATA_IS_EGG);
 
@@ -11365,6 +11398,23 @@ struct PartyState *GetBattlerPartyState(enum BattlerId battler)
     return &gBattleStruct->partyState[GetBattlerTrainer(battler)][gBattlerPartyIndexes[battler]];
 }
 
+void UnlockAncestralResonanceForBattler(enum BattlerId battler)
+{
+    if (battler >= gBattlersCount || gBattleStruct->battlerState[battler].notOnField || gSpecialStatuses[battler].attackerInParty)
+        return;
+
+    gBattleStruct->gimmick.ancestralResonanceUnlocked[GetBattlerTrainer(battler)][gBattlerPartyIndexes[battler]] = TRUE;
+}
+
+void CheckAncestralResonanceHpUnlock(enum BattlerId battler)
+{
+    if (battler >= gBattlersCount || gBattleStruct->battlerState[battler].notOnField || gSpecialStatuses[battler].attackerInParty)
+        return;
+
+    if (gBattleMons[battler].hp > 0 && gBattleMons[battler].hp <= gBattleMons[battler].maxHP / 2)
+        gBattleStruct->gimmick.ancestralResonanceUnlocked[GetBattlerTrainer(battler)][gBattlerPartyIndexes[battler]] = TRUE;
+}
+
 void SetValuesOnFaint(enum BattlerId battler)
 {
     gHitMarker |= HITMARKER_FAINTED(battler);
@@ -11374,6 +11424,24 @@ void SetValuesOnFaint(enum BattlerId battler)
 
     if (gBattleStruct->faintCounter[GetBattlerTrainer(battler)] < 255)
         gBattleStruct->faintCounter[GetBattlerTrainer(battler)]++;
+
+    // Unlock Ancestral Resonance for all allies on the fainted battler's side.
+    enum BattleSide faintedSide = GetBattlerSide(battler);
+    enum BattleTrainer faintedTrainer = GetBattlerTrainer(battler);
+    enum PartySlot faintedSlot = gBattlerPartyIndexes[battler];
+    for (enum BattleTrainer trainer = 0; trainer < MAX_BATTLE_TRAINERS; trainer++)
+    {
+        if ((trainer & BIT_SIDE) != faintedSide || !TrainerHasParty(trainer))
+            continue;
+
+        for (enum PartySlot slot = PARTY_SLOT_0; slot < PARTY_SIZE; slot++)
+        {
+            if (trainer == faintedTrainer && slot == faintedSlot)
+                continue;
+            if (GetMonData(&gParties[trainer][slot], MON_DATA_SPECIES) != SPECIES_NONE)
+                gBattleStruct->gimmick.ancestralResonanceUnlocked[trainer][slot] = TRUE;
+        }
+    }
 
     if (IsOnPlayerSide(battler))
     {

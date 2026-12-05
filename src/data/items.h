@@ -7307,6 +7307,24 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_Glimmoranite,
     },
 
+    [ITEM_ANCESTRAL_RELIC] =
+    {
+        .name = ITEM_NAME("Ancestral Relic"),
+        .price = 0,
+        .holdEffect = HOLD_EFFECT_ANCESTRAL_RELIC,
+        .description = COMPOUND_STRING(
+            "An ancient relic\n"
+            "enabling Ancestral\n"
+            "Resonance in battle."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SPECIAL_HELD_ITEM,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 80,
+        .iconPic = gItemIcon_RedOrb,
+        .iconPalette = gItemIconPalette_RedOrb,
+    },
+
 // Gems
 #if I_PRICE >= GEN_9
     #define GEM_PRICE 15000

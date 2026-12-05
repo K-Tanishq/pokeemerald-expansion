@@ -3190,6 +3190,7 @@ static bool32 TryMoveDamageUpdate(struct BattleCalcValues *cv)
 
             gProtectStructs[cv->battlerDef].assuranceDoubled = TRUE;
             gProtectStructs[cv->battlerDef].revengeDoubled |= 1u << cv->battlerAtk;
+            CheckAncestralResonanceHpUnlock(cv->battlerDef);
 
         }
         // Send updated HP
@@ -4501,6 +4502,8 @@ static enum MoveEndResult MoveEndFaintBlock(struct BattleCalcValues *cv)
                 break;
             case FAINT_BLOCK_FAINT_TARGET:
                 SetValuesOnFaint(battlerDef);
+                if (cv->battlerAtk < gBattlersCount && !IsBattlerAlly(cv->battlerAtk, battlerDef))
+                    UnlockAncestralResonanceForBattler(cv->battlerAtk);
                 TryUpdateEvolutionTracker(IF_DEFEAT_X_WITH_ITEMS, 1, MOVE_NONE);
                 BattleScriptCall(BattleScript_FaintBattler);
                 result = MOVEEND_RESULT_RUN_SCRIPT;

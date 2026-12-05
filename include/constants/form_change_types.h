@@ -174,6 +174,9 @@ enum FormChanges
     FORM_CHANGE_DEPOSIT,
     // Form change for Minior, which appears unchanged when encountered in the wild
     FORM_CHANGE_BEGIN_WILD_ENCOUNTER,
+    // Form change that activates when Ancestral Resonance is triggered in battle.
+    // param1: item to hold.
+    FORM_CHANGE_BATTLE_ANCESTRAL_RESONANCE,
 };
 
 #endif // GUARD_CONSTANTS_FORM_CHANGE_TYPES_H

@@ -972,6 +972,7 @@ extern const u8 gBattleAnimGeneral_FocusPunchSetUp[];
 extern const u8 gBattleAnimGeneral_IngrainHeal[];
 extern const u8 gBattleAnimGeneral_WishHeal[];
 extern const u8 gBattleAnimGeneral_MegaEvolution[];
+extern const u8 gBattleAnimGeneral_AncestralResonance[];
 extern const u8 gBattleAnimGeneral_IllusionOff[];
 extern const u8 gBattleAnimGeneral_FormChange[];
 extern const u8 gBattleAnimGeneral_FormChangeInstant[];

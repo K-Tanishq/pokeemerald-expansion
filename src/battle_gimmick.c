@@ -415,6 +415,8 @@ bool32 HasPlayerUnlockedGimmick(enum Gimmick gimmick)
         return CheckBagHasItem(ITEM_DYNAMAX_BAND, 1);
     case GIMMICK_TERA:
         return CheckBagHasItem(ITEM_TERA_ORB, 1);
+    case GIMMICK_ANCESTRAL:
+        return TRUE;
     }
 }
 

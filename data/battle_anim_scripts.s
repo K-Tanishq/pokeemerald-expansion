@@ -28830,6 +28830,9 @@ gBattleAnimGeneral_SlideOffScreen::
 	waitforvisualfinish
 	end
 
+gBattleAnimGeneral_AncestralResonance::
+	goto gBattleAnimGeneral_MegaEvolution
+
 gBattleAnimGeneral_MegaEvolution::
 	createvisualtask AnimTask_BlendParticle, 5, ANIM_TAG_ELECTRICITY, 0, 12, 12, RGB(29, 0, 29)
 	monbg ANIM_ATTACKER

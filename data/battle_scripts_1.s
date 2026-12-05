@@ -2622,6 +2622,20 @@ BattleScript_WishMegaEvolution::
 	printstring STRINGID_FERVENTWISHREACHED
 	goto BattleScript_MegaEvolutionAfterString
 
+BattleScript_AncestralResonance::
+	flushtextbox
+	printstring STRINGID_ANCESTRALRESONANCEREACTING
+	waitmessage B_WAIT_TIME_LONG
+	handleformchange BS_SCRIPTING, 0
+	playanimation BS_SCRIPTING, B_ANIM_ANCESTRAL_RESONANCE
+	waitanimation
+	handleformchange BS_SCRIPTING, 1
+	printstring STRINGID_ANCESTRALRESONANCECOMPLETED
+	waitmessage B_WAIT_TIME_LONG
+	switchinabilities BS_SCRIPTING
+	effectsafterformchange
+	end3
+
 BattleScript_PrimalReversion::
 	flushtextbox
 	handleformchange BS_SCRIPTING, 0

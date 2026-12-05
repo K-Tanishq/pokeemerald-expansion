@@ -104,8 +104,8 @@ bool32 CanDynamax(enum BattlerId battler)
     if (GetActiveGimmick(battler) != GIMMICK_NONE)
         return FALSE;
 
-    // Check if battler is holding a Z-Crystal or Mega Stone.
-    if (!TESTING && (holdEffect == HOLD_EFFECT_Z_CRYSTAL || holdEffect == HOLD_EFFECT_MEGA_STONE))  // tests make this check already
+    // Check if battler is holding a Z-Crystal, Mega Stone, or Ancestral Relic.
+    if (!TESTING && (holdEffect == HOLD_EFFECT_Z_CRYSTAL || holdEffect == HOLD_EFFECT_MEGA_STONE || holdEffect == HOLD_EFFECT_ANCESTRAL_RELIC))  // tests make this check already
         return FALSE;
 
     // TODO: Cannot Dynamax in a Max Raid if you don't have Dynamax Energy.

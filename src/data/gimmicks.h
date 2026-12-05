@@ -60,5 +60,17 @@ const struct GimmickInfo gGimmicksInfo[GIMMICKS_COUNT] =
         .ActivateGimmick = ActivateTera,
         .attackerSlideType = TRAINER_SLIDE_SELF_TERA,
         .opponentSlideType = TRAINER_SLIDE_OPPONENT_TERA,
-    }
+    },
+    [GIMMICK_ANCESTRAL] =
+    {
+        .triggerSheet = &sSpriteSheet_MegaTrigger,
+        .triggerPal = &sSpritePalette_MegaTrigger,
+        .triggerTemplate = &sSpriteTemplate_GimmickTrigger,
+        .indicatorData = sMegaIndicatorGfx,
+        .indicatorPalTag = TAG_MEGA_INDICATOR_PAL,
+        .CanActivate = CanAncestralResonance,
+        .ActivateGimmick = ActivateAncestralResonance,
+        .attackerSlideType = TRAINER_SLIDE_NONE,
+        .opponentSlideType = TRAINER_SLIDE_NONE,
+    },
 };

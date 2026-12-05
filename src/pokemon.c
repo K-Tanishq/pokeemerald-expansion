@@ -6055,6 +6055,7 @@ enum Species GetFormChangeTargetSpecies_Internal(struct FormChangeContext ctx)
         case FORM_CHANGE_BATTLE_MEGA_EVOLUTION_ITEM:
         case FORM_CHANGE_BATTLE_PRIMAL_REVERSION:
         case FORM_CHANGE_BATTLE_ULTRA_BURST:
+        case FORM_CHANGE_BATTLE_ANCESTRAL_RESONANCE:
             if (ctx.heldItem == formChanges[i].param1)
                 targetSpecies = formChanges[i].targetSpecies;
             break;

@@ -905,6 +905,8 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_S]                                    = COMPOUND_STRING("s"),
     [STRINGID_LOSTSOMEOFITSHP]                      = COMPOUND_STRING("{B_ATK_NAME_WITH_PREFIX} lost some of its HP!"),
     [STRINGID_BELCHCANTUSE]                         = COMPOUND_STRING("{B_ATK_NAME_WITH_PREFIX} hasn't eaten any held Berries, so it can't possibly belch!\p"),
+    [STRINGID_ANCESTRALRESONANCEREACTING]           = COMPOUND_STRING("{B_ATK_NAME_WITH_PREFIX}'s {B_LAST_ITEM} is resonating with ancestral power!"),
+    [STRINGID_ANCESTRALRESONANCECOMPLETED]          = COMPOUND_STRING("{B_ATK_NAME_WITH_PREFIX} achieved Ancestral Resonance!"),
 };
 
 const u16 gTrainerUsedItemStringIds[] =

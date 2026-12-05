@@ -101,8 +101,8 @@ bool32 CanTerastallize(enum BattlerId battler)
     if (GetActiveGimmick(battler) != GIMMICK_NONE)
         return FALSE;
 
-    // Check if battler is holding a Z-Crystal or Mega Stone.
-    if (!TESTING && (holdEffect == HOLD_EFFECT_Z_CRYSTAL || holdEffect == HOLD_EFFECT_MEGA_STONE)) // tests make this check already
+    // Check if battler is holding a Z-Crystal, Mega Stone, or Ancestral Relic.
+    if (!TESTING && (holdEffect == HOLD_EFFECT_Z_CRYSTAL || holdEffect == HOLD_EFFECT_MEGA_STONE || holdEffect == HOLD_EFFECT_ANCESTRAL_RELIC)) // tests make this check already
         return FALSE;
 
     // Every check passed!
@@ -160,7 +160,8 @@ uq4_12_t GetTeraMultiplier(struct DamageContext *ctx)
     // Base and Tera type.
     if (ctx->moveType == teraType && IS_BATTLER_OF_BASE_TYPE(ctx->battlerAtk, ctx->moveType))
     {
-        if (ctx->abilities[ctx->battlerAtk] == ABILITY_ADAPTABILITY)
+        if (ctx->abilities[ctx->battlerAtk] == ABILITY_ADAPTABILITY
+         || ctx->abilities[ctx->battlerAtk] == ABILITY_CLOUD_SOVEREIGN)
             return UQ_4_12(2.25);
         else
             return UQ_4_12(2.0);
@@ -168,7 +169,8 @@ uq4_12_t GetTeraMultiplier(struct DamageContext *ctx)
     // Tera type only (Adaptability applies).
     else if (ctx->moveType == teraType && !IS_BATTLER_OF_BASE_TYPE(ctx->battlerAtk, ctx->moveType))
     {
-        if (ctx->abilities[ctx->battlerAtk] == ABILITY_ADAPTABILITY)
+        if (ctx->abilities[ctx->battlerAtk] == ABILITY_ADAPTABILITY
+         || ctx->abilities[ctx->battlerAtk] == ABILITY_CLOUD_SOVEREIGN)
             return UQ_4_12(2.0);
         else
             return UQ_4_12(1.5);

@@ -2562,4 +2562,17 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .name = _("Special Order"),
         .description = COMPOUND_STRING("Unimplemented."),
     },
+
+    [ABILITY_CLOUD_SOVEREIGN] =
+    {
+        .name = _("Cloud Sovereign"),
+        .description = COMPOUND_STRING("Adaptability and Levitate."),
+        .aiRating = 10,
+        .cantBeCopied = TRUE,
+        .cantBeSwapped = TRUE,
+        .cantBeTraced = TRUE,
+        .cantBeSuppressed = TRUE,
+        .cantBeOverwritten = TRUE,
+        .breakable = TRUE,
+    },
 };

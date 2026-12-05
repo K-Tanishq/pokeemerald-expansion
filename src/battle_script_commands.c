@@ -1113,6 +1113,8 @@ static void Cmd_datahpupdate(void)
     if (gBattleMons[battler].hp > gBattleMons[battler].maxHP / 2)
         gBattleStruct->battlerState[battler].wasAboveHalfHp = TRUE;
 
+    CheckAncestralResonanceHpUnlock(battler);
+
     // Send updated HP
     BtlController_EmitSetMonData(
         battler,
@@ -2584,6 +2586,7 @@ static void PlayAnimation(enum BattlerId battler, u8 animId, const u16 *argPtr, 
     if (animId == B_ANIM_STATS_CHANGE
      || animId == B_ANIM_SNATCH_MOVE
      || animId == B_ANIM_MEGA_EVOLUTION
+     || animId == B_ANIM_ANCESTRAL_RESONANCE
      || animId == B_ANIM_ILLUSION_OFF
      || animId == B_ANIM_FORM_CHANGE
      || animId == B_ANIM_SUBSTITUTE_FADE

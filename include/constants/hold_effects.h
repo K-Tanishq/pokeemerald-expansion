@@ -136,6 +136,7 @@ enum HoldEffect
     HOLD_EFFECT_OGERPON_MASK,
     // Gen2 hold effect
     HOLD_EFFECT_BERSERK_GENE,
+    HOLD_EFFECT_ANCESTRAL_RELIC,
     HOLD_EFFECT_COUNT
 };
 

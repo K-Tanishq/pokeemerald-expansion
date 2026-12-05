@@ -984,6 +984,20 @@ static const struct FormChange sDeoxysSpeedFormChangeTable[] =
 };
 #endif //P_FAMILY_DEOXYS
 
+#if P_FAMILY_CHIMCHAR
+static const struct FormChange sInfernapeFormChangeTable[] =
+{
+    {FORM_CHANGE_BATTLE_ANCESTRAL_RESONANCE,    SPECIES_INFERNAPE_ANCESTRAL, ITEM_ANCESTRAL_RELIC},
+#if B_FAINTING_KEEPS_FORM >= GEN_CHAMPIONS
+    {FORM_CHANGE_FAINT,                         SPECIES_INFERNAPE, DONT_REVERT_FORM_AFTER_FAINTING_IN_BATTLE},
+#else
+    {FORM_CHANGE_FAINT,                         SPECIES_INFERNAPE},
+#endif
+    {FORM_CHANGE_END_BATTLE,                    SPECIES_INFERNAPE},
+    {FORM_CHANGE_TERMINATOR},
+};
+#endif //P_FAMILY_CHIMCHAR
+
 #if P_FAMILY_STARLY
 static const struct FormChange sStaraptorFormChangeTable[] = {
 #if P_MEGA_EVOLUTIONS

@@ -1346,6 +1346,7 @@ static const char *const sGimmickIdentifiers[GIMMICKS_COUNT] =
     [GIMMICK_Z_MOVE] = "Z-Move",
     [GIMMICK_DYNAMAX] = "Dynamax",
     [GIMMICK_TERA] = "Terastallize",
+    [GIMMICK_ANCESTRAL] = "Ancestral Resonance",
 };
 
 static u32 CountAiExpectMoves(struct ExpectedAIAction *expectedAction, enum BattlerId battlerId, bool32 printLog)
@@ -2672,6 +2673,9 @@ void Item_(u32 sourceLine, u32 item)
     case HOLD_EFFECT_Z_CRYSTAL:
         SetGimmick(sourceLine, DATA.battlerParty, DATA.currentPartyIndex, GIMMICK_Z_MOVE);
         break;
+    case HOLD_EFFECT_ANCESTRAL_RELIC:
+        SetGimmick(sourceLine, DATA.battlerParty, DATA.currentPartyIndex, GIMMICK_ANCESTRAL);
+        break;
     default:
         break;
     }
@@ -3064,6 +3068,8 @@ void MoveGetIdAndSlot(enum BattlerId battlerId, struct MoveContext *ctx, u32 *mo
                    && *moveId != MOVE_PHOTON_GEYSER, // exception because test won't recognize Ultra Necrozma pre-Burst
                    "Cannot turn %S into a Z-Move with %S", GetMoveName(ctx->move), GetItemName(item));
         INVALID_IF(ctx->gimmick != GIMMICK_MEGA && holdEffect == HOLD_EFFECT_MEGA_STONE, "Cannot use another gimmick while holding a Mega Stone");
+        INVALID_IF(ctx->gimmick == GIMMICK_ANCESTRAL && holdEffect != HOLD_EFFECT_ANCESTRAL_RELIC, "Cannot use Ancestral Resonance without an Ancestral Relic");
+        INVALID_IF(ctx->gimmick != GIMMICK_ANCESTRAL && holdEffect == HOLD_EFFECT_ANCESTRAL_RELIC, "Cannot use another gimmick while holding an Ancestral Relic");
         INVALID_IF(ctx->gimmick != GIMMICK_Z_MOVE && ctx->gimmick != GIMMICK_ULTRA_BURST && holdEffect == HOLD_EFFECT_Z_CRYSTAL, "Cannot use another gimmick while holding a Z-Crystal");
 
         // Check multiple gimmick use.
