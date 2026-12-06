@@ -157,6 +157,7 @@ s32 GetStealthHazardDamageByTypesAndHP(enum TypeSideHazard hazardType, enum Type
 bool32 CanMegaEvolve(enum BattlerId battler);
 bool32 CanUltraBurst(enum BattlerId battler);
 bool32 CanAncestralResonance(enum BattlerId battler);
+bool32 IsAbilityOrCompound(u16 battlerAbility, u16 targetAbility);
 void ActivateMegaEvolution(enum BattlerId battler);
 void ActivateUltraBurst(enum BattlerId battler);
 void ActivateAncestralResonance(enum BattlerId battler);

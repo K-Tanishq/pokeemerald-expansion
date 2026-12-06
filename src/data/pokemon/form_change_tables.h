@@ -987,7 +987,7 @@ static const struct FormChange sDeoxysSpeedFormChangeTable[] =
 #if P_FAMILY_CHIMCHAR
 static const struct FormChange sInfernapeFormChangeTable[] =
 {
-    {FORM_CHANGE_BATTLE_ANCESTRAL_RESONANCE,    SPECIES_INFERNAPE_ANCESTRAL, ITEM_ANCESTRAL_RELIC},
+    {FORM_CHANGE_BATTLE_ANCESTRAL_RESONANCE,    SPECIES_INFERNAPE_ANCESTRAL, ITEM_INFERNAPE_RELIC},
 #if B_FAINTING_KEEPS_FORM >= GEN_CHAMPIONS
     {FORM_CHANGE_FAINT,                         SPECIES_INFERNAPE, DONT_REVERT_FORM_AFTER_FAINTING_IN_BATTLE},
 #else
@@ -997,6 +997,34 @@ static const struct FormChange sInfernapeFormChangeTable[] =
     {FORM_CHANGE_TERMINATOR},
 };
 #endif //P_FAMILY_CHIMCHAR
+
+#if P_FAMILY_PIPLUP
+static const struct FormChange sEmpoleonFormChangeTable[] =
+{
+    {FORM_CHANGE_BATTLE_ANCESTRAL_RESONANCE,    SPECIES_EMPOLEON_ANCESTRAL, ITEM_EMPOLEON_RELIC},
+#if B_FAINTING_KEEPS_FORM >= GEN_CHAMPIONS
+    {FORM_CHANGE_FAINT,                         SPECIES_EMPOLEON, DONT_REVERT_FORM_AFTER_FAINTING_IN_BATTLE},
+#else
+    {FORM_CHANGE_FAINT,                         SPECIES_EMPOLEON},
+#endif
+    {FORM_CHANGE_END_BATTLE,                    SPECIES_EMPOLEON},
+    {FORM_CHANGE_TERMINATOR},
+};
+#endif //P_FAMILY_PIPLUP
+
+#if P_FAMILY_TURTWIG
+static const struct FormChange sTorterraFormChangeTable[] =
+{
+    {FORM_CHANGE_BATTLE_ANCESTRAL_RESONANCE,    SPECIES_TORTERRA_ANCESTRAL, ITEM_TORTERRA_RELIC},
+#if B_FAINTING_KEEPS_FORM >= GEN_CHAMPIONS
+    {FORM_CHANGE_FAINT,                         SPECIES_TORTERRA, DONT_REVERT_FORM_AFTER_FAINTING_IN_BATTLE},
+#else
+    {FORM_CHANGE_FAINT,                         SPECIES_TORTERRA},
+#endif
+    {FORM_CHANGE_END_BATTLE,                    SPECIES_TORTERRA},
+    {FORM_CHANGE_TERMINATOR},
+};
+#endif //P_FAMILY_TURTWIG
 
 #if P_FAMILY_STARLY
 static const struct FormChange sStaraptorFormChangeTable[] = {

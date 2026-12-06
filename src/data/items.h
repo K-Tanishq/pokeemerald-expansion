@@ -7307,9 +7307,9 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_Glimmoranite,
     },
 
-    [ITEM_ANCESTRAL_RELIC] =
+        [ITEM_INFERNAPE_RELIC] =
     {
-        .name = ITEM_NAME("Ancestral Relic"),
+        .name = ITEM_NAME("Infernape Relic"),
         .price = 0,
         .holdEffect = HOLD_EFFECT_ANCESTRAL_RELIC,
         .description = COMPOUND_STRING(
@@ -7321,7 +7321,43 @@ const struct ItemInfo gItemsInfo[] =
         .type = ITEM_USE_BAG_MENU,
         .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
         .flingPower = 80,
-        .iconPic = gItemIcon_RedOrb,
+        .iconPic = gItemIcon_RelicCoin,
+        .iconPalette = gItemIconPalette_RedOrb,
+    },
+
+    [ITEM_TORTERRA_RELIC] =
+    {
+        .name = ITEM_NAME("Torterra Relic"),
+        .price = 0,
+        .holdEffect = HOLD_EFFECT_ANCESTRAL_RELIC,
+        .description = COMPOUND_STRING(
+            "An ancient relic\n"
+            "enabling Ancestral\n"
+            "Resonance in battle."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SPECIAL_HELD_ITEM,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 80,
+        .iconPic = gItemIcon_RelicStatue,
+        .iconPalette = gItemIconPalette_RedOrb,
+    },
+
+    [ITEM_EMPOLEON_RELIC] =
+    {
+        .name = ITEM_NAME("Empoleon Relic"),
+        .price = 0,
+        .holdEffect = HOLD_EFFECT_ANCESTRAL_RELIC,
+        .description = COMPOUND_STRING(
+            "An ancient relic\n"
+            "enabling Ancestral\n"
+            "Resonance in battle."),
+        .pocket = POCKET_ITEMS,
+        .sortType = ITEM_TYPE_SPECIAL_HELD_ITEM,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .flingPower = 80,
+        .iconPic = gItemIcon_RelicCrown,
         .iconPalette = gItemIconPalette_RedOrb,
     },
 

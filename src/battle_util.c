@@ -8712,6 +8712,44 @@ bool32 CanUltraBurst(enum BattlerId battler)
     return FALSE;
 }
 
+// Compound ability lookup: maps a compound ability to its constituent sub-abilities.
+// This allows dual-ability gimmicks (e.g. Cloud Sovereign = Adaptability + Levitate)
+// to be recognized generically across all battle logic without hardcoding species
+// or item IDs. To add a new dual ability, append one row per sub-ability below.
+struct CompoundAbility
+{
+    u16 compoundAbility;
+    u16 subAbility;
+};
+
+static const struct CompoundAbility sCompoundAbilities[] =
+{
+    { ABILITY_CLOUD_SOVEREIGN,  ABILITY_ADAPTABILITY },
+    { ABILITY_CLOUD_SOVEREIGN,  ABILITY_LEVITATE },
+    { ABILITY_PRIMEVAL_EARTH,   ABILITY_GRASSY_SURGE },
+    { ABILITY_PRIMEVAL_EARTH,   ABILITY_THICK_FAT },
+    { ABILITY_ABYSSAL_TIDE,     ABILITY_DRIZZLE },
+    { ABILITY_ABYSSAL_TIDE,     ABILITY_SWIFT_SWIM },
+    { ABILITY_NONE,             ABILITY_NONE }, // terminator
+};
+
+bool32 IsAbilityOrCompound(u16 battlerAbility, u16 targetAbility)
+{
+    u32 i;
+
+    if (battlerAbility == targetAbility)
+        return TRUE;
+
+    for (i = 0; sCompoundAbilities[i].compoundAbility != ABILITY_NONE; i++)
+    {
+        if (sCompoundAbilities[i].compoundAbility == battlerAbility
+         && sCompoundAbilities[i].subAbility == targetAbility)
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
 bool32 CanAncestralResonance(enum BattlerId battler)
 {
     if (HasTrainerUsedGimmick(battler, GIMMICK_ANCESTRAL))

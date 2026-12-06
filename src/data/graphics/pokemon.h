@@ -14322,6 +14322,12 @@ const u32 gObjectEventPic_Substitute[] = INCGFX_COMP("graphics/pokemon/question_
     const u16 gShinyOverworldPalette_Torterra[] = INCGFX_U16("graphics/pokemon/torterra/overworld_shiny.pal", ".gbapal");
 #endif //OW_PKMN_OBJECTS_SHARE_PALETTES
 #endif //OW_POKEMON_OBJECT_EVENTS
+
+    const u32 gMonFrontPic_TorterraAncestral[] = INCGFX_U32("graphics/pokemon/torterra/ancestral/anim_front.png", ".4bpp.smol");
+    const u16 gMonPalette_TorterraAncestral[] = INCGFX_U16("graphics/pokemon/torterra/ancestral/normal.pal", ".gbapal");
+    const u32 gMonBackPic_TorterraAncestral[] = INCGFX_U32("graphics/pokemon/torterra/ancestral/back.png", ".4bpp.smol");
+    const u16 gMonShinyPalette_TorterraAncestral[] = INCGFX_U16("graphics/pokemon/torterra/ancestral/shiny.pal", ".gbapal");
+    const u8 gMonIcon_TorterraAncestral[] = INCGFX_U8("graphics/pokemon/torterra/ancestral/icon.png", ".4bpp.rlfast");
 #endif //P_FAMILY_TURTWIG
 
 #if P_FAMILY_CHIMCHAR
@@ -14428,6 +14434,12 @@ const u32 gObjectEventPic_Substitute[] = INCGFX_COMP("graphics/pokemon/question_
     const u16 gShinyOverworldPalette_Empoleon[] = INCGFX_U16("graphics/pokemon/empoleon/overworld_shiny.pal", ".gbapal");
 #endif //OW_PKMN_OBJECTS_SHARE_PALETTES
 #endif //OW_POKEMON_OBJECT_EVENTS
+
+    const u32 gMonFrontPic_EmpoleonAncestral[] = INCGFX_U32("graphics/pokemon/empoleon/ancestral/anim_front.png", ".4bpp.smol");
+    const u16 gMonPalette_EmpoleonAncestral[] = INCGFX_U16("graphics/pokemon/empoleon/ancestral/normal.pal", ".gbapal");
+    const u32 gMonBackPic_EmpoleonAncestral[] = INCGFX_U32("graphics/pokemon/empoleon/ancestral/back.png", ".4bpp.smol");
+    const u16 gMonShinyPalette_EmpoleonAncestral[] = INCGFX_U16("graphics/pokemon/empoleon/ancestral/shiny.pal", ".gbapal");
+    const u8 gMonIcon_EmpoleonAncestral[] = INCGFX_U8("graphics/pokemon/empoleon/ancestral/icon.png", ".4bpp.rlfast");
 #endif //P_FAMILY_PIPLUP
 
 #if P_FAMILY_STARLY

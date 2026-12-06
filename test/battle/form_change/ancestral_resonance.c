@@ -194,3 +194,49 @@ SINGLE_BATTLE_TEST("Cloud Sovereign Ground immunity is suppressed by Iron Ball")
         HP_BAR(player);
     }
 }
+
+SINGLE_BATTLE_TEST("Empoleon Ancestral Resonance unlocks after knocking out an opponent")
+{
+    GIVEN {
+        PLAYER(SPECIES_EMPOLEON) { Item(ITEM_ANCESTRAL_RELIC); Speed(100); }
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
+        OPPONENT(SPECIES_CATERPIE) { HP(1); Speed(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SURF); SEND_OUT(opponent, 1); }
+        TURN { SWITCH(player, 1); }
+        TURN { SWITCH(player, 0); }
+        TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_ANCESTRAL); }
+    } SCENE {
+        MESSAGE("Empoleon's Ancestral Relic is resonating with ancestral power!");
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ANCESTRAL_RESONANCE, player);
+        MESSAGE("Empoleon achieved Ancestral Resonance!");
+    } THEN {
+        EXPECT_EQ(player->species, SPECIES_EMPOLEON_ANCESTRAL);
+        EXPECT_EQ(player->ability, ABILITY_CLOUD_SOVEREIGN);
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES), SPECIES_EMPOLEON);
+    }
+}
+
+SINGLE_BATTLE_TEST("Torterra Ancestral Resonance unlocks after knocking out an opponent")
+{
+    GIVEN {
+        PLAYER(SPECIES_TORTERRA) { Item(ITEM_ANCESTRAL_RELIC); Speed(100); }
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
+        OPPONENT(SPECIES_CATERPIE) { HP(1); Speed(1); }
+        OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_EARTHQUAKE); SEND_OUT(opponent, 1); }
+        TURN { SWITCH(player, 1); }
+        TURN { SWITCH(player, 0); }
+        TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_ANCESTRAL); }
+    } SCENE {
+        MESSAGE("Torterra's Ancestral Relic is resonating with ancestral power!");
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ANCESTRAL_RESONANCE, player);
+        MESSAGE("Torterra achieved Ancestral Resonance!");
+    } THEN {
+        EXPECT_EQ(player->species, SPECIES_TORTERRA_ANCESTRAL);
+        EXPECT_EQ(player->ability, ABILITY_CLOUD_SOVEREIGN);
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SPECIES), SPECIES_TORTERRA);
+    }
+}

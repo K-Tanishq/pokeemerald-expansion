@@ -2575,4 +2575,30 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
         .cantBeOverwritten = TRUE,
         .breakable = TRUE,
     },
+
+    [ABILITY_PRIMEVAL_EARTH] =
+    {
+        .name = _("Primeval Earth"),
+        .description = COMPOUND_STRING("Grassy Surge and Thick Fat."),
+        .aiRating = 10,
+        .cantBeCopied = TRUE,
+        .cantBeSwapped = TRUE,
+        .cantBeTraced = TRUE,
+        .cantBeSuppressed = TRUE,
+        .cantBeOverwritten = TRUE,
+        .breakable = TRUE,
+    },
+
+    [ABILITY_ABYSSAL_TIDE] =
+    {
+        .name = _("Abyssal Tide"),
+        .description = COMPOUND_STRING("Drizzle and Swift Swim."),
+        .aiRating = 10,
+        .cantBeCopied = TRUE,
+        .cantBeSwapped = TRUE,
+        .cantBeTraced = TRUE,
+        .cantBeSuppressed = TRUE,
+        .cantBeOverwritten = TRUE,
+        .breakable = TRUE,
+    },
 };

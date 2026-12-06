@@ -1092,6 +1092,22 @@ static const u16 sInfernapeFormSpeciesIdTable[] = {
 };
 #endif //P_FAMILY_CHIMCHAR
 
+#if P_FAMILY_PIPLUP
+static const u16 sEmpoleonFormSpeciesIdTable[] = {
+    SPECIES_EMPOLEON,
+    SPECIES_EMPOLEON_ANCESTRAL,
+    FORM_SPECIES_END,
+};
+#endif //P_FAMILY_PIPLUP
+
+#if P_FAMILY_TURTWIG
+static const u16 sTorterraFormSpeciesIdTable[] = {
+    SPECIES_TORTERRA,
+    SPECIES_TORTERRA_ANCESTRAL,
+    FORM_SPECIES_END,
+};
+#endif //P_FAMILY_TURTWIG
+
 #if P_FAMILY_STARLY
 static const u16 sStaraptorFormSpeciesIdTable[] = {
     SPECIES_STARAPTOR,
