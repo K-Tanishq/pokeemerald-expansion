@@ -3,13 +3,22 @@
 #include "global.h"
 #include "dna_samples.h"
 
+#include "enemy_snapshot.h"
+
 #include "data/dna_sample_species.h"
 
 // The collection must exactly fill the former Pokédex filler, otherwise every field after
 // it in struct SaveBlock2 would move and existing saves would break.
 STATIC_ASSERT(sizeof(struct DnaSamplesSave) == 0x68, DnaSamplesSaveSize);
 STATIC_ASSERT(sizeof(((struct DnaSamplesSave *)0)->reserved)
-              == 0x68 - 4 - 1 - (2 * DNA_SAMPLE_BITFIELD_BYTES), DnaSamplesSaveReservedSize);
+              == 0x68 - 0x24 - ENEMY_SNAPSHOT_SIZE, DnaSamplesSaveReservedSize);
+// The DNA bitsets and the Phase 5 enemy snapshot share this region; their offsets are part
+// of the save format and must not move.
+STATIC_ASSERT(offsetof(struct DnaSamplesSave, discovered) == 0x05, DnaSamplesDiscoveredOffset);
+STATIC_ASSERT(offsetof(struct DnaSamplesSave, defeated) == 0x13, DnaSamplesDefeatedOffset);
+STATIC_ASSERT(offsetof(struct DnaSamplesSave, enemySnapshot) == 0x24, DnaSamplesSnapshotOffset);
+STATIC_ASSERT(sizeof(struct EnemyBattleSnapshotSave) == ENEMY_SNAPSHOT_SIZE,
+              DnaSamplesSnapshotSize);
 STATIC_ASSERT(ARRAY_COUNT(sDnaSampleSpecies) == DNA_SAMPLE_COUNT, DnaSampleSpeciesCount);
 STATIC_ASSERT(DNA_SAMPLE_COUNT <= 256, DnaSampleIndexFitsU8);
 

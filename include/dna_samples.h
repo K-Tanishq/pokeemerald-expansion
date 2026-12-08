@@ -4,6 +4,7 @@
 #include "gba/types.h"
 #include "constants/dna_samples.h"
 #include "constants/species.h"
+#include "enemy_snapshot.h"
 
 // Occupies the whole former 104-byte Pokédex filler (struct Pokedex.filler[0x68]), so
 // struct Pokedex / struct SaveBlock2 keep their size and every field offset. Never grows
@@ -13,7 +14,9 @@
 //   0x04 u8  version                DNA_SAMPLES_VERSION
 //   0x05 u8  discovered[14]         1 bit per sample index
 //   0x13 u8  defeated[14]           1 bit per sample index
-//   0x21 u8  reserved[71]           future fields / migrations
+//   0x21 u8  padding[3]              aligns the snapshot to the ABI aggregate alignment
+//   0x24 struct EnemyBattleSnapshotSave enemySnapshot  Phase 5 retry state (64 bytes)
+//   0x64 u8  reserved[4]            future fields / migrations
 //
 // A zeroed region is not a valid collection: magic identifies an initialized save, so a
 // legitimate save with zero discoveries and zero defeats is still detected as valid.
@@ -23,7 +26,8 @@ struct DnaSamplesSave
     u8 version;
     u8 discovered[DNA_SAMPLE_BITFIELD_BYTES];
     u8 defeated[DNA_SAMPLE_BITFIELD_BYTES];
-    u8 reserved[0x68 - 4 - 1 - (2 * DNA_SAMPLE_BITFIELD_BYTES)];
+    struct EnemyBattleSnapshotSave enemySnapshot;
+    u8 reserved[0x68 - 0x24 - sizeof(struct EnemyBattleSnapshotSave)];
 };
 
 // One canonical collection entry. The table in src/data/dna_sample_species.h is sorted

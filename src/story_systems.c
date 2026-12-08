@@ -1,6 +1,7 @@
 #include "global.h"
 #include "story_systems.h"
 #include "event_data.h"
+#include "enemy_snapshot.h"
 #include "constants/flags.h"
 #include "constants/opponents.h"
 #include "constants/vars.h"
@@ -263,6 +264,13 @@ void EvilEncounter_SetState(u8 encounterId, u8 state)
     STORY_SAVE.encounterState[byte] = value & 0xFF;
     if (shift > 5)
         STORY_SAVE.encounterState[byte + 1] = value >> 8;
+
+    // A completed, captured or permanently locked encounter can never be retried, so it
+    // must not leave a restorable enemy snapshot behind.
+    if (state == EVIL_ENC_COMPLETED
+        || state == EVIL_ENC_CAPTURED
+        || state == EVIL_ENC_FAILED_LOCKED)
+        EnemySnapshot_ClearForEncounter(encounterId);
 }
 
 static bool32 EvilEncounter_IsRewardPaid(u8 encounterId)
@@ -344,6 +352,16 @@ static u8 StorySystems_GetActiveEncounterId(void)
         return EVIL_ENCOUNTER_ID_NONE;
 
     return STORY_SAVE.activeEncounterId;
+}
+
+u8 StorySys_GetActiveEncounterId(void)
+{
+    return StorySystems_GetActiveEncounterId();
+}
+
+u8 StorySys_GetEncounterIdForTrainer(u16 trainerId)
+{
+    return StorySystems_ResolveEncounterId(trainerId);
 }
 
 u8 EvilEncounter_GetHighestPartyLevel(void)
@@ -460,6 +478,11 @@ static u16 StorySystems_BeginEncounterFor(u16 trainerA, u16 trainerB)
     if (EvilEncounter_IsResolved(EvilEncounter_GetState(encounterId)))
         return EVIL_ENCOUNTER_RESULT_BLOCKED;
 
+    // A genuinely new encounter must not inherit another encounter's enemy state. A retry
+    // keeps the snapshot because the encounter is no longer NOT_STARTED.
+    if (EvilEncounter_GetState(encounterId) == EVIL_ENC_NOT_STARTED)
+        EnemySnapshot_ClearIfOtherEncounter(encounterId);
+
     STORY_SAVE.activeEncounterId = encounterId;
 
     // Script mirror for branching; the save struct stays authoritative for C.
@@ -575,6 +598,7 @@ void StorySys_CompleteEncounter(void)
     // makes a re-triggered script or battle callback harmless.
     if (EvilEncounter_IsResolved(state))
     {
+        EnemySnapshot_ClearForEncounter(encounterId);
         FlagClear(B_FLAG_NO_WHITEOUT);
         StorySys_ClearActiveEncounter();
         gSpecialVar_Result = FALSE;
@@ -676,6 +700,11 @@ void StorySys_Debug_SetFriendship(void)
 void StorySys_Debug_ValidateDnaSamples(void)
 {
     gSpecialVar_Result = DnaSamples_DebugValidate();
+}
+
+void StorySys_Debug_ValidateEnemySnapshot(void)
+{
+    gSpecialVar_Result = EnemySnapshot_DebugValidate();
 }
 
 void StorySys_Debug_GetScaledLevel(void)

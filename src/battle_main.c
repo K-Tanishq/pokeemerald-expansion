@@ -25,6 +25,7 @@
 #include "decompress.h"
 #include "dexnav.h"
 #include "dma3.h"
+#include "enemy_snapshot.h"
 #include "event_data.h"
 #include "evolution_scene.h"
 #include "frontier_util.h"
@@ -5322,6 +5323,13 @@ static void FreeResetData_ReturnToOvOrDoEvolutions(void)
 {
     if (!gPaletteFade.active)
     {
+        // Last point where the enemy parties, the battle party state and the final outcome
+        // all still exist: the enemy parties are zeroed further down in this function.
+        // Only designated trainer battles that lost are recorded; ordinary battles and
+        // victories leave a pending snapshot for another encounter untouched.
+        EnemySnapshot_CaptureAfterBattle(TRAINER_BATTLE_PARAM.opponentA,
+                                         TRAINER_BATTLE_PARAM.opponentB, gBattleOutcome);
+
         memset(&gBattleMons, 0, sizeof(struct BattlePokemon) * MAX_BATTLERS_COUNT);
         gIsFishingEncounter = FALSE;
         gIsSurfingEncounter = FALSE;

@@ -72,6 +72,28 @@ Debug double battle: Debug menu → Utilities → "Story Double Encounter"
 - `ITEM_DNA_SAMPLES` (877) added as a single Key Item (placeholder icon, not obtainable yet);
   per-species records live in `DnaSamplesSave`, not the bag.
 
+**[done] Phase 5 — persistent enemy battle-state snapshot.**
+- `struct EnemyBattleSnapshotSave` (64 B) lives at `DnaSamplesSave + 0x24`, inside the
+  former reserved area; `DnaSamplesSave` stays exactly 0x68 B (4 reserved bytes left) and
+  `discovered` (0x05) / `defeated` (0x13) do not move.
+- Two opponent slots × 6 party slots: absolute `hp[6]` + `status[6]` (persistent STATUS1
+  bits only), `enteredMask`, `partyCount`, owner `trainerId`, `encounterId` and a `valid`
+  magic (0xA5). Slot 0 = `B_TRAINER_OPPONENT_A`, slot 1 = `B_TRAINER_OPPONENT_B`.
+- Capture runs at the top of `FreeResetData_ReturnToOvOrDoEvolutions` in `src/battle_main.c`,
+  before the engine memsets `gBattleMons` and zeroes the enemy parties. Loss writes the
+  snapshot, victory clears only the matching encounter's snapshot, unrelated battles and
+  wild/link/frontier/safari battles do nothing.
+- `enteredMask` comes from the engine's own `gBattleStruct->partyState[trainer][slot].sentOut`,
+  so "never sent out" and "fainted" cannot be confused.
+- Restore runs in `DoTrainerBattle` after `CreateNPCTrainerParty` + level scaling and only
+  touches entered slots; absolute HP is clamped to the regenerated max HP, 0 HP stays
+  fainted, and unentered slots keep their freshly generated state.
+- Identity checks: encounter id plus per-slot trainer id must both match, otherwise restore
+  fails closed. `EvilEncounter_SetState` clears the snapshot for any resolved state, and
+  beginning a NOT_STARTED encounter clears a snapshot belonging to a different encounter.
+- New debug special `StorySys_Debug_ValidateEnemySnapshot` returns 0 when the stored
+  snapshot is consistent.
+
 **Save-block size audit (Phase 4.5 review).** `sizeof(struct SaveBlock1) == 0x3CD0` and
 `sizeof(struct SaveBlock2) == 0xF2C`, identical before and after Phase 4.5 (probe-compiled
 against `HEAD` = `ba37600e` and against the working tree). The ELF symbols `gSaveblock1`
@@ -106,8 +128,8 @@ to `sizeof` directly; they differ by 0x80 by design.
 - **[done] D8 — save space for later phases.** Resolved by loading both free regions with
   fixed-size payloads: the 52-byte `SaveBlock1` filler now holds `StorySystemsSave` and the
   104-byte `Pokedex` filler holds `DnaSamplesSave` (14 B discovered + 14 B defeated bitsets,
-  71 B reserved). Phase 5's HP snapshot still needs a home: either the `DnaSamplesSave`
-  reserved bytes (as a sub-struct) or a repack — decide before writing it.
+  64 B enemy snapshot, 4 B reserved). Both save blocks are still full; the next persistent
+  field needs a repack or an explicit format break.
 - **[decide] D15 — per-character starting friendship.** All characters start at 50.
 - **[decide] D9 — tracker display of undiscovered species.** `???` vs omitted.
 - **[decide] D10 — Ultra Beasts / Paradox in the legendary set?**
@@ -140,7 +162,13 @@ to `sizeof` directly; they differ by 0x80 by design.
   placeholder entry in `src/data/items.h`.
 - **[verify] `Renown_AwardEncounter` marks the reward paid even if the amount is 0**
   (boss solo). Intentional, but means the bit is consumed for a zero payout.
-- **[verify] Nothing has been tested in an emulator**, at any phase.
+- **[verify] Nothing has been tested in an emulator**, at any phase, including the Phase 5
+  snapshot capture/restore path.
+- **[verify] Snapshot capture only runs for non-link trainer battles.** Frontier, safari,
+  eReader, Trainer Hill and catch-tutorial battles are excluded by battle type; roamers are
+  not designated encounters so they never match.
+- **[build] No retry gameplay exists yet.** Phase 5 only records and restores the enemy
+  state; nothing yet starts the rival-assisted battle or re-enters the encounter.
 
 ## 4. Content/resources still missing
 
@@ -163,17 +191,22 @@ to `sizeof` directly; they differ by 0x80 by design.
   the intended tier, or add move re-selection later.
 - **[verify] Level-100 clamp** makes very high-level parties produce level-100 grunts
   before the sixth badge (`highest + 2` clamped). Accepted rule, worth checking.
-- **[verify] Scaling restores full HP on every attempt.** Correct until Phase 5 replaces
-  it with a saved snapshot; do not remove without wiring the snapshot.
+- **[done] Scaling no longer decides the final enemy HP.** It still sets full HP after
+  recalculating stats, but `EnemySnapshot_TryRestore` layers the saved condition on top in
+  `DoTrainerBattle`; do not move the restore before the scaling call.
 - **[verify] Partner slot in a double battle is scaled to the designated encounter's
   level** even when it is a different trainer with a different rank.
 
 ## 6. Phase 5+ implementation warnings
 
-- **[build] Enemy HP/status snapshot must store HP as a percentage**, not absolute HP,
-  and include an "entered battle" bitmask so "never sent out" ≠ "fainted".
-- **[build] Rebuild party before applying the snapshot** — `CreateNPCTrainerParty` zeroes
-  it, so the snapshot is applied after generation *and* after level scaling.
+- **[done] Enemy HP/status snapshot.** HP is stored **absolute** (u16, clamped on restore):
+  a percentage would round a 1 HP survivor to 0 and would shift when the scaling target
+  changes. `enteredMask` uses `partyState[].sentOut`, so "never sent out" ≠ "fainted".
+- **[done] Rebuild party before applying the snapshot** — restore happens in
+  `DoTrainerBattle` after `CreateNPCTrainerParty` and `EvilEncounter_ScaleOpponentParties`.
+- **[build] PP is not persisted.** A retry keeps the PP the regenerated party was authored
+  with; add PP only if gameplay needs it, and note the 4 remaining reserved bytes are not
+  enough (6 PP × 4 moves × 2 opponents would need a repack).
 - **[build] `B_RESET_FLAGS_VARS_AFTER_WHITEOUT` is `TRUE`.** Never store encounter state,
   friendship or Renown in battle flags/vars.
 - **[build] Legendaries must never spawn in double wild battles** — the capture gate is
@@ -197,7 +230,15 @@ to `sizeof` directly; they differ by 0x80 by design.
 - **[verify] Followers + partner battles:** test with `FNPC_ENABLE_NPC_FOLLOWERS` on/off;
   `CB2_EndTrainerBattle` has follower-specific party restore.
 - **[verify] Confirm the same trainer regenerates an identical party** across attempts
-  (CRC-based `GeneratePartySeed`) before relying on HP deltas.
+  (CRC-based `GeneratePartySeed`): the snapshot restores HP/status by party slot, so a
+  different species order would attach saved HP to the wrong Pokémon.
+- **[verify] Phase 5 snapshot:** lose the Petalburg grunt, save and reload, then retry —
+  damaged enemies keep HP/status, fainted ones stay fainted, unentered ones are untouched,
+  and a win clears the pending snapshot.
+- **[verify] Snapshot isolation:** a second designated encounter must not restore the first
+  encounter's enemy state; an ordinary trainer loss in between must leave it pending.
+- **[verify] `StorySys_Debug_ValidateEnemySnapshot` returns 0** after a capture and after a
+  restore (no script calls it yet).
 - **[build] Automated tests** for pure logic (band lookup, clamping, level formula,
   state packing across byte boundaries, reward idempotency) using the existing `test/`
   runner.

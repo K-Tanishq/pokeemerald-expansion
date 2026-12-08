@@ -10,6 +10,7 @@
 #include "battle_partner.h"
 #include "battle_tower.h"
 #include "battle_transition.h"
+#include "enemy_snapshot.h"
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "event_scripts.h"
@@ -504,6 +505,16 @@ static void DoTrainerBattle(void)
     if (hasOpponentB)
         CreateNPCTrainerParty(&gParties[B_TRAINER_OPPONENT_B][0], TRAINER_BATTLE_PARAM.opponentB);
     EvilEncounter_ScaleOpponentParties(TRAINER_BATTLE_PARAM.opponentA, TRAINER_BATTLE_PARAM.opponentB, hasOpponentB);
+
+    // Retry of an in-progress encounter: the enemy party has just been regenerated and
+    // level-scaled, so the saved HP/status can be layered on top of the fresh party.
+    // TryRestore fails closed unless the snapshot belongs to this exact encounter and
+    // these trainers.
+    if (StorySys_GetActiveEncounterId() != EVIL_ENCOUNTER_ID_NONE)
+        EnemySnapshot_TryRestore(StorySys_GetActiveEncounterId(),
+                                 TRAINER_BATTLE_PARAM.opponentA,
+                                 TRAINER_BATTLE_PARAM.opponentB);
+
     CreateBattleStartTask(GetTrainerBattleTransition(), 0);
     IncrementGameStat(GAME_STAT_TOTAL_BATTLES);
     IncrementGameStat(GAME_STAT_TRAINER_BATTLES);

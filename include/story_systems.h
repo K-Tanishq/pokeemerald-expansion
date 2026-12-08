@@ -67,6 +67,12 @@ bool32 Renown_AddOnce(s16 delta, u16 flagId);
 const struct EvilEncounterDef *EvilEncounter_GetDef(u16 trainerId);
 const struct EvilEncounterDef *EvilEncounter_GetDefById(u8 encounterId);
 
+// Battle-facing accessors for the enemy battle-state snapshot. GetActiveEncounterId()
+// returns EVIL_ENCOUNTER_ID_NONE when no encounter is battle-scoped; the trainer variant
+// returns the id of the designated encounter that owns a TRAINER_* id (or NONE).
+u8 StorySys_GetActiveEncounterId(void);
+u8 StorySys_GetEncounterIdForTrainer(u16 trainerId);
+
 // Per-encounter state machine.
 u8 EvilEncounter_GetState(u8 encounterId);
 void EvilEncounter_SetState(u8 encounterId, u8 state);
@@ -122,5 +128,7 @@ void StorySys_Debug_SetFriendship(void);
 void StorySys_Debug_GetScaledLevel(void);
 // Returns 0 when the DNA sample table matches gSpeciesInfo (see DnaSamples_DebugValidate).
 void StorySys_Debug_ValidateDnaSamples(void);
+// Returns 0 when the stored enemy battle-state snapshot is internally consistent.
+void StorySys_Debug_ValidateEnemySnapshot(void);
 
 #endif // GUARD_STORY_SYSTEMS_H
