@@ -26,7 +26,17 @@ PetalburgWoods_EventScript_DevonResearcherLeft::
 	applymovement LOCALID_PETALBURG_WOODS_GRUNT, PetalburgWoods_Movement_AquaApproachPlayer
 	waitmovement 0
 	msgbox PetalburgWoods_Text_NoOneCrossesTeamAqua, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
+	special StorySys_BeginEncounter
+	setvar VAR_0x8004, STORY_CHAR_RIVAL
+	special StorySys_GetFriendshipBand
+	call_if_ge VAR_RESULT, FRIENDSHIP_BAND_FRIENDLY, PetalburgWoods_EventScript_StoryArmRivalHelp
 	trainerbattle_no_intro TRAINER_GRUNT_PETALBURG_WOODS, PetalburgWoods_Text_YoureKiddingMe
+	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
+	checktrainerflag VAR_0x8004
+	goto_if FALSE, PetalburgWoods_EventScript_StoryLost
+	setvar VAR_0x8004, EVIL_OUTCOME_SOLO
+	special StorySys_CompleteEncounter
 	applymovement LOCALID_PETALBURG_WOODS_GRUNT, PetalburgWoods_Movement_AquaBackOff
 	waitmovement 0
 	call PetalburgWoods_EventScript_DevonResearcherPostBattle
@@ -62,7 +72,17 @@ PetalburgWoods_EventScript_DevonResearcherRight::
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
 	waitmovement 0
 	msgbox PetalburgWoods_Text_NoOneCrossesTeamAqua, MSGBOX_DEFAULT
+	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
+	special StorySys_BeginEncounter
+	setvar VAR_0x8004, STORY_CHAR_RIVAL
+	special StorySys_GetFriendshipBand
+	call_if_ge VAR_RESULT, FRIENDSHIP_BAND_FRIENDLY, PetalburgWoods_EventScript_StoryArmRivalHelp
 	trainerbattle_no_intro TRAINER_GRUNT_PETALBURG_WOODS, PetalburgWoods_Text_YoureKiddingMe
+	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
+	checktrainerflag VAR_0x8004
+	goto_if FALSE, PetalburgWoods_EventScript_StoryLost
+	setvar VAR_0x8004, EVIL_OUTCOME_SOLO
+	special StorySys_CompleteEncounter
 	applymovement LOCALID_PETALBURG_WOODS_GRUNT, PetalburgWoods_Movement_AquaBackOff
 	waitmovement 0
 	call PetalburgWoods_EventScript_DevonResearcherPostBattle
@@ -470,4 +490,28 @@ PetalburgWoods_Text_TrainerTipsPP:
 	.string "make moves during battle.\p"
 	.string "If a POKéMON runs out of PP, it must be\n"
 	.string "taken to a POKéMON CENTER.$"
+
+@ --- Story systems (Phase 4) -------------------------------------------------
+
+@ Called before the grunt battle when the rival's friendship band is Friendly or
+@ better. Arms the no-whiteout flag so the loss branch can play instead of blacking
+@ out. The flag is temporary and clears on the next map load.
+PetalburgWoods_EventScript_StoryArmRivalHelp::
+	special StorySys_EnableRivalHelp
+	return
+
+@ Loss branch. Reached only when the no-whiteout flag was armed; a low-friendship
+@ loss whites out before the script resumes.
+PetalburgWoods_EventScript_StoryLost::
+	special StorySys_EncounterLost
+	special HealPlayerParty
+	msgbox PetalburgWoods_Text_StoryRivalRescue, MSGBOX_DEFAULT
+	releaseall
+	end
+
+PetalburgWoods_Text_StoryRivalRescue:
+	.string "A familiar voice rings out through\n"
+	.string "the trees…\p"
+	.string "You're not facing this one alone!\n"
+	.string "I'll cover you - get back in there!$"
 

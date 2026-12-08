@@ -16138,6 +16138,23 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_TwiceSpicedRadish,
     },
 
+    [ITEM_DNA_SAMPLES] =
+    {
+        .name = ITEM_NAME("DNA Samples"),
+        .pluralName = ITEM_PLURAL_NAME("DNA Samples"),
+        .price = 0,
+        .importance = 1,
+        .description = COMPOUND_STRING(
+            "DNA traces left\n"
+            "behind by legendary\n"
+            "POKéMON."),
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_CannotUse,
+        .iconPic = gItemIcon_DNASplicers,
+        .iconPalette = gItemIconPalette_DNASplicers,
+    },
+
     [ITEM_POKESHI_DOLL] =
     {
         .name = ITEM_NAME("Pokéshi Doll"),

@@ -15,8 +15,10 @@
 #define FLAG_TEMP_2      (TEMP_FLAGS_START + 0x2)
 #define FLAG_TEMP_3      (TEMP_FLAGS_START + 0x3)
 #define FLAG_TEMP_4      (TEMP_FLAGS_START + 0x4)
-#define FLAG_TEMP_5      (TEMP_FLAGS_START + 0x5)  // Unused Flag
-#define FLAG_TEMP_6      (TEMP_FLAGS_START + 0x6)  // Unused Flag
+#define FLAG_TEMP_5      (TEMP_FLAGS_START + 0x5)  // Used by FR/LG Trainer Tower / Pokémon League
+#define FLAG_TEMP_6      (TEMP_FLAGS_START + 0x6)  // Used by FR/LG Trainer Tower
+#define FLAG_TEMP_NO_WHITEOUT (TEMP_FLAGS_START + 0x7) // B_FLAG_NO_WHITEOUT (see include/config/battle.h)
+#define FLAG_TEMP_NO_CATCHING (TEMP_FLAGS_START + 0x8) // WE_FLAG_NO_CATCHING (see include/config/wild_encounter.h)
 #define FLAG_TEMP_7      (TEMP_FLAGS_START + 0x7)  // Unused Flag
 #define FLAG_TEMP_8      (TEMP_FLAGS_START + 0x8)  // Unused Flag
 #define FLAG_TEMP_9      (TEMP_FLAGS_START + 0x9)  // Unused Flag

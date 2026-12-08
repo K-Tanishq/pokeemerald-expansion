@@ -1,0 +1,693 @@
+#include "global.h"
+#include "story_systems.h"
+#include "event_data.h"
+#include "constants/flags.h"
+#include "constants/opponents.h"
+#include "constants/vars.h"
+
+#include "data/story_encounters.h"
+
+// The struct must occupy the whole 52-byte filler it replaced, otherwise every field
+// after it in SaveBlock1 would shift and break existing saves.
+STATIC_ASSERT(sizeof(struct StorySystemsSave) == 52, StorySystemsSaveSize);
+// SaveBreak guard: the 52-byte story block sits in the former SaveBlock1 seen-flag filler,
+// so that filler must never be freed (it would move the block and break saves).
+STATIC_ASSERT(FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK1 == FALSE, StorySystemsSaveBlock1FillerUsed);
+STATIC_ASSERT(STORY_FRIENDSHIP_HOSTILE_MAX < STORY_FRIENDSHIP_UNFRIENDLY_MAX, StorySystemsBandOrder1);
+STATIC_ASSERT(STORY_FRIENDSHIP_UNFRIENDLY_MAX < STORY_FRIENDSHIP_NEUTRAL_MAX, StorySystemsBandOrder2);
+STATIC_ASSERT(STORY_FRIENDSHIP_NEUTRAL_MAX < STORY_FRIENDSHIP_FRIENDLY_MAX, StorySystemsBandOrder3);
+STATIC_ASSERT(STORY_FRIENDSHIP_FRIENDLY_MAX < STORY_FRIENDSHIP_MAX, StorySystemsBandOrder4);
+
+#define STORY_SAVE (gSaveBlock1Ptr->story)
+
+// Lowest friendship value in each band, derived from the config thresholds.
+static const u8 sFriendshipBandMin[FRIENDSHIP_BAND_COUNT] =
+{
+    0,
+    STORY_FRIENDSHIP_HOSTILE_MAX + 1,
+    STORY_FRIENDSHIP_UNFRIENDLY_MAX + 1,
+    STORY_FRIENDSHIP_NEUTRAL_MAX + 1,
+    STORY_FRIENDSHIP_FRIENDLY_MAX + 1,
+};
+
+// Renown paid per rank and outcome (solo win / rival-assisted win / captured).
+static const s16 sRenownTable[EVIL_RANK_COUNT][EVIL_OUTCOME_COUNT] =
+{
+    { STORY_RENOWN_GRUNT_SOLO,     STORY_RENOWN_GRUNT_ASSISTED,     STORY_RENOWN_GRUNT_CAPTURE },
+    { STORY_RENOWN_ADMIN_SOLO,     STORY_RENOWN_ADMIN_ASSISTED,     STORY_RENOWN_ADMIN_CAPTURE },
+    { STORY_RENOWN_COMMANDER_SOLO, STORY_RENOWN_COMMANDER_ASSISTED, STORY_RENOWN_COMMANDER_CAPTURE },
+    { STORY_RENOWN_LEADER_SOLO,    STORY_RENOWN_LEADER_ASSISTED,    STORY_RENOWN_LEADER_CAPTURE },
+    { STORY_RENOWN_BOSS_SOLO,      STORY_RENOWN_BOSS_ASSISTED,      STORY_RENOWN_BOSS_CAPTURE },
+};
+
+static bool32 sStorySystemsChecked;
+
+static bool32 StorySystems_IsBlank(void)
+{
+    const u8 *bytes = (const u8 *)&STORY_SAVE;
+    u32 i;
+
+    for (i = 0; i < sizeof(struct StorySystemsSave); i++)
+    {
+        if (bytes[i] != 0)
+            return FALSE;
+    }
+
+    return TRUE;
+}
+
+static void StorySystems_SetDefaults(void)
+{
+    u32 i;
+
+    for (i = 0; i < STORY_CHAR_COUNT; i++)
+        STORY_SAVE.friendship[i] = STORY_FRIENDSHIP_DEFAULT;
+}
+
+// Saves created before this system existed have zeroed filler where the struct now
+// lives; adopt defaults instead of starting every character at 0 (Hostile). Runs once
+// per session, not on every getter call.
+static void StorySystems_EnsureInit(void)
+{
+    if (sStorySystemsChecked)
+        return;
+
+    sStorySystemsChecked = TRUE;
+
+    if (StorySystems_IsBlank())
+        StorySystems_SetDefaults();
+}
+
+void StorySystems_Init(void)
+{
+    sStorySystemsChecked = TRUE;
+    StorySystems_SetDefaults();
+}
+
+static bool32 StorySystems_IsValidCharacter(u16 character)
+{
+    return character < STORY_CHAR_COUNT;
+}
+
+// One-shot keys must be permanent saved flags. Temporary flags are cleared on every
+// map load and daily flags reset each day, so either would let a scene pay out again;
+// flag 0 is rejected by GetFlagPointer and ids past the array would corrupt memory.
+static bool32 StorySystems_IsValidGuardFlag(u16 flagId)
+{
+    return flagId > TEMP_FLAGS_END && flagId < DAILY_FLAGS_START;
+}
+
+static void StorySystems_SetFriendship(u8 character, u16 value)
+{
+    if (value > STORY_FRIENDSHIP_MAX)
+        value = STORY_FRIENDSHIP_MAX;
+
+    STORY_SAVE.friendship[character] = value;
+}
+
+u8 Friendship_Get(u8 character)
+{
+    StorySystems_EnsureInit();
+
+    if (!StorySystems_IsValidCharacter(character))
+        return 0;
+
+    if (STORY_SAVE.friendship[character] > STORY_FRIENDSHIP_MAX)
+        return STORY_FRIENDSHIP_MAX;
+
+    return STORY_SAVE.friendship[character];
+}
+
+u8 Friendship_GetBand(u8 character)
+{
+    u8 band;
+
+    if (!StorySystems_IsValidCharacter(character))
+        return FRIENDSHIP_BAND_INVALID;
+
+    for (band = FRIENDSHIP_BAND_COUNT - 1; band > 0; band--)
+    {
+        if (Friendship_Get(character) >= sFriendshipBandMin[band])
+            return band;
+    }
+
+    return FRIENDSHIP_BAND_HOSTILE;
+}
+
+bool32 Friendship_AddOnce(u8 character, s16 delta, u16 flagId)
+{
+    s32 value;
+
+    if (!StorySystems_IsValidCharacter(character))
+        return FALSE;
+    if (!StorySystems_IsValidGuardFlag(flagId))
+        return FALSE;
+    if (FlagGet(flagId))
+        return FALSE;
+
+    value = (s32)Friendship_Get(character) + delta;
+
+    if (value < 0)
+        value = 0;
+    if (value > STORY_FRIENDSHIP_MAX)
+        value = STORY_FRIENDSHIP_MAX;
+
+    StorySystems_SetFriendship(character, (u16)value);
+    FlagSet(flagId);
+
+    return TRUE;
+}
+
+u16 Renown_Get(void)
+{
+    StorySystems_EnsureInit();
+    return STORY_SAVE.renown;
+}
+
+bool32 Renown_AddOnce(s16 delta, u16 flagId)
+{
+    s32 value;
+
+    if (!StorySystems_IsValidGuardFlag(flagId))
+        return FALSE;
+    if (FlagGet(flagId))
+        return FALSE;
+
+    value = (s32)Renown_Get() + delta;
+
+    if (value < 0)
+        value = 0;
+    if (value > STORY_RENOWN_MAX)
+        value = STORY_RENOWN_MAX;
+
+    STORY_SAVE.renown = value;
+    FlagSet(flagId);
+
+    return TRUE;
+}
+
+// --- Evil-organization encounter scaling ------------------------------------
+
+const struct EvilEncounterDef *EvilEncounter_GetDef(u16 trainerId)
+{
+    u32 i;
+
+    if (trainerId == TRAINER_NONE)
+        return NULL;
+
+    for (i = 0; i < ARRAY_COUNT(sEvilEncounters); i++)
+    {
+        if (sEvilEncounters[i].trainerId == trainerId)
+            return &sEvilEncounters[i];
+    }
+
+    return NULL;
+}
+
+const struct EvilEncounterDef *EvilEncounter_GetDefById(u8 encounterId)
+{
+    u32 i;
+
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE)
+        return NULL;
+
+    for (i = 0; i < ARRAY_COUNT(sEvilEncounters); i++)
+    {
+        if (sEvilEncounters[i].encounterId == encounterId)
+            return &sEvilEncounters[i];
+    }
+
+    return NULL;
+}
+
+// --- Encounter state machine -------------------------------------------------
+// Three bits per encounter, packed little-endian across encounterState[]. A value
+// straddles a byte boundary when the shift is above 5.
+
+u8 EvilEncounter_GetState(u8 encounterId)
+{
+    u32 bit, byte;
+    u16 value;
+
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE || encounterId >= STORY_ENC_MAX)
+        return EVIL_ENC_NOT_STARTED;
+
+    bit = (u32)encounterId * 3;
+    byte = bit >> 3;
+    value = STORY_SAVE.encounterState[byte];
+    if ((bit & 7) > 5)
+        value |= (u16)STORY_SAVE.encounterState[byte + 1] << 8;
+
+    return (value >> (bit & 7)) & 7;
+}
+
+void EvilEncounter_SetState(u8 encounterId, u8 state)
+{
+    u32 bit, byte, shift;
+    u16 value;
+
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE || encounterId >= STORY_ENC_MAX)
+        return;
+
+    state &= 7;
+    bit = (u32)encounterId * 3;
+    byte = bit >> 3;
+    shift = bit & 7;
+
+    value = STORY_SAVE.encounterState[byte];
+    if (shift > 5)
+        value |= (u16)STORY_SAVE.encounterState[byte + 1] << 8;
+
+    value = (value & ~(7 << shift)) | (state << shift);
+
+    STORY_SAVE.encounterState[byte] = value & 0xFF;
+    if (shift > 5)
+        STORY_SAVE.encounterState[byte + 1] = value >> 8;
+}
+
+static bool32 EvilEncounter_IsRewardPaid(u8 encounterId)
+{
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE || encounterId >= STORY_ENC_MAX)
+        return FALSE;
+
+    return (STORY_SAVE.encounterRewardBits[encounterId >> 3] >> (encounterId & 7)) & 1;
+}
+
+static void EvilEncounter_SetRewardPaid(u8 encounterId)
+{
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE || encounterId >= STORY_ENC_MAX)
+        return;
+
+    STORY_SAVE.encounterRewardBits[encounterId >> 3] |= 1 << (encounterId & 7);
+}
+
+// Unconditional Renown change. All clamping lives here; callers never touch the field.
+static void Renown_Apply(s16 delta)
+{
+    s32 value = (s32)Renown_Get() + delta;
+
+    if (value < 0)
+        value = 0;
+    if (value > STORY_RENOWN_MAX)
+        value = STORY_RENOWN_MAX;
+
+    STORY_SAVE.renown = value;
+}
+
+bool32 Renown_AwardEncounter(u8 encounterId, u8 outcome)
+{
+    const struct EvilEncounterDef *encounter = EvilEncounter_GetDefById(encounterId);
+
+    if (encounter == NULL || encounter->rank >= EVIL_RANK_COUNT)
+        return FALSE;
+    if (outcome >= EVIL_OUTCOME_COUNT)
+        return FALSE;
+    if (EvilEncounter_IsRewardPaid(encounterId))
+        return FALSE;
+
+    Renown_Apply(sRenownTable[encounter->rank][outcome]);
+    EvilEncounter_SetRewardPaid(encounterId);
+
+    return TRUE;
+}
+
+// States that must never be re-entered or rewarded again.
+static bool32 EvilEncounter_IsResolved(u8 state)
+{
+    return state == EVIL_ENC_COMPLETED
+        || state == EVIL_ENC_CAPTURED
+        || state == EVIL_ENC_FAILED_LOCKED;
+}
+
+// Encounter id a trainer belongs to, or EVIL_ENCOUNTER_ID_NONE.
+static u8 StorySystems_ResolveEncounterId(u16 trainerId)
+{
+    const struct EvilEncounterDef *encounter = EvilEncounter_GetDef(trainerId);
+
+    if (encounter == NULL)
+        return EVIL_ENCOUNTER_ID_NONE;
+
+    // Reject a table row whose encounter id has no row of its own.
+    if (EvilEncounter_GetDefById(encounter->encounterId) == NULL)
+        return EVIL_ENCOUNTER_ID_NONE;
+
+    return encounter->encounterId;
+}
+
+// Encounter id of the active encounter, or EVIL_ENCOUNTER_ID_NONE.
+static u8 StorySystems_GetActiveEncounterId(void)
+{
+    if (STORY_SAVE.activeEncounterId == EVIL_ENCOUNTER_ID_NONE)
+        return EVIL_ENCOUNTER_ID_NONE;
+
+    if (EvilEncounter_GetDefById(STORY_SAVE.activeEncounterId) == NULL)
+        return EVIL_ENCOUNTER_ID_NONE;
+
+    return STORY_SAVE.activeEncounterId;
+}
+
+u8 EvilEncounter_GetHighestPartyLevel(void)
+{
+    u8 highest = 1; // Sane minimum if the party is empty.
+    u32 i;
+
+    // gPlayerParty is the live battle party (gParties[B_TRAINER_PLAYER]); the copy in
+    // SaveBlock1 is only synced when the game saves, so reading it here would scale the
+    // encounter from the party as it was at the last save.
+    for (i = 0; i < gPartiesCount[B_TRAINER_PLAYER] && i < PARTY_SIZE; i++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+        u8 level;
+
+        if (!GetMonData(mon, MON_DATA_SANITY_HAS_SPECIES))
+            continue;
+        if (GetMonData(mon, MON_DATA_SANITY_IS_EGG))
+            continue;
+
+        level = GetMonData(mon, MON_DATA_LEVEL);
+        if (level > highest)
+            highest = level;
+    }
+
+    return highest;
+}
+
+u8 EvilEncounter_CalculateLevel(u8 rank, u8 highestPartyLevel, bool32 hasSixthBadge)
+{
+    s16 level;
+
+    if (!hasSixthBadge)
+        level = (s16)highestPartyLevel + STORY_LEVEL_BONUS_BEFORE_BADGE6;
+    else if (rank == EVIL_RANK_GRUNT)
+        level = (s16)highestPartyLevel - STORY_LEVEL_PENALTY_GRUNT;
+    else
+        level = (s16)highestPartyLevel - STORY_LEVEL_PENALTY_OTHER;
+
+    if (level < 1)
+        level = 1;
+    if (level > MAX_LEVEL)
+        level = MAX_LEVEL;
+
+    return level;
+}
+
+static void EvilEncounter_ScaleParty(struct Pokemon *party, u8 level)
+{
+    u32 i;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        struct Pokemon *mon = &party[i];
+        u16 maxHp;
+
+        if (!GetMonData(mon, MON_DATA_SANITY_HAS_SPECIES))
+            continue;
+
+        SetMonData(mon, MON_DATA_LEVEL, &level);
+        CalculateMonStats(mon);
+
+        // A freshly created opponent always starts at full HP, but scaling changed its
+        // max HP. Phase 5 replaces this with the saved snapshot.
+        maxHp = GetMonData(mon, MON_DATA_MAX_HP);
+        SetMonData(mon, MON_DATA_HP, &maxHp);
+    }
+}
+
+void EvilEncounter_ScaleOpponentParties(u16 trainerA, u16 trainerB, bool32 opponentBCreated)
+{
+    const struct EvilEncounterDef *encounterA = EvilEncounter_GetDef(trainerA);
+    const struct EvilEncounterDef *encounterB = NULL;
+    u8 highestPartyLevel;
+    bool32 hasSixthBadge;
+
+    if (opponentBCreated)
+        encounterB = EvilEncounter_GetDef(trainerB);
+
+    if (encounterA == NULL && encounterB == NULL)
+        return;
+
+    highestPartyLevel = EvilEncounter_GetHighestPartyLevel();
+    hasSixthBadge = FlagGet(FLAG_BADGE06_GET);
+
+    // Each slot is scaled only when its own trainer is designated. An unrelated AI partner
+    // placed in opponent B keeps its authored levels.
+    if (encounterA != NULL && encounterA->rank < EVIL_RANK_COUNT)
+        EvilEncounter_ScaleParty(&gParties[B_TRAINER_OPPONENT_A][0],
+                                 EvilEncounter_CalculateLevel(encounterA->rank, highestPartyLevel, hasSixthBadge));
+
+    if (encounterB != NULL && encounterB->rank < EVIL_RANK_COUNT)
+        EvilEncounter_ScaleParty(&gParties[B_TRAINER_OPPONENT_B][0],
+                                 EvilEncounter_CalculateLevel(encounterB->rank, highestPartyLevel, hasSixthBadge));
+}
+
+// --- Script specials --------------------------------------------------------
+
+// One battle is one story encounter: if either opponent belongs to a designated row, that
+// row's encounter id becomes the battle-scoped active encounter. Two designated opponents
+// that must share an encounter use the same encounter id in src/data/story_encounters.h.
+static u16 StorySystems_BeginEncounterFor(u16 trainerA, u16 trainerB)
+{
+    u8 encounterId = StorySystems_ResolveEncounterId(trainerA);
+
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE)
+        encounterId = StorySystems_ResolveEncounterId(trainerB);
+
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE)
+        return EVIL_ENCOUNTER_RESULT_INVALID;
+
+    // A finished encounter can never be re-entered; retries of an in-progress encounter
+    // (for example after a solo loss) are allowed.
+    if (EvilEncounter_IsResolved(EvilEncounter_GetState(encounterId)))
+        return EVIL_ENCOUNTER_RESULT_BLOCKED;
+
+    STORY_SAVE.activeEncounterId = encounterId;
+
+    // Script mirror for branching; the save struct stays authoritative for C.
+    VarSet(VAR_STORY_ACTIVE_ENCOUNTER, encounterId);
+
+    return encounterId;
+}
+
+void StorySys_BeginEncounter(void)
+{
+    gSpecialVar_Result = StorySystems_BeginEncounterFor(gSpecialVar_0x8004, TRAINER_NONE);
+}
+
+void StorySys_BeginEncounterForDouble(void)
+{
+    gSpecialVar_Result = StorySystems_BeginEncounterFor(gSpecialVar_0x8004, gSpecialVar_0x8005);
+}
+
+void StorySys_ClearActiveEncounter(void)
+{
+    STORY_SAVE.activeEncounterId = EVIL_ENCOUNTER_ID_NONE;
+
+    VarSet(VAR_STORY_ACTIVE_ENCOUNTER, EVIL_ENCOUNTER_ID_NONE);
+}
+
+void StorySys_HandleBattleLoss(u16 trainerA, u16 trainerB)
+{
+    u8 encounterId = StorySystems_GetActiveEncounterId();
+
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE)
+        return;
+
+    // Drop an id pointing at an already finished encounter, and clear the active encounter
+    // when this battle was it. An unrelated battle leaves an overworld encounter intact.
+    if (EvilEncounter_IsResolved(EvilEncounter_GetState(encounterId))
+        || encounterId == StorySystems_ResolveEncounterId(trainerA)
+        || encounterId == StorySystems_ResolveEncounterId(trainerB))
+        StorySys_ClearActiveEncounter();
+}
+
+void StorySys_EndEncounter(void)
+{
+    u8 encounterId = StorySystems_GetActiveEncounterId();
+
+    gSpecialVar_Result = (encounterId != EVIL_ENCOUNTER_ID_NONE)
+                       ? encounterId
+                       : EVIL_ENCOUNTER_ID_NONE;
+
+    StorySys_ClearActiveEncounter();
+}
+
+void StorySys_EnableRivalHelp(void)
+{
+    u8 encounterId = StorySystems_GetActiveEncounterId();
+
+    // Validate internally instead of trusting the script: an active, unfinished encounter
+    // and a friendly-or-better rival are both required.
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE
+        || EvilEncounter_IsResolved(EvilEncounter_GetState(encounterId))
+        || Friendship_GetBand(STORY_CHAR_RIVAL) < FRIENDSHIP_BAND_FRIENDLY)
+    {
+        gSpecialVar_Result = FALSE;
+        return;
+    }
+
+    FlagSet(B_FLAG_NO_WHITEOUT);
+    gSpecialVar_Result = TRUE;
+}
+
+void StorySys_EncounterLost(void)
+{
+    u8 encounterId = StorySystems_GetActiveEncounterId();
+
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE)
+    {
+        gSpecialVar_Result = FALSE;
+        return;
+    }
+
+    // Never downgrade a finished encounter back to "lost".
+    if (EvilEncounter_IsResolved(EvilEncounter_GetState(encounterId)))
+    {
+        gSpecialVar_Result = FALSE;
+        return;
+    }
+
+    EvilEncounter_SetState(encounterId, EVIL_ENC_SOLO_LOST);
+
+    // The loss scene runs without a whiteout; later battles must behave normally. The
+    // encounter id is dropped too: the recorded state is the only thing a retry needs, and
+    // leaving the id active would let an unrelated later battle act on this encounter.
+    FlagClear(B_FLAG_NO_WHITEOUT);
+    StorySys_ClearActiveEncounter();
+
+    gSpecialVar_Result = TRUE;
+}
+
+void StorySys_CompleteEncounter(void)
+{
+    u8 encounterId = StorySystems_GetActiveEncounterId();
+    u16 outcome = gSpecialVar_0x8004;
+    u8 state;
+
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE || outcome >= EVIL_OUTCOME_COUNT)
+    {
+        gSpecialVar_Result = FALSE;
+        return;
+    }
+
+    state = EvilEncounter_GetState(encounterId);
+
+    // A completed, captured or locked encounter can never be completed again, which also
+    // makes a re-triggered script or battle callback harmless.
+    if (EvilEncounter_IsResolved(state))
+    {
+        FlagClear(B_FLAG_NO_WHITEOUT);
+        StorySys_ClearActiveEncounter();
+        gSpecialVar_Result = FALSE;
+        return;
+    }
+
+    Renown_AwardEncounter(encounterId, outcome); // No-op if already paid
+    EvilEncounter_SetState(encounterId, EVIL_ENC_COMPLETED);
+    FlagClear(B_FLAG_NO_WHITEOUT);
+    StorySys_ClearActiveEncounter();
+
+    gSpecialVar_Result = TRUE;
+}
+
+void StorySys_GetEncounterState(void)
+{
+    u16 encounterId = gSpecialVar_0x8004;
+
+    if (encounterId >= STORY_ENC_MAX)
+    {
+        gSpecialVar_Result = 0xFFFF;
+        return;
+    }
+
+    gSpecialVar_Result = EvilEncounter_GetState(encounterId);
+}
+
+void StorySys_GetFriendship(void)
+{
+    u16 character = gSpecialVar_0x8004;
+
+    gSpecialVar_Result = StorySystems_IsValidCharacter(character)
+                       ? Friendship_Get(character)
+                       : 0xFFFF;
+}
+
+void StorySys_GetFriendshipBand(void)
+{
+    u16 character = gSpecialVar_0x8004;
+    u8 band;
+
+    if (!StorySystems_IsValidCharacter(character))
+    {
+        gSpecialVar_Result = 0xFFFF;
+        return;
+    }
+
+    band = Friendship_GetBand(character);
+
+    gSpecialVar_Result = (band == FRIENDSHIP_BAND_INVALID) ? 0xFFFF : band;
+}
+
+void StorySys_AddFriendshipOnce(void)
+{
+    u16 character = gSpecialVar_0x8004;
+    s16 delta = (s16)gSpecialVar_0x8005;
+    u16 flagId = gSpecialVar_0x8006;
+
+    // Validate before narrowing to u8, otherwise an id above 0xFF would alias a real
+    // character.
+    if (!StorySystems_IsValidCharacter(character))
+    {
+        gSpecialVar_Result = FALSE;
+        return;
+    }
+
+    gSpecialVar_Result = Friendship_AddOnce(character, delta, flagId) ? TRUE : FALSE;
+}
+
+void StorySys_GetRenown(void)
+{
+    gSpecialVar_Result = Renown_Get();
+}
+
+void StorySys_AddRenownOnce(void)
+{
+    s16 delta = (s16)gSpecialVar_0x8004;
+    u16 flagId = gSpecialVar_0x8005;
+
+    gSpecialVar_Result = Renown_AddOnce(delta, flagId) ? TRUE : FALSE;
+}
+
+// --- Debug/verification specials --------------------------------------------
+
+void StorySys_Debug_SetFriendship(void)
+{
+    u16 character = gSpecialVar_0x8004;
+
+    if (!StorySystems_IsValidCharacter(character))
+    {
+        gSpecialVar_Result = 0xFFFF;
+        return;
+    }
+
+    StorySystems_SetFriendship(character, gSpecialVar_0x8005);
+    gSpecialVar_Result = Friendship_Get(character);
+}
+
+void StorySys_Debug_ValidateDnaSamples(void)
+{
+    gSpecialVar_Result = DnaSamples_DebugValidate();
+}
+
+void StorySys_Debug_GetScaledLevel(void)
+{
+    u16 rank = gSpecialVar_0x8004;
+    u16 highest = gSpecialVar_0x8005;
+
+    if (rank >= EVIL_RANK_COUNT)
+    {
+        gSpecialVar_Result = 0xFFFF;
+        return;
+    }
+
+    gSpecialVar_Result = EvilEncounter_CalculateLevel(rank, highest, FlagGet(FLAG_BADGE06_GET));
+}

@@ -636,3 +636,18 @@ gSpecials::
 	def_special UpdateTrainerCardPhotoIcons
 	def_special StickerManGetBragFlags
 	def_special CheckAddCoins
+	def_special StorySys_BeginEncounter
+	def_special StorySys_BeginEncounterForDouble
+	def_special StorySys_EndEncounter
+	def_special StorySys_EnableRivalHelp
+	def_special StorySys_EncounterLost
+	def_special StorySys_CompleteEncounter
+	def_special StorySys_GetEncounterState
+	def_special StorySys_GetFriendship
+	def_special StorySys_GetFriendshipBand
+	def_special StorySys_AddFriendshipOnce
+	def_special StorySys_GetRenown
+	def_special StorySys_AddRenownOnce
+	def_special StorySys_Debug_SetFriendship
+	def_special StorySys_Debug_GetScaledLevel
+	def_special StorySys_Debug_ValidateDnaSamples

@@ -28,6 +28,7 @@
 #include "overworld.h"
 #include "mail.h"
 #include "battle_records.h"
+#include "story_systems.h"
 #include "item.h"
 #include "pokedex.h"
 #include "apprentice.h"
@@ -177,6 +178,8 @@ void NewGameInitData(void)
     ClearFrontierRecord();
     ClearSav1();
     ClearSav3();
+    StorySystems_Init();
+    DnaSamples_Init();
     ClearAllMail();
     gSaveBlock2Ptr->specialSaveWarpFlags = 0;
     gSaveBlock2Ptr->gcnLinkFlags = 0;

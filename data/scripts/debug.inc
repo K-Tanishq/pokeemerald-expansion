@@ -829,6 +829,17 @@ Debug_EventScript_FakeRTCNotEnabled_Text_0:
 	.string "You currently do not have Fake RTC\nenabled. Please enable it in include/\lconfig/overworld.h$"
 
 
+@ Designated evil-org double battle test: TRAINER_GRUNT_RUSTURF_TUNNEL is the
+@ designated row in src/data/story_encounters.h, and it is placed in the second
+@ opponent slot so the opponent-B lookup and the partner scaling are both exercised.
+Debug_EventScript_StoryDoubleEncounter::
+	setvar VAR_0x8004, TRAINER_GRUNT_RUSTURF_TUNNEL
+	special StorySys_BeginEncounter
+	trainerbattle LOCALID_NONE, TRAINER_GRUNT_AQUA_HIDEOUT_1, PetalburgWoods_Text_NoOneCrossesTeamAqua, PetalburgWoods_Text_YoureKiddingMe, NULL, LOCALID_NONE, TRAINER_GRUNT_RUSTURF_TUNNEL, PetalburgWoods_Text_NoOneCrossesTeamAqua, PetalburgWoods_Text_YoureKiddingMe, NULL, NULL, Route104_Text_GinaNotEnoughMons, TRUE, TRUE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE
+	special StorySys_EndEncounter
+	releaseall
+	end
+
 Debug_EventScript_TellTheTime_Text_0:
 	.string "Time and date:\n"
 	.string "{STR_VAR_1}, {STR_VAR_2}:{STR_VAR_3}$"

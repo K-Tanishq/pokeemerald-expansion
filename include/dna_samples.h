@@ -1,0 +1,73 @@
+#ifndef GUARD_DNA_SAMPLES_H
+#define GUARD_DNA_SAMPLES_H
+
+#include "gba/types.h"
+#include "constants/dna_samples.h"
+#include "constants/species.h"
+
+// Occupies the whole former 104-byte Pokédex filler (struct Pokedex.filler[0x68]), so
+// struct Pokedex / struct SaveBlock2 keep their size and every field offset. Never grows
+// SaveBlock1 or SaveBlock2.
+//
+//   0x00 u32 magic                  "DNA1"
+//   0x04 u8  version                DNA_SAMPLES_VERSION
+//   0x05 u8  discovered[14]         1 bit per sample index
+//   0x13 u8  defeated[14]           1 bit per sample index
+//   0x21 u8  reserved[71]           future fields / migrations
+//
+// A zeroed region is not a valid collection: magic identifies an initialized save, so a
+// legitimate save with zero discoveries and zero defeats is still detected as valid.
+struct DnaSamplesSave
+{
+    u32 magic;
+    u8 version;
+    u8 discovered[DNA_SAMPLE_BITFIELD_BYTES];
+    u8 defeated[DNA_SAMPLE_BITFIELD_BYTES];
+    u8 reserved[0x68 - 4 - 1 - (2 * DNA_SAMPLE_BITFIELD_BYTES)];
+};
+
+// One canonical collection entry. The table in src/data/dna_sample_species.h is sorted
+// by dexNum ascending so a species (or any of its alternate forms) can be resolved with
+// a binary search on its national dex number.
+struct DnaSampleSpeciesDef
+{
+    u16 dexNum;   // National dex number (NATIONAL_DEX_* value)
+    u16 species;  // Canonical base species constant
+    u8 category;  // DNA_SAMPLE_CATEGORY_*
+    u8 flags;     // DNA_SAMPLE_FLAG_*
+};
+
+void DnaSamples_Init(void);
+void DnaSamples_EnsureInit(void);
+
+// Sample index for a species (alternate forms map to their base entry), or -1.
+s16 DnaSamples_GetIndex(u32 species);
+const struct DnaSampleSpeciesDef *DnaSamples_GetEntry(u8 sampleIndex);
+
+u16 DnaSamples_GetSpecies(u8 sampleIndex);
+u8 DnaSamples_GetCategory(u8 sampleIndex);
+u8 DnaSamples_GetFlags(u8 sampleIndex);
+bool32 DnaSamples_IsEventOnly(u8 sampleIndex);
+
+// TRUE when the species has a collection entry and may appear as a normal wild grass
+// encounter. Event-only species (Groudon, Kyogre, Rayquaza) are excluded.
+bool32 DnaSamples_IsRandomWildEligible(u32 species);
+
+bool32 DnaSamples_IsDiscovered(u8 sampleIndex);
+bool32 DnaSamples_IsDefeated(u8 sampleIndex);
+bool32 DnaSamples_IsSpeciesDiscovered(u32 species);
+bool32 DnaSamples_IsSpeciesDefeated(u32 species);
+
+// Both return TRUE only when the bit was newly set. Defeating a species also records its
+// discovery, because facing it necessarily left a sample.
+bool32 DnaSamples_MarkDiscovered(u8 sampleIndex);
+bool32 DnaSamples_MarkDefeated(u8 sampleIndex);
+
+u16 DnaSamples_GetDiscoveredCount(void);
+u16 DnaSamples_GetDefeatedCount(void);
+
+// Debug helper: returns 0 when every table entry is sorted, matches the species flags in
+// gSpeciesInfo, and no Paradox species leaked into the table.
+u16 DnaSamples_DebugValidate(void);
+
+#endif // GUARD_DNA_SAMPLES_H

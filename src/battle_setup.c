@@ -38,6 +38,7 @@
 #include "secret_base.h"
 #include "sound.h"
 #include "starter_choose.h"
+#include "story_systems.h"
 #include "strings.h"
 #include "string_util.h"
 #include "task.h"
@@ -497,9 +498,12 @@ static void DoBattlePikeWildBattle(void)
 
 static void DoTrainerBattle(void)
 {
+    bool32 hasOpponentB = HasAnyBattleFlags(BATTLE_TYPE_TWO_OPPONENTS) && !IsMultiVsOneOpponentBattle();
+
     CreateNPCTrainerParty(&gParties[B_TRAINER_OPPONENT_A][0], TRAINER_BATTLE_PARAM.opponentA);
-    if (HasAnyBattleFlags(BATTLE_TYPE_TWO_OPPONENTS) && !IsMultiVsOneOpponentBattle())
+    if (hasOpponentB)
         CreateNPCTrainerParty(&gParties[B_TRAINER_OPPONENT_B][0], TRAINER_BATTLE_PARAM.opponentB);
+    EvilEncounter_ScaleOpponentParties(TRAINER_BATTLE_PARAM.opponentA, TRAINER_BATTLE_PARAM.opponentB, hasOpponentB);
     CreateBattleStartTask(GetTrainerBattleTransition(), 0);
     IncrementGameStat(GAME_STAT_TOTAL_BATTLES);
     IncrementGameStat(GAME_STAT_TRAINER_BATTLES);
@@ -1632,7 +1636,10 @@ static void CB2_EndTrainerBattle(void)
         if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InTrainerHillChallenge() || FlagGet(B_FLAG_NO_WHITEOUT))
             SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
         else
+        {
+            StorySys_HandleBattleLoss(TRAINER_BATTLE_PARAM.opponentA, TRAINER_BATTLE_PARAM.opponentB);
             SetMainCallback2(CB2_WhiteOut);
+        }
     }
     else
     {
@@ -1655,6 +1662,7 @@ static void CB2_EndRematchBattle(void)
     }
     else if (IsPlayerDefeated(gBattleOutcome) == TRUE)
     {
+        StorySys_HandleBattleLoss(TRAINER_BATTLE_PARAM.opponentA, TRAINER_BATTLE_PARAM.opponentB);
         SetMainCallback2(CB2_WhiteOut);
     }
     else

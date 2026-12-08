@@ -1055,6 +1055,10 @@ enum __attribute__((packed)) Item
     ITEM_TORTERRA_RELIC = 875,
     ITEM_EMPOLEON_RELIC = 876,
 
+    // Story systems: access point for the DNA Samples collection. Appended at the very end
+    // so no existing item id (and therefore no saved bag content) shifts.
+    ITEM_DNA_SAMPLES = 877,
+
     ITEMS_COUNT,
     ITEM_FIELD_ARROW = ITEMS_COUNT,
 };
