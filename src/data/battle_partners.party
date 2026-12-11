@@ -42,3 +42,41 @@ EVs: 252 Atk / 252 SpA / 6 SpD
 - Protect
 - Solar Beam
 - Dragon Claw
+
+=== PARTNER_RIVAL ===
+Name: RIVAL
+Class: Rival
+Pic: May
+Gender: Female
+Music: Female
+AI: Basic Trainer
+
+Taillow
+Jolly Nature
+Level: 16
+IVs: 20 HP / 20 Atk / 20 Def / 20 SpA / 20 SpD / 20 Spe
+EVs: 6 HP / 252 Atk / 252 Spe
+- Wing Attack
+- Quick Attack
+- Focus Energy
+- Growl
+
+Treecko
+Timid Nature
+Level: 16
+IVs: 20 HP / 20 Atk / 20 Def / 20 SpA / 20 SpD / 20 Spe
+EVs: 6 HP / 252 SpA / 252 Spe
+- Absorb
+- Pursuit
+- Quick Attack
+- Leer
+
+Ralts
+Modest Nature
+Level: 15
+IVs: 20 HP / 20 Atk / 20 Def / 20 SpA / 20 SpD / 20 Spe
+EVs: 6 HP / 252 SpA / 252 Spe
+- Confusion
+- Double Team
+- Growl
+- Teleport

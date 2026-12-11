@@ -130,5 +130,9 @@ void StorySys_Debug_GetScaledLevel(void);
 void StorySys_Debug_ValidateDnaSamples(void);
 // Returns 0 when the stored enemy battle-state snapshot is internally consistent.
 void StorySys_Debug_ValidateEnemySnapshot(void);
+// Encounter id in VAR_0x8004. Clears the state, the one-shot reward bit and any pending
+// enemy snapshot for that encounter, so the assisted branch can be played again. Renown
+// and friendship are kept. Result is the new state, or 0xFFFF for an unknown id.
+void StorySys_Debug_ResetEncounter(void);
 
 #endif // GUARD_STORY_SYSTEMS_H

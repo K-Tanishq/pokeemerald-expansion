@@ -652,3 +652,4 @@ gSpecials::
 	def_special StorySys_Debug_GetScaledLevel
 	def_special StorySys_Debug_ValidateDnaSamples
 	def_special StorySys_Debug_ValidateEnemySnapshot
+	def_special StorySys_Debug_ResetEncounter

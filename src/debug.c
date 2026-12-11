@@ -51,6 +51,8 @@
 #include "sound.h"
 #include "strings.h"
 #include "string_util.h"
+#include "story_systems.h"
+#include "dna_samples.h"
 #include "task.h"
 #include "tv.h"
 #include "pokemon_summary_screen.h"
@@ -382,6 +384,10 @@ extern const u8 Debug_EventScript_SetHiddenNature[];
 extern const u8 Debug_EventScript_SetAbility[];
 extern const u8 Debug_EventScript_SetFriendship[];
 extern const u8 Debug_EventScript_StoryDoubleEncounter[];
+extern const u8 Debug_EventScript_StoryAssistedBattle[];
+extern const u8 Debug_EventScript_StoryRivalFriendship60[];
+extern const u8 Debug_EventScript_StoryRivalFriendship50[];
+extern const u8 Debug_EventScript_StoryShowState[];
 extern const u8 Debug_EventScript_Script_1[];
 extern const u8 Debug_EventScript_Script_2[];
 extern const u8 Debug_EventScript_Script_3[];
@@ -592,6 +598,16 @@ static const struct DebugMenuOption sDebugMenu_Actions_FollowerNPCMenu[] =
     { NULL }
 };
 
+// Story-system test helpers: the rival-help branch needs friendship 60 or more, but no
+// story scene raises friendship yet, so the debug menu sets it directly.
+static const struct DebugMenuOption sDebugMenu_Actions_StorySystems[] =
+{
+    { COMPOUND_STRING("Rival friendship 60"), DebugAction_ExecuteScript, Debug_EventScript_StoryRivalFriendship60 },
+    { COMPOUND_STRING("Rival friendship 50"), DebugAction_ExecuteScript, Debug_EventScript_StoryRivalFriendship50 },
+    { COMPOUND_STRING("Show story state"),     DebugAction_ExecuteScript, Debug_EventScript_StoryShowState },
+    { NULL }
+};
+
 static const struct DebugMenuOption sDebugMenu_Actions_Utilities[] =
 {
     { COMPOUND_STRING("Fly to map…"),               DebugAction_Util_Fly },
@@ -610,6 +626,8 @@ static const struct DebugMenuOption sDebugMenu_Actions_Utilities[] =
     { COMPOUND_STRING("Wally Tutorial"),            DebugAction_ExecuteScript, Debug_EventScript_WallyTutorial },
     { COMPOUND_STRING("Steven Multi"),              DebugAction_ExecuteScript, Debug_EventScript_Steven_Multi },
     { COMPOUND_STRING("Story Double Encounter"),    DebugAction_ExecuteScript, Debug_EventScript_StoryDoubleEncounter },
+    { COMPOUND_STRING("Story Assisted Battle"),     DebugAction_ExecuteScript, Debug_EventScript_StoryAssistedBattle },
+    { COMPOUND_STRING("Story Systems..."),          DebugAction_OpenSubMenu, sDebugMenu_Actions_StorySystems },
     { NULL }
 };
 
@@ -2068,6 +2086,31 @@ void DebugMenu_CalculateTime(struct ScriptContext *ctx)
         ConvertIntToDecimalStringN(gStringVar2, gLocalTime.hours, STR_CONV_MODE_LEFT_ALIGN, 3);
         ConvertIntToDecimalStringN(gStringVar3, gLocalTime.minutes, STR_CONV_MODE_LEADING_ZEROS, 2);
     }
+}
+
+// Fills three string variables with the current story-system save state so a script
+// message can print it. Used to verify friendship, Renown, encounter state and the
+// pending enemy snapshot after a save and reload.
+void DebugNative_StoryShowState(struct ScriptContext *ctx)
+{
+    struct EnemyBattleSnapshotSave *snapshot = &gSaveBlock2Ptr->pokedex.dnaSamples.enemySnapshot;
+    u8 *end;
+
+    end = StringCopy(gStringVar1, COMPOUND_STRING("Rival friendship: "));
+    end = ConvertIntToDecimalStringN(end, Friendship_Get(STORY_CHAR_RIVAL), STR_CONV_MODE_LEFT_ALIGN, 3);
+    end = StringCopy(end, COMPOUND_STRING("\nRenown: "));
+    ConvertIntToDecimalStringN(end, Renown_Get(), STR_CONV_MODE_LEFT_ALIGN, 5);
+
+    end = StringCopy(gStringVar2, COMPOUND_STRING("Encounter 1: "));
+    end = ConvertIntToDecimalStringN(end, EvilEncounter_GetState(1), STR_CONV_MODE_LEFT_ALIGN, 1);
+    end = StringCopy(end, COMPOUND_STRING("\nEncounter 2: "));
+    ConvertIntToDecimalStringN(end, EvilEncounter_GetState(2), STR_CONV_MODE_LEFT_ALIGN, 1);
+
+    end = StringCopy(gStringVar3, COMPOUND_STRING("Snapshot encounter: "));
+    if (snapshot->valid == ENEMY_SNAPSHOT_VALID_MAGIC)
+        ConvertIntToDecimalStringN(end, snapshot->encounterId, STR_CONV_MODE_LEFT_ALIGN, 2);
+    else
+        StringCopy(end, COMPOUND_STRING("none"));
 }
 
 void DebugMenu_CalculateTimeOfDay(struct ScriptContext *ctx)

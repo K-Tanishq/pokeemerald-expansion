@@ -11,17 +11,22 @@
 
 // The snapshot has to fit inside the bytes that struct DnaSamplesSave kept as reserved
 // storage; the containing struct owns the outer size assertion.
-// The GBA APCS ABI aligns aggregates to 4 bytes, so 26 data bytes occupy 28.
+// The GBA APCS ABI aligns aggregates to 4 bytes; the identity hash fills that padding, so
+// the party struct and the whole snapshot need no extra storage.
 STATIC_ASSERT(sizeof(struct EnemySnapshotPartySave) == 28, EnemySnapshotPartySize);
 STATIC_ASSERT(sizeof(struct EnemyBattleSnapshotSave) == ENEMY_SNAPSHOT_SIZE,
               EnemySnapshotSaveSize);
 STATIC_ASSERT(PARTY_SIZE == ENEMY_SNAPSHOT_PARTY_SIZE, EnemySnapshotPartyCount);
+STATIC_ASSERT(offsetof(struct EnemySnapshotPartySave, identityHash) == 0x1A,
+              EnemySnapshotIdentityHashOffset);
 STATIC_ASSERT(offsetof(struct EnemyBattleSnapshotSave, trainerId) == 0x38,
               EnemySnapshotTrainerOffset);
 STATIC_ASSERT(offsetof(struct EnemyBattleSnapshotSave, encounterId) == 0x3C,
               EnemySnapshotEncounterOffset);
 STATIC_ASSERT(offsetof(struct EnemyBattleSnapshotSave, valid) == 0x3D,
               EnemySnapshotValidOffset);
+STATIC_ASSERT(offsetof(struct EnemyBattleSnapshotSave, identityCheck) == 0x3E,
+              EnemySnapshotIdentityCheckOffset);
 
 // Persistent status conditions only. Sleep turns are part of STATUS1_SLEEP, and the toxic
 // counter is stored so a badly poisoned enemy resumes at the same stage.
@@ -33,6 +38,13 @@ STATIC_ASSERT(offsetof(struct EnemyBattleSnapshotSave, valid) == 0x3D,
     (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_SAFARI      \
    | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_EREADER_TRAINER                     \
    | BATTLE_TYPE_TRAINER_HILL | BATTLE_TYPE_CATCH_TUTORIAL)
+
+// FNV-1a. A 16-bit fold is enough to reject a different species sequence: a party that was
+// reordered or re-picked by a pool matches with probability 1/65536 per opponent.
+#define ENEMY_SNAPSHOT_HASH_INIT  2166136261u
+#define ENEMY_SNAPSHOT_HASH_PRIME 16777619u
+
+static enum EnemySnapshotRestoreResult sLastRestoreResult = ENEMY_SNAPSHOT_RESTORE_NONE;
 
 static struct EnemyBattleSnapshotSave *EnemySnapshot_Get(void)
 {
@@ -47,6 +59,70 @@ static bool32 EnemySnapshot_IsPlayerDefeated(u32 battleOutcome)
     return battleOutcome == B_OUTCOME_LOST
         || battleOutcome == B_OUTCOME_DREW
         || battleOutcome == B_OUTCOME_FORFEITED;
+}
+
+static bool32 EnemySnapshot_IsEncounterResolved(u8 state)
+{
+    return state == EVIL_ENC_COMPLETED
+        || state == EVIL_ENC_CAPTURED
+        || state == EVIL_ENC_FAILED_LOCKED;
+}
+
+static u32 EnemySnapshot_HashByte(u32 hash, u8 value)
+{
+    return (hash ^ value) * ENEMY_SNAPSHOT_HASH_PRIME;
+}
+
+static u16 EnemySnapshot_FoldHash(u32 hash)
+{
+    return (u16)((hash >> 16) ^ (hash & 0xFFFF));
+}
+
+// Species identity of every generated slot, in order. The expansion stores one species
+// constant per form, so a battle-start form change is reflected in this value. The hash is
+// position-sensitive: moving a Pokémon to another slot changes the sequence.
+static u16 EnemySnapshot_HashParty(enum BattleTrainer trainer, u8 count)
+{
+    u32 hash = ENEMY_SNAPSHOT_HASH_INIT;
+    u8 i;
+
+    if (count > ENEMY_SNAPSHOT_PARTY_SIZE)
+        count = ENEMY_SNAPSHOT_PARTY_SIZE;
+
+    for (i = 0; i < count; i++)
+    {
+        u16 species = GetMonData(&gParties[trainer][i], MON_DATA_SPECIES);
+
+        hash = EnemySnapshot_HashByte(hash, species & 0xFF);
+        hash = EnemySnapshot_HashByte(hash, species >> 8);
+    }
+
+    return EnemySnapshot_FoldHash(hash);
+}
+
+// Integrity check over the snapshot's own identity fields. It catches a partially written
+// or stale region before any HP/status write.
+static u16 EnemySnapshot_ComputeCheck(const struct EnemyBattleSnapshotSave *snapshot)
+{
+    u32 hash = ENEMY_SNAPSHOT_HASH_INIT;
+    u8 slot;
+
+    hash = EnemySnapshot_HashByte(hash, snapshot->encounterId);
+
+    for (slot = 0; slot < ENEMY_SNAPSHOT_OPPONENTS; slot++)
+    {
+        const struct EnemySnapshotPartySave *party = &snapshot->party[slot];
+        u16 trainerId = snapshot->trainerId[slot];
+
+        hash = EnemySnapshot_HashByte(hash, trainerId & 0xFF);
+        hash = EnemySnapshot_HashByte(hash, trainerId >> 8);
+        hash = EnemySnapshot_HashByte(hash, party->partyCount);
+        hash = EnemySnapshot_HashByte(hash, party->enteredMask);
+        hash = EnemySnapshot_HashByte(hash, party->identityHash & 0xFF);
+        hash = EnemySnapshot_HashByte(hash, party->identityHash >> 8);
+    }
+
+    return EnemySnapshot_FoldHash(hash);
 }
 
 static void EnemySnapshot_ClearParty(struct EnemySnapshotPartySave *party)
@@ -74,6 +150,7 @@ static void EnemySnapshot_CaptureParty(struct EnemySnapshotPartySave *dst,
         count = ENEMY_SNAPSHOT_PARTY_SIZE;
 
     dst->partyCount = count;
+    dst->identityHash = EnemySnapshot_HashParty(trainer, count);
 
     for (i = 0; i < count; i++)
     {
@@ -108,27 +185,6 @@ static u8 EnemySnapshot_CountAlive(const struct EnemyBattleSnapshotSave *snapsho
     return alive;
 }
 
-// A snapshot is only usable when it was written for this encounter and for the trainers
-// that are actually being restored. Any mismatch fails closed instead of restoring another
-// encounter's enemy state.
-static bool32 EnemySnapshot_MatchesEncounter(const struct EnemyBattleSnapshotSave *snapshot,
-                                             u8 encounterId, u16 trainerA, u16 trainerB)
-{
-    if (snapshot->valid != ENEMY_SNAPSHOT_VALID_MAGIC)
-        return FALSE;
-    if (encounterId == EVIL_ENCOUNTER_ID_NONE || snapshot->encounterId != encounterId)
-        return FALSE;
-
-    if (snapshot->party[ENEMY_SNAPSHOT_SLOT_OPPONENT_A].partyCount != 0
-        && snapshot->trainerId[ENEMY_SNAPSHOT_SLOT_OPPONENT_A] != trainerA)
-        return FALSE;
-    if (snapshot->party[ENEMY_SNAPSHOT_SLOT_OPPONENT_B].partyCount != 0
-        && snapshot->trainerId[ENEMY_SNAPSHOT_SLOT_OPPONENT_B] != trainerB)
-        return FALSE;
-
-    return TRUE;
-}
-
 void EnemySnapshot_CaptureAfterBattle(u16 trainerA, u16 trainerB, u32 battleOutcome)
 {
     struct EnemyBattleSnapshotSave *snapshot;
@@ -161,9 +217,7 @@ void EnemySnapshot_CaptureAfterBattle(u16 trainerA, u16 trainerB, u32 battleOutc
         return;
 
     // A finished encounter can never be retried, so it must not keep a usable snapshot.
-    if (EvilEncounter_GetState(encounterId) == EVIL_ENC_COMPLETED
-        || EvilEncounter_GetState(encounterId) == EVIL_ENC_CAPTURED
-        || EvilEncounter_GetState(encounterId) == EVIL_ENC_FAILED_LOCKED)
+    if (EnemySnapshot_IsEncounterResolved(EvilEncounter_GetState(encounterId)))
     {
         EnemySnapshot_ClearForEncounter(encounterId);
         return;
@@ -176,6 +230,17 @@ void EnemySnapshot_CaptureAfterBattle(u16 trainerA, u16 trainerB, u32 battleOutc
         // Victory: the enemy was not left in a resumable state, so drop the pending retry
         // state for this encounter only.
         EnemySnapshot_ClearForEncounter(encounterId);
+        return;
+    }
+
+    // One pending retry slot: keep a valid snapshot that belongs to a different,
+    // still-unresolved encounter. That encounter's retry is more valuable than this loss,
+    // and this encounter simply stays at full health when it is retried.
+    if (snapshot->valid == ENEMY_SNAPSHOT_VALID_MAGIC
+        && snapshot->encounterId != EVIL_ENCOUNTER_ID_NONE
+        && snapshot->encounterId != encounterId
+        && !EnemySnapshot_IsEncounterResolved(EvilEncounter_GetState(snapshot->encounterId)))
+    {
         return;
     }
 
@@ -199,12 +264,38 @@ void EnemySnapshot_CaptureAfterBattle(u16 trainerA, u16 trainerB, u32 battleOutc
         return;
     }
 
+    snapshot->identityCheck = EnemySnapshot_ComputeCheck(snapshot);
     snapshot->valid = ENEMY_SNAPSHOT_VALID_MAGIC;
+}
+
+// TRUE when the freshly generated party is the same species sequence as the saved party.
+// A count change is a mismatch too: the party that would receive the saved HP no longer
+// has the same shape.
+static bool32 EnemySnapshot_PartyIdentityMatches(const struct EnemySnapshotPartySave *saved,
+                                                 enum BattleTrainer trainer)
+{
+    u8 count;
+
+    if (saved->partyCount == 0)
+        return TRUE; // Nothing saved for this slot; nothing to validate or write.
+
+    if (saved->partyCount > ENEMY_SNAPSHOT_PARTY_SIZE)
+        return FALSE;
+
+    count = gPartiesCount[trainer];
+    if (count > ENEMY_SNAPSHOT_PARTY_SIZE)
+        count = ENEMY_SNAPSHOT_PARTY_SIZE;
+
+    if (saved->partyCount != count)
+        return FALSE;
+
+    return EnemySnapshot_HashParty(trainer, count) == saved->identityHash;
 }
 
 // Writes saved HP/status into the freshly generated (and already level-scaled) enemy party.
 // Only slots that actually entered battle are touched: an unentered slot keeps exactly what
-// the trainer party generator and the scaling produced for this attempt.
+// the trainer party generator and the scaling produced for this attempt. Identity has
+// already been validated by the caller, and the count check stays as a safety net.
 static void EnemySnapshot_RestoreParty(const struct EnemySnapshotPartySave *saved,
                                        enum BattleTrainer trainer)
 {
@@ -244,35 +335,93 @@ static void EnemySnapshot_RestoreParty(const struct EnemySnapshotPartySave *save
     }
 }
 
-bool32 EnemySnapshot_TryRestore(u8 encounterId, u16 trainerA, u16 trainerB)
+enum EnemySnapshotRestoreResult EnemySnapshot_TryRestore(u8 encounterId, u16 trainerA, u16 trainerB)
 {
     struct EnemyBattleSnapshotSave *snapshot = EnemySnapshot_Get();
-    u8 state;
+    const struct EnemySnapshotPartySave *partyA = &snapshot->party[ENEMY_SNAPSHOT_SLOT_OPPONENT_A];
+    const struct EnemySnapshotPartySave *partyB = &snapshot->party[ENEMY_SNAPSHOT_SLOT_OPPONENT_B];
+    enum EnemySnapshotRestoreResult result;
 
-    if (!EnemySnapshot_MatchesEncounter(snapshot, encounterId, trainerA, trainerB))
-        return FALSE;
+    if (snapshot->valid != ENEMY_SNAPSHOT_VALID_MAGIC
+        || snapshot->encounterId == EVIL_ENCOUNTER_ID_NONE
+        || encounterId == EVIL_ENCOUNTER_ID_NONE)
+    {
+        result = ENEMY_SNAPSHOT_RESTORE_NONE;
+        goto done;
+    }
+
+    // Belongs to another encounter: leave it alone for its own retry. No data is applied.
+    if (snapshot->encounterId != encounterId)
+    {
+        result = ENEMY_SNAPSHOT_RESTORE_NONE;
+        goto done;
+    }
 
     // A resolved encounter can never be retried, even if an older save still carries a
     // populated snapshot for it.
-    state = EvilEncounter_GetState(encounterId);
-    if (state == EVIL_ENC_COMPLETED || state == EVIL_ENC_CAPTURED || state == EVIL_ENC_FAILED_LOCKED)
+    if (EnemySnapshot_IsEncounterResolved(EvilEncounter_GetState(encounterId)))
     {
         EnemySnapshot_ClearForEncounter(encounterId);
-        return FALSE;
+        result = ENEMY_SNAPSHOT_RESTORE_MISMATCH;
+        goto done;
+    }
+
+    if (snapshot->identityCheck != EnemySnapshot_ComputeCheck(snapshot))
+    {
+        result = ENEMY_SNAPSHOT_RESTORE_MISMATCH;
+        goto done;
     }
 
     if (EnemySnapshot_CountAlive(snapshot) == 0)
     {
-        EnemySnapshot_ClearAll();
-        return FALSE;
+        EnemySnapshot_ClearForEncounter(encounterId);
+        result = ENEMY_SNAPSHOT_RESTORE_MISMATCH;
+        goto done;
     }
 
-    EnemySnapshot_RestoreParty(&snapshot->party[ENEMY_SNAPSHOT_SLOT_OPPONENT_A],
-                               B_TRAINER_OPPONENT_A);
-    EnemySnapshot_RestoreParty(&snapshot->party[ENEMY_SNAPSHOT_SLOT_OPPONENT_B],
-                               B_TRAINER_OPPONENT_B);
+    // Trainer identity of each populated slot.
+    if ((partyA->partyCount != 0 && snapshot->trainerId[ENEMY_SNAPSHOT_SLOT_OPPONENT_A] != trainerA)
+        || (partyB->partyCount != 0 && snapshot->trainerId[ENEMY_SNAPSHOT_SLOT_OPPONENT_B] != trainerB))
+    {
+        result = ENEMY_SNAPSHOT_RESTORE_MISMATCH;
+        goto done;
+    }
 
-    return TRUE;
+    if (partyA->partyCount == 0 && partyB->partyCount == 0)
+    {
+        result = ENEMY_SNAPSHOT_RESTORE_MISMATCH;
+        goto done;
+    }
+
+    // The enemy party must exist before its condition can be restored.
+    if ((partyA->partyCount != 0 && gPartiesCount[B_TRAINER_OPPONENT_A] == 0)
+        || (partyB->partyCount != 0 && gPartiesCount[B_TRAINER_OPPONENT_B] == 0))
+    {
+        result = ENEMY_SNAPSHOT_RESTORE_FAILED;
+        goto done;
+    }
+
+    // Validate every populated slot before writing anything, so a mismatch can never leave
+    // a half-restored battle.
+    if (!EnemySnapshot_PartyIdentityMatches(partyA, B_TRAINER_OPPONENT_A)
+        || !EnemySnapshot_PartyIdentityMatches(partyB, B_TRAINER_OPPONENT_B))
+    {
+        result = ENEMY_SNAPSHOT_RESTORE_MISMATCH;
+        goto done;
+    }
+
+    EnemySnapshot_RestoreParty(partyA, B_TRAINER_OPPONENT_A);
+    EnemySnapshot_RestoreParty(partyB, B_TRAINER_OPPONENT_B);
+    result = ENEMY_SNAPSHOT_RESTORE_SUCCESS;
+
+done:
+    sLastRestoreResult = result;
+    return result;
+}
+
+enum EnemySnapshotRestoreResult EnemySnapshot_GetLastRestoreResult(void)
+{
+    return sLastRestoreResult;
 }
 
 void EnemySnapshot_ClearAll(void)
@@ -292,13 +441,18 @@ void EnemySnapshot_ClearForEncounter(u8 encounterId)
     memset(snapshot, 0, sizeof(*snapshot));
 }
 
-void EnemySnapshot_ClearIfOtherEncounter(u8 keepEncounterId)
+void EnemySnapshot_ClearIfResolvedOtherEncounter(u8 keepEncounterId)
 {
     struct EnemyBattleSnapshotSave *snapshot = EnemySnapshot_Get();
 
     if (snapshot->valid != ENEMY_SNAPSHOT_VALID_MAGIC)
         return;
     if (snapshot->encounterId == keepEncounterId)
+        return;
+
+    // A valid pending retry for another unfinished encounter must survive the start of an
+    // unrelated battle. Only a snapshot whose encounter is already resolved is dropped.
+    if (!EnemySnapshot_IsEncounterResolved(EvilEncounter_GetState(snapshot->encounterId)))
         return;
 
     memset(snapshot, 0, sizeof(*snapshot));
@@ -326,6 +480,9 @@ u16 EnemySnapshot_DebugValidate(void)
         return 1;
 
     if (snapshot->encounterId == EVIL_ENCOUNTER_ID_NONE || snapshot->encounterId >= STORY_ENC_MAX)
+        problems++;
+
+    if (snapshot->identityCheck != EnemySnapshot_ComputeCheck(snapshot))
         problems++;
 
     for (slot = 0; slot < ENEMY_SNAPSHOT_OPPONENTS; slot++)

@@ -4,7 +4,7 @@
 SINGLE_BATTLE_TEST("Ancestral Resonance cannot be triggered before an unlock condition is met")
 {
     GIVEN {
-        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_ANCESTRAL_RELIC); }
+        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_INFERNAPE_RELIC); }
         OPPONENT(SPECIES_WOBBUFFET);
     } WHEN {
         TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_ANCESTRAL); }
@@ -20,7 +20,7 @@ SINGLE_BATTLE_TEST("Ancestral Resonance cannot be triggered before an unlock con
 SINGLE_BATTLE_TEST("Ancestral Resonance unlocks after knocking out an opponent and persists across switches")
 {
     GIVEN {
-        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_ANCESTRAL_RELIC); Speed(100); }
+        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_INFERNAPE_RELIC); Speed(100); }
         PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
         OPPONENT(SPECIES_CATERPIE) { HP(1); Speed(1); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
@@ -43,7 +43,7 @@ SINGLE_BATTLE_TEST("Ancestral Resonance unlocks after knocking out an opponent a
 SINGLE_BATTLE_TEST("Ancestral Resonance unlocks when HP drops to or below 50 percent even if healed")
 {
     GIVEN {
-        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_ANCESTRAL_RELIC); HP(200); MaxHP(200); Speed(10); }
+        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_INFERNAPE_RELIC); HP(200); MaxHP(200); Speed(10); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
     } WHEN {
         TURN { MOVE(player, MOVE_BELLY_DRUM); MOVE(opponent, MOVE_CELEBRATE); }
@@ -60,7 +60,7 @@ SINGLE_BATTLE_TEST("Ancestral Resonance unlocks in Singles when a party ally fai
 {
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) { HP(1); Speed(1); }
-        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_ANCESTRAL_RELIC); Speed(10); }
+        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_INFERNAPE_RELIC); Speed(10); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(5); }
     } WHEN {
         TURN { MOVE(opponent, MOVE_TACKLE); SEND_OUT(player, 1); }
@@ -75,7 +75,7 @@ SINGLE_BATTLE_TEST("Ancestral Resonance unlocks in Singles when a party ally fai
 DOUBLE_BATTLE_TEST("Ancestral Resonance unlocks in Doubles when a partner faints")
 {
     GIVEN {
-        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_ANCESTRAL_RELIC); Speed(10); }
+        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_INFERNAPE_RELIC); Speed(10); }
         PLAYER(SPECIES_WOBBUFFET) { HP(1); Speed(1); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(5); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(5); }
@@ -95,7 +95,7 @@ SINGLE_BATTLE_TEST("Cloud Sovereign boosts STAB from 1.5x to 2.0x", s16 damage)
     PARAMETRIZE { transform = FALSE; }
     PARAMETRIZE { transform = TRUE; }
     GIVEN {
-        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_ANCESTRAL_RELIC); HP(100); MaxHP(200); }
+        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_INFERNAPE_RELIC); HP(100); MaxHP(200); }
         OPPONENT(SPECIES_WOBBUFFET);
     } WHEN {
         if (transform)
@@ -131,7 +131,7 @@ SINGLE_BATTLE_TEST("Cloud Sovereign grants Adaptability 2.0x STAB directly", s16
 SINGLE_BATTLE_TEST("Cloud Sovereign grants Ground immunity, Spikes immunity, and Arena Trap immunity")
 {
     GIVEN {
-        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_ANCESTRAL_RELIC); HP(100); MaxHP(200); Speed(100); }
+        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_INFERNAPE_RELIC); HP(100); MaxHP(200); Speed(100); }
         PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
         OPPONENT(SPECIES_DIGLETT) { Ability(ABILITY_ARENA_TRAP); Speed(1); }
     } WHEN {
@@ -158,7 +158,7 @@ SINGLE_BATTLE_TEST("Cloud Sovereign grants Ground immunity, Spikes immunity, and
 SINGLE_BATTLE_TEST("Cloud Sovereign Ground immunity is suppressed by Mold Breaker")
 {
     GIVEN {
-        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_ANCESTRAL_RELIC); HP(100); MaxHP(200); Speed(100); }
+        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_INFERNAPE_RELIC); HP(100); MaxHP(200); Speed(100); }
         OPPONENT(SPECIES_PINSIR) { Ability(ABILITY_MOLD_BREAKER); Speed(1); }
     } WHEN {
         TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_ANCESTRAL); MOVE(opponent, MOVE_EARTHQUAKE); }
@@ -171,7 +171,7 @@ SINGLE_BATTLE_TEST("Cloud Sovereign Ground immunity is suppressed by Mold Breake
 SINGLE_BATTLE_TEST("Cloud Sovereign Ground immunity is suppressed by Gravity")
 {
     GIVEN {
-        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_ANCESTRAL_RELIC); HP(100); MaxHP(200); Speed(100); }
+        PLAYER(SPECIES_INFERNAPE) { Item(ITEM_INFERNAPE_RELIC); HP(100); MaxHP(200); Speed(100); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
     } WHEN {
         TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_ANCESTRAL); MOVE(opponent, MOVE_GRAVITY); }
@@ -198,7 +198,7 @@ SINGLE_BATTLE_TEST("Cloud Sovereign Ground immunity is suppressed by Iron Ball")
 SINGLE_BATTLE_TEST("Empoleon Ancestral Resonance unlocks after knocking out an opponent")
 {
     GIVEN {
-        PLAYER(SPECIES_EMPOLEON) { Item(ITEM_ANCESTRAL_RELIC); Speed(100); }
+        PLAYER(SPECIES_EMPOLEON) { Item(ITEM_EMPOLEON_RELIC); Speed(100); }
         PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
         OPPONENT(SPECIES_CATERPIE) { HP(1); Speed(1); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
@@ -221,7 +221,7 @@ SINGLE_BATTLE_TEST("Empoleon Ancestral Resonance unlocks after knocking out an o
 SINGLE_BATTLE_TEST("Torterra Ancestral Resonance unlocks after knocking out an opponent")
 {
     GIVEN {
-        PLAYER(SPECIES_TORTERRA) { Item(ITEM_ANCESTRAL_RELIC); Speed(100); }
+        PLAYER(SPECIES_TORTERRA) { Item(ITEM_TORTERRA_RELIC); Speed(100); }
         PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
         OPPONENT(SPECIES_CATERPIE) { HP(1); Speed(1); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }

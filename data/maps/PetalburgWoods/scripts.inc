@@ -28,6 +28,10 @@ PetalburgWoods_EventScript_DevonResearcherLeft::
 	msgbox PetalburgWoods_Text_NoOneCrossesTeamAqua, MSGBOX_DEFAULT
 	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
 	special StorySys_BeginEncounter
+	@ A retry after a solo loss brings the rival in as the AI partner.
+	setvar VAR_0x8004, EVIL_ENCOUNTER_PETALBURG_WOODS
+	special StorySys_GetEncounterState
+	goto_if_eq VAR_RESULT, EVIL_ENC_SOLO_LOST, PetalburgWoods_EventScript_StoryAssistLeft
 	setvar VAR_0x8004, STORY_CHAR_RIVAL
 	special StorySys_GetFriendshipBand
 	call_if_ge VAR_RESULT, FRIENDSHIP_BAND_FRIENDLY, PetalburgWoods_EventScript_StoryArmRivalHelp
@@ -36,7 +40,7 @@ PetalburgWoods_EventScript_DevonResearcherLeft::
 	checktrainerflag VAR_0x8004
 	goto_if FALSE, PetalburgWoods_EventScript_StoryLost
 	setvar VAR_0x8004, EVIL_OUTCOME_SOLO
-	special StorySys_CompleteEncounter
+	call PetalburgWoods_EventScript_StoryCompleteEncounter
 	applymovement LOCALID_PETALBURG_WOODS_GRUNT, PetalburgWoods_Movement_AquaBackOff
 	waitmovement 0
 	call PetalburgWoods_EventScript_DevonResearcherPostBattle
@@ -74,6 +78,10 @@ PetalburgWoods_EventScript_DevonResearcherRight::
 	msgbox PetalburgWoods_Text_NoOneCrossesTeamAqua, MSGBOX_DEFAULT
 	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
 	special StorySys_BeginEncounter
+	@ A retry after a solo loss brings the rival in as the AI partner.
+	setvar VAR_0x8004, EVIL_ENCOUNTER_PETALBURG_WOODS
+	special StorySys_GetEncounterState
+	goto_if_eq VAR_RESULT, EVIL_ENC_SOLO_LOST, PetalburgWoods_EventScript_StoryAssistRight
 	setvar VAR_0x8004, STORY_CHAR_RIVAL
 	special StorySys_GetFriendshipBand
 	call_if_ge VAR_RESULT, FRIENDSHIP_BAND_FRIENDLY, PetalburgWoods_EventScript_StoryArmRivalHelp
@@ -82,7 +90,7 @@ PetalburgWoods_EventScript_DevonResearcherRight::
 	checktrainerflag VAR_0x8004
 	goto_if FALSE, PetalburgWoods_EventScript_StoryLost
 	setvar VAR_0x8004, EVIL_OUTCOME_SOLO
-	special StorySys_CompleteEncounter
+	call PetalburgWoods_EventScript_StoryCompleteEncounter
 	applymovement LOCALID_PETALBURG_WOODS_GRUNT, PetalburgWoods_Movement_AquaBackOff
 	waitmovement 0
 	call PetalburgWoods_EventScript_DevonResearcherPostBattle
@@ -500,6 +508,67 @@ PetalburgWoods_EventScript_StoryArmRivalHelp::
 	special StorySys_EnableRivalHelp
 	return
 
+@ Awards the active encounter once (outcome in VAR_0x8004) and sets the grunt's trainer
+@ flag, so neither the solo nor the assisted battle can pay Renown twice.
+PetalburgWoods_EventScript_StoryCompleteEncounter::
+	settrainerflag TRAINER_GRUNT_PETALBURG_WOODS
+	special StorySys_CompleteEncounter
+	return
+
+@ Retry after a solo loss: the rival joins as the AI partner in a 2-vs-1 battle.
+@ StorySys_EnableRivalHelp validates the active encounter and the friendship band.
+@ A multi battle loss returns to the field by itself, so the loss branch only records
+@ the loss again; the trigger allows another retry until the encounter is won.
+PetalburgWoods_EventScript_StoryAssistLeft::
+	msgbox PetalburgWoods_Text_StoryRivalJoins, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
+	special StorySys_EnableRivalHelp
+	goto_if_eq VAR_RESULT, FALSE, PetalburgWoods_EventScript_StoryAssistUnavailable
+	multi_2_vs_1 TRAINER_GRUNT_PETALBURG_WOODS, PetalburgWoods_Text_YoureKiddingMe, PARTNER_RIVAL
+	goto_if_ne VAR_RESULT, 1, PetalburgWoods_EventScript_StoryAssistedLost
+	setvar VAR_0x8004, EVIL_OUTCOME_ASSISTED
+	call PetalburgWoods_EventScript_StoryCompleteEncounter
+	applymovement LOCALID_PETALBURG_WOODS_GRUNT, PetalburgWoods_Movement_AquaBackOff
+	waitmovement 0
+	call PetalburgWoods_EventScript_DevonResearcherPostBattle
+	applymovement LOCALID_PLAYER, PetalburgWoods_Movement_WatchResearcherLeave
+	applymovement LOCALID_PETALBURG_WOODS_DEVON_EMPLOYEE, PetalburgWoods_Movement_DevonResearcherExitLeft
+	waitmovement 0
+	goto PetalburgWoods_EventScript_RemoveDevonResearcher
+	end
+
+PetalburgWoods_EventScript_StoryAssistRight::
+	msgbox PetalburgWoods_Text_StoryRivalJoins, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
+	special StorySys_EnableRivalHelp
+	goto_if_eq VAR_RESULT, FALSE, PetalburgWoods_EventScript_StoryAssistUnavailable
+	multi_2_vs_1 TRAINER_GRUNT_PETALBURG_WOODS, PetalburgWoods_Text_YoureKiddingMe, PARTNER_RIVAL
+	goto_if_ne VAR_RESULT, 1, PetalburgWoods_EventScript_StoryAssistedLost
+	setvar VAR_0x8004, EVIL_OUTCOME_ASSISTED
+	call PetalburgWoods_EventScript_StoryCompleteEncounter
+	applymovement LOCALID_PETALBURG_WOODS_GRUNT, PetalburgWoods_Movement_AquaBackOff
+	waitmovement 0
+	call PetalburgWoods_EventScript_DevonResearcherPostBattle
+	applymovement LOCALID_PLAYER, PetalburgWoods_Movement_WatchResearcherLeave
+	applymovement LOCALID_PETALBURG_WOODS_DEVON_EMPLOYEE, PetalburgWoods_Movement_DevonResearcherExitRight
+	waitmovement 0
+	goto PetalburgWoods_EventScript_RemoveDevonResearcher
+	end
+
+PetalburgWoods_EventScript_StoryAssistedLost::
+	special StorySys_EncounterLost
+	special HealPlayerParty
+	msgbox PetalburgWoods_Text_StoryRivalRetreat, MSGBOX_DEFAULT
+	releaseall
+	end
+
+PetalburgWoods_EventScript_StoryAssistUnavailable::
+	msgbox PetalburgWoods_Text_StoryRivalNotClose, MSGBOX_DEFAULT
+	releaseall
+	end
+
 @ Loss branch. Reached only when the no-whiteout flag was armed; a low-friendship
 @ loss whites out before the script resumes.
 PetalburgWoods_EventScript_StoryLost::
@@ -508,6 +577,18 @@ PetalburgWoods_EventScript_StoryLost::
 	msgbox PetalburgWoods_Text_StoryRivalRescue, MSGBOX_DEFAULT
 	releaseall
 	end
+
+PetalburgWoods_Text_StoryRivalJoins:
+	.string "RIVAL: You're not facing this one\n"
+	.string "alone. Let's take them together!$"
+
+PetalburgWoods_Text_StoryRivalRetreat:
+	.string "RIVAL: We're outmatched!\n"
+	.string "Fall back - I'll cover you!$"
+
+PetalburgWoods_Text_StoryRivalNotClose:
+	.string "You are not close enough to RIVAL\n"
+	.string "for help in this battle.$"
 
 PetalburgWoods_Text_StoryRivalRescue:
 	.string "A familiar voice rings out through\n"

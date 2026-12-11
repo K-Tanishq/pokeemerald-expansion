@@ -54,6 +54,7 @@
 #include "script.h"
 #include "sound.h"
 #include "sprite.h"
+#include "story_systems.h"
 #include "string_util.h"
 #include "strings.h"
 #include "task.h"
@@ -614,6 +615,27 @@ static void CB2_InitBattleInternal(void)
 
     for (enum BattleTrainer trainer = B_TRAINER_PLAYER; trainer < MAX_BATTLE_TRAINERS; trainer++)
         gPartiesCount[trainer] = CalculatePartyCount(trainer);
+
+    // Restore a pending evil-encounter snapshot here, never in DoTrainerBattle: the
+    // opponent parties were generated and level-scaled there, but only now have the
+    // battle-start form changes run and gPartiesCount[] been initialised. Both are needed
+    // before the identity check and the HP/status writes. SUCCESS is the only result that
+    // wrote anything; every other result leaves the freshly generated party untouched.
+    if (IsTrainerBattle())
+    {
+        switch (EnemySnapshot_TryRestore(StorySys_GetActiveEncounterId(),
+                                         TRAINER_BATTLE_PARAM.opponentA,
+                                         TRAINER_BATTLE_PARAM.opponentB))
+        {
+        case ENEMY_SNAPSHOT_RESTORE_SUCCESS:
+            break;
+        case ENEMY_SNAPSHOT_RESTORE_NONE:
+        case ENEMY_SNAPSHOT_RESTORE_MISMATCH:
+        case ENEMY_SNAPSHOT_RESTORE_FAILED:
+        default:
+            break;
+        }
+    }
 
     gBattleCommunication[MULTIUSE_STATE] = 0;
 }

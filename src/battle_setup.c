@@ -506,14 +506,8 @@ static void DoTrainerBattle(void)
         CreateNPCTrainerParty(&gParties[B_TRAINER_OPPONENT_B][0], TRAINER_BATTLE_PARAM.opponentB);
     EvilEncounter_ScaleOpponentParties(TRAINER_BATTLE_PARAM.opponentA, TRAINER_BATTLE_PARAM.opponentB, hasOpponentB);
 
-    // Retry of an in-progress encounter: the enemy party has just been regenerated and
-    // level-scaled, so the saved HP/status can be layered on top of the fresh party.
-    // TryRestore fails closed unless the snapshot belongs to this exact encounter and
-    // these trainers.
-    if (StorySys_GetActiveEncounterId() != EVIL_ENCOUNTER_ID_NONE)
-        EnemySnapshot_TryRestore(StorySys_GetActiveEncounterId(),
-                                 TRAINER_BATTLE_PARAM.opponentA,
-                                 TRAINER_BATTLE_PARAM.opponentB);
+    // The enemy snapshot is applied later, from CB2_InitBattleInternal. At this point
+    // gPartiesCount[] is still zero, so restoring here would silently write nothing.
 
     CreateBattleStartTask(GetTrainerBattleTransition(), 0);
     IncrementGameStat(GAME_STAT_TOTAL_BATTLES);

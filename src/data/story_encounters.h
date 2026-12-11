@@ -10,8 +10,8 @@ static const struct EvilEncounterDef sEvilEncounters[] =
 {
     // First Team Aqua grunt, in Petalburg Woods. Reached before the first gym, which
     // makes it the practical end-to-end test for level scaling.
-    { TRAINER_GRUNT_PETALBURG_WOODS, EVIL_RANK_GRUNT, 1 },
+    { TRAINER_GRUNT_PETALBURG_WOODS, EVIL_RANK_GRUNT, EVIL_ENCOUNTER_PETALBURG_WOODS },
     // Second designated grunt. Used as the second opponent in the debug double battle
     // (Debug_EventScript_StoryDoubleEncounter), which exercises the two-opponent path.
-    { TRAINER_GRUNT_RUSTURF_TUNNEL, EVIL_RANK_GRUNT, 2 },
+    { TRAINER_GRUNT_RUSTURF_TUNNEL, EVIL_RANK_GRUNT, EVIL_ENCOUNTER_RUSTURF_TUNNEL },
 };

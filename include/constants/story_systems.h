@@ -13,6 +13,10 @@
 #define EVIL_ENC_FAILED_LOCKED        7
 #define EVIL_ENC_STATE_COUNT          8
 
+// Encounter ids used by scripts. They must match src/data/story_encounters.h.
+#define EVIL_ENCOUNTER_PETALBURG_WOODS 1
+#define EVIL_ENCOUNTER_RUSTURF_TUNNEL  2
+
 // Renown outcome rows for a designated encounter.
 #define EVIL_OUTCOME_SOLO             0
 #define EVIL_OUTCOME_ASSISTED         1

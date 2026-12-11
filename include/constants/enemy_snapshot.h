@@ -18,7 +18,8 @@
 #define ENEMY_SNAPSHOT_SLOT_OPPONENT_B 1
 
 // Exact size of struct EnemyBattleSnapshotSave (see include/enemy_snapshot.h).
-// The GBA APCS ABI rounds aggregates to 4-byte alignment, so the 58 data bytes become 64.
+// The struct has no padding: 2 * 28 party bytes + 4 trainerId + encounterId + valid
+// + the 2-byte identity check = 64 bytes.
 #define ENEMY_SNAPSHOT_SIZE 0x40
 
 #endif // GUARD_CONSTANTS_ENEMY_SNAPSHOT_H

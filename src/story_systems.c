@@ -1,4 +1,5 @@
 #include "global.h"
+#include "pokemon.h"
 #include "story_systems.h"
 #include "event_data.h"
 #include "enemy_snapshot.h"
@@ -416,11 +417,19 @@ static void EvilEncounter_ScaleParty(struct Pokemon *party, u8 level)
     for (i = 0; i < PARTY_SIZE; i++)
     {
         struct Pokemon *mon = &party[i];
+        enum Species species;
+        u32 exp;
         u16 maxHp;
 
         if (!GetMonData(mon, MON_DATA_SANITY_HAS_SPECIES))
             continue;
 
+        // CalculateMonStats derives the level from experience and writes it back, so
+        // setting MON_DATA_LEVEL alone would be undone. Set the experience for the target
+        // level first, then recalculate every stat from it.
+        species = GetMonData(mon, MON_DATA_SPECIES);
+        exp = gExperienceTables[gSpeciesInfo[species].growthRate][level];
+        SetMonData(mon, MON_DATA_EXP, &exp);
         SetMonData(mon, MON_DATA_LEVEL, &level);
         CalculateMonStats(mon);
 
@@ -478,10 +487,12 @@ static u16 StorySystems_BeginEncounterFor(u16 trainerA, u16 trainerB)
     if (EvilEncounter_IsResolved(EvilEncounter_GetState(encounterId)))
         return EVIL_ENCOUNTER_RESULT_BLOCKED;
 
-    // A genuinely new encounter must not inherit another encounter's enemy state. A retry
-    // keeps the snapshot because the encounter is no longer NOT_STARTED.
+    // A genuinely new encounter must not inherit another encounter's enemy state, but a
+    // valid pending retry for an unfinished encounter is kept: identity validation stops
+    // any cross-encounter restore anyway. Only a snapshot for an already-resolved
+    // encounter is dropped.
     if (EvilEncounter_GetState(encounterId) == EVIL_ENC_NOT_STARTED)
-        EnemySnapshot_ClearIfOtherEncounter(encounterId);
+        EnemySnapshot_ClearIfResolvedOtherEncounter(encounterId);
 
     STORY_SAVE.activeEncounterId = encounterId;
 
@@ -705,6 +716,23 @@ void StorySys_Debug_ValidateDnaSamples(void)
 void StorySys_Debug_ValidateEnemySnapshot(void)
 {
     gSpecialVar_Result = EnemySnapshot_DebugValidate();
+}
+
+void StorySys_Debug_ResetEncounter(void)
+{
+    u16 encounterId = gSpecialVar_0x8004;
+
+    if (EvilEncounter_GetDefById(encounterId) == NULL)
+    {
+        gSpecialVar_Result = 0xFFFF;
+        return;
+    }
+
+    EvilEncounter_SetState(encounterId, EVIL_ENC_NOT_STARTED);
+    STORY_SAVE.encounterRewardBits[encounterId >> 3] &= ~(1 << (encounterId & 7));
+    EnemySnapshot_ClearForEncounter(encounterId);
+
+    gSpecialVar_Result = EvilEncounter_GetState(encounterId);
 }
 
 void StorySys_Debug_GetScaledLevel(void)

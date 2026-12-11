@@ -5,6 +5,10 @@ The full design rationale lives in the blueprint document
 *ROM Hack Systems Blueprint — Friendship, Renown, Evil-Org Encounters, Legendaries*
 (artifact `01a251b2-080e-72fe-817e-fc1e354ace94`).
 
+This file is the only home for current state. History is in `docs/knowledge/LOG.md`,
+reusable traps in `docs/knowledge/PITFALLS.md`, and the reading order in
+`docs/knowledge/INDEX.md`.
+
 Status legend: **[decide]** needs a design decision, **[build]** needs code/content,
 **[verify]** implemented but not proven on hardware/emulator, **[done]** shipped.
 
@@ -109,12 +113,20 @@ to `sizeof` directly; they differ by 0x80 by design.
   object exists on the Petalburg Woods map. Needs a map object with
   `Common_EventScript_SetupRivalGfxId`, movement and band-variant dialogue, or a dedicated
   scene map.
-- **[build] No partner double battle.** Only `PARTNER_STEVEN` exists
-  (`src/data/battle_partners.party`). A rival partner entry (`PARTNER_RIVAL`) plus a
-  `multi_2_vs_1` script is required before the assisted branch can be played.
-  `EVIL_OUTCOME_ASSISTED` is implemented in C but never awarded.
-- **[build] No retry flow / save resume.** `EVIL_ENC_SOLO_LOST` is recorded but nothing
-  reads it: no `ON_TRANSITION` re-entry, no re-invitation, no `RIVAL_BATTLE_LOST` handling.
+- **[done] Rival partner and assisted battle.** `PARTNER_RIVAL` (2) is added in
+  `src/data/battle_partners.party` (Taillow, Treecko, Ralts, levels 15–16). Petalburg
+  Woods reads the encounter state after `StorySys_BeginEncounter`: when it is
+  `EVIL_ENC_SOLO_LOST` the scene runs `multi_2_vs_1 … PARTNER_RIVAL` instead of the solo
+  battle, and a win calls `StorySys_CompleteEncounter` with `EVIL_OUTCOME_ASSISTED`.
+  The grunt's trainer flag is set in both win paths, so Renown is paid once.
+  Debug entry **Utilities… → Story Assisted Battle** resets encounter 1 and starts the
+  same battle; `StorySys_Debug_ResetEncounter` clears the state, the reward bit and the
+  pending snapshot (Renown and friendship stay).
+- **[partial] Retry flow.** A solo loss records `EVIL_ENC_SOLO_LOST` and the trigger var
+  is left at 0, so walking into the Petalburg Woods trigger again re-enters the scene and
+  offers the assisted battle. There is still no `ON_TRANSITION` prompt and no
+  `EVIL_ENC_RIVAL_BATTLE_PENDING/LOST` handling; the loss branch records
+  `EVIL_ENC_SOLO_LOST` again so the player can keep retrying.
 - **[decide] Rival help cutoff.** Currently `FRIENDSHIP_BAND_FRIENDLY` (60). Confirm this
   is the intended cutoff rather than a separately tuned number.
 - **[verify] Loss path runs only with the flag armed.** A low-friendship loss whites out
@@ -162,8 +174,10 @@ to `sizeof` directly; they differ by 0x80 by design.
   placeholder entry in `src/data/items.h`.
 - **[verify] `Renown_AwardEncounter` marks the reward paid even if the amount is 0**
   (boss solo). Intentional, but means the bit is consumed for a zero payout.
-- **[verify] Nothing has been tested in an emulator**, at any phase, including the Phase 5
-  snapshot capture/restore path.
+- **[verify] Gameplay is still untested.** The C logic now runs in the mGBA test core
+  (`make check TESTS="Story systems"`, 23 tests), but no hand-played save has exercised
+  the Petalburg scene, the assisted multi battle, the debug double battle or the Phase 5
+  capture/restore in a real battle. See `docs/MGBA_TEST_CHECKLIST.md`.
 - **[verify] Snapshot capture only runs for non-link trainer battles.** Frontier, safari,
   eReader, Trainer Hill and catch-tutorial battles are excluded by battle type; roamers are
   not designated encounters so they never match.
@@ -186,6 +200,10 @@ to `sizeof` directly; they differ by 0x80 by design.
 
 ## 5. Phase 3 caveats (still true)
 
+- **[done] Scaling really changes the level.** The first version set `MON_DATA_LEVEL`
+  and then called `CalculateMonStats`, which derives the level from experience and wrote
+  the old level back, so scaling was a no-op. It now writes the experience for the target
+  level first. Covered by the automated suite.
 - **[verify] Levelling rewrites stats, not movesets or IVs.** Scaled trainers keep the
   moves, IVs and EVs authored for their original level. Author designated trainers near
   the intended tier, or add move re-selection later.
@@ -239,9 +257,15 @@ to `sizeof` directly; they differ by 0x80 by design.
   encounter's enemy state; an ordinary trainer loss in between must leave it pending.
 - **[verify] `StorySys_Debug_ValidateEnemySnapshot` returns 0** after a capture and after a
   restore (no script calls it yet).
-- **[build] Automated tests** for pure logic (band lookup, clamping, level formula,
+- **[done] Automated tests** for pure logic (band lookup, clamping, level formula,
   state packing across byte boundaries, reward idempotency) using the existing `test/`
-  runner.
+  runner: 23 tests in `test/story_systems.c`, all passing on the mGBA test core with
+  `make check TESTS="Story systems"`.
+- **[done] Manual test hooks.** Debug menu → Utilities → Story Systems: set the rival's
+  friendship to 60 or 50, and print friendship, Renown, both encounter states and the
+  pending snapshot. Debug menu → Utilities also has **Story Assisted Battle**, which
+  resets encounter 1 and starts the rival-assisted 2-vs-1 battle. Steps for the
+  hand-played checks are in `docs/MGBA_TEST_CHECKLIST.md`.
 
 ## 8. Tooling notes
 

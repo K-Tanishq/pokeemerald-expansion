@@ -840,6 +840,83 @@ Debug_EventScript_StoryDoubleEncounter::
 	releaseall
 	end
 
+@ Designated assisted battle test: the rival joins as the AI partner against the
+@ Petalburg Woods grunt, so EVIL_OUTCOME_ASSISTED can be reached from the debug menu.
+@ The encounter is reset first, because a completed encounter refuses to start again.
+Debug_EventScript_StoryAssistedBattle::
+	setvar VAR_0x8004, EVIL_ENCOUNTER_PETALBURG_WOODS
+	special StorySys_Debug_ResetEncounter
+	setvar VAR_0x8004, STORY_CHAR_RIVAL
+	setvar VAR_0x8005, 60
+	special StorySys_Debug_SetFriendship
+	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
+	special StorySys_BeginEncounter
+	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
+	special StorySys_EnableRivalHelp
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_StoryAssistedUnavailable
+	multi_2_vs_1 TRAINER_GRUNT_PETALBURG_WOODS, PetalburgWoods_Text_YoureKiddingMe, PARTNER_RIVAL
+	goto_if_ne VAR_RESULT, 1, Debug_EventScript_StoryAssistedLost
+	setvar VAR_0x8004, EVIL_OUTCOME_ASSISTED
+	special StorySys_CompleteEncounter
+	msgbox Debug_EventScript_StoryAssistedWinText, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_StoryAssistedLost::
+	special StorySys_EncounterLost
+	msgbox Debug_EventScript_StoryAssistedLostText, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_StoryAssistedUnavailable::
+	msgbox Debug_EventScript_StoryAssistedUnavailableText, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ Story-system test helpers. Friendship is save data, not a flag or var, so the debug
+@ menu sets the rival's value directly; the Petalburg Woods scene reads it at battle time.
+Debug_EventScript_StoryRivalFriendship60::
+	setvar VAR_0x8004, STORY_CHAR_RIVAL
+	setvar VAR_0x8005, 60
+	special StorySys_Debug_SetFriendship
+	msgbox Debug_EventScript_StoryFriendship60_Text, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_StoryRivalFriendship50::
+	setvar VAR_0x8004, STORY_CHAR_RIVAL
+	setvar VAR_0x8005, 50
+	special StorySys_Debug_SetFriendship
+	msgbox Debug_EventScript_StoryFriendship50_Text, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ Prints the story save state: friendship, Renown, both encounter states and the
+@ pending enemy snapshot. Use it before and after saving to verify persistence.
+Debug_EventScript_StoryShowState::
+	callnative DebugNative_StoryShowState
+	msgbox Debug_EventScript_StoryShowState_Text, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_StoryFriendship60_Text:
+	.string "Rival friendship set to 60.\nThe rival-help path is armed.$"
+
+Debug_EventScript_StoryFriendship50_Text:
+	.string "Rival friendship set to 50.\nThe rival-help path is disarmed.$"
+
+Debug_EventScript_StoryAssistedWinText:
+	.string "Assisted battle won.\nRenown was paid for the win.$"
+
+Debug_EventScript_StoryAssistedLostText:
+	.string "Assisted battle lost.\nThe encounter can be retried.$"
+
+Debug_EventScript_StoryAssistedUnavailableText:
+	.string "The rival is not friendly enough\nto join this battle.$"
+
+Debug_EventScript_StoryShowState_Text:
+	.string "{STR_VAR_1}\n{STR_VAR_2}\n{STR_VAR_3}$"
+
 Debug_EventScript_TellTheTime_Text_0:
 	.string "Time and date:\n"
 	.string "{STR_VAR_1}, {STR_VAR_2}:{STR_VAR_3}$"
