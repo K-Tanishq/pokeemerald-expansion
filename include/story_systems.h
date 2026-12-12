@@ -108,6 +108,9 @@ void StorySys_HandleBattleLoss(u16 trainerA, u16 trainerB);
 // Good branch: validates the active encounter and the rival's friendship band internally,
 // then arms rival help (sets B_FLAG_NO_WHITEOUT).
 void StorySys_EnableRivalHelp(void);
+// Arms the same no-whiteout flag without a friendship check, so an unfriendly rival can
+// run the capture scene after a loss instead of the player blacking out.
+void StorySys_EnableLossScene(void);
 // Loss branch: records EVIL_ENC_SOLO_LOST, disarms the no-whiteout flag and clears the
 // active encounter id (the saved state is what a retry re-enters later).
 void StorySys_EncounterLost(void);

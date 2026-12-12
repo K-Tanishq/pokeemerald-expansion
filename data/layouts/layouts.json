@@ -9323,6 +9323,19 @@
       "border_filepath": "data/layouts/OneIsland_KindleRoad_EmberSpa_Frlg/border.bin",
       "blockdata_filepath": "data/layouts/OneIsland_KindleRoad_EmberSpa_Frlg/map.bin",
       "layout_version": "frlg"
+    },
+    {
+      "id": "LAYOUT_PETALBURG_WOODS_CELL",
+      "name": "PetalburgWoods_Cell_Layout",
+      "width": 9,
+      "height": 8,
+      "border_width": 2,
+      "border_height": 2,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_SecretBase",
+      "border_filepath": "data/layouts/PetalburgWoods_Cell/border.bin",
+      "blockdata_filepath": "data/layouts/PetalburgWoods_Cell/map.bin",
+      "layout_version": "emerald"
     }
   ]
 }

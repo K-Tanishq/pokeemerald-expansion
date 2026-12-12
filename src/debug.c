@@ -388,6 +388,7 @@ extern const u8 Debug_EventScript_StoryAssistedBattle[];
 extern const u8 Debug_EventScript_StoryRivalFriendship60[];
 extern const u8 Debug_EventScript_StoryRivalFriendship50[];
 extern const u8 Debug_EventScript_StoryShowState[];
+extern const u8 Debug_EventScript_StoryResetPetalburg[];
 extern const u8 Debug_EventScript_Script_1[];
 extern const u8 Debug_EventScript_Script_2[];
 extern const u8 Debug_EventScript_Script_3[];
@@ -604,6 +605,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_StorySystems[] =
 {
     { COMPOUND_STRING("Rival friendship 60"), DebugAction_ExecuteScript, Debug_EventScript_StoryRivalFriendship60 },
     { COMPOUND_STRING("Rival friendship 50"), DebugAction_ExecuteScript, Debug_EventScript_StoryRivalFriendship50 },
+    { COMPOUND_STRING("Reset Petalburg encounter"), DebugAction_ExecuteScript, Debug_EventScript_StoryResetPetalburg },
     { COMPOUND_STRING("Show story state"),     DebugAction_ExecuteScript, Debug_EventScript_StoryShowState },
     { NULL }
 };
@@ -625,8 +627,8 @@ static const struct DebugMenuOption sDebugMenu_Actions_Utilities[] =
     { COMPOUND_STRING("Mining Minigame"),           DebugAction_ExecuteScript, Debug_EventScript_Mining_Minigame },
     { COMPOUND_STRING("Wally Tutorial"),            DebugAction_ExecuteScript, Debug_EventScript_WallyTutorial },
     { COMPOUND_STRING("Steven Multi"),              DebugAction_ExecuteScript, Debug_EventScript_Steven_Multi },
-    { COMPOUND_STRING("Story Double Encounter"),    DebugAction_ExecuteScript, Debug_EventScript_StoryDoubleEncounter },
-    { COMPOUND_STRING("Story Assisted Battle"),     DebugAction_ExecuteScript, Debug_EventScript_StoryAssistedBattle },
+    { COMPOUND_STRING("Story Double Battle (no partner)"),   DebugAction_ExecuteScript, Debug_EventScript_StoryDoubleEncounter },
+    { COMPOUND_STRING("Story Assisted Battle (rival)"),      DebugAction_ExecuteScript, Debug_EventScript_StoryAssistedBattle },
     { COMPOUND_STRING("Story Systems..."),          DebugAction_OpenSubMenu, sDebugMenu_Actions_StorySystems },
     { NULL }
 };

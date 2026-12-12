@@ -563,6 +563,24 @@ void StorySys_EnableRivalHelp(void)
     gSpecialVar_Result = TRUE;
 }
 
+// Both loss branches need the battle to return to the script: the friendly branch for the
+// rival assist, the unfriendly branch for the capture scene. Unlike EnableRivalHelp this
+// checks no friendship band, only that a live encounter is active.
+void StorySys_EnableLossScene(void)
+{
+    u8 encounterId = StorySystems_GetActiveEncounterId();
+
+    if (encounterId == EVIL_ENCOUNTER_ID_NONE
+        || EvilEncounter_IsResolved(EvilEncounter_GetState(encounterId)))
+    {
+        gSpecialVar_Result = FALSE;
+        return;
+    }
+
+    FlagSet(B_FLAG_NO_WHITEOUT);
+    gSpecialVar_Result = TRUE;
+}
+
 void StorySys_EncounterLost(void)
 {
     u8 encounterId = StorySystems_GetActiveEncounterId();

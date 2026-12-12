@@ -1,8 +1,17 @@
 PetalburgWoods_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, PetalburgWoods_OnTransition
 	.byte 0
+
+@ The rival object uses OBJ_EVENT_GFX_VAR_0, so its sprite must be chosen before the
+@ map's objects are created. The rival is hidden until the story scene spawns it.
+PetalburgWoods_OnTransition:
+	call Common_EventScript_SetupRivalGfxId
+	setflag FLAG_HIDE_PETALBURG_WOODS_RIVAL
+	end
 
 PetalburgWoods_EventScript_DevonResearcherLeft::
 	lockall
+	call PetalburgWoods_EventScript_StoryResetActors
 	call PetalburgWoods_EventScript_DevonResearcherIntro
 	applymovement LOCALID_PETALBURG_WOODS_DEVON_EMPLOYEE, PetalburgWoods_Movement_DevonResearcherApproachPlayerLeft
 	waitmovement 0
@@ -32,9 +41,9 @@ PetalburgWoods_EventScript_DevonResearcherLeft::
 	setvar VAR_0x8004, EVIL_ENCOUNTER_PETALBURG_WOODS
 	special StorySys_GetEncounterState
 	goto_if_eq VAR_RESULT, EVIL_ENC_SOLO_LOST, PetalburgWoods_EventScript_StoryAssistLeft
-	setvar VAR_0x8004, STORY_CHAR_RIVAL
-	special StorySys_GetFriendshipBand
-	call_if_ge VAR_RESULT, FRIENDSHIP_BAND_FRIENDLY, PetalburgWoods_EventScript_StoryArmRivalHelp
+	@ Arm the loss scene for both friendship branches: the rival either joins the
+	@ retry or runs the capture scene after the loss.
+	special StorySys_EnableLossScene
 	trainerbattle_no_intro TRAINER_GRUNT_PETALBURG_WOODS, PetalburgWoods_Text_YoureKiddingMe
 	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
 	checktrainerflag VAR_0x8004
@@ -52,6 +61,7 @@ PetalburgWoods_EventScript_DevonResearcherLeft::
 
 PetalburgWoods_EventScript_DevonResearcherRight::
 	lockall
+	call PetalburgWoods_EventScript_StoryResetActors
 	call PetalburgWoods_EventScript_DevonResearcherIntro
 	applymovement LOCALID_PETALBURG_WOODS_DEVON_EMPLOYEE, PetalburgWoods_Movement_DevonResearcherApproachPlayerRight
 	waitmovement 0
@@ -82,9 +92,9 @@ PetalburgWoods_EventScript_DevonResearcherRight::
 	setvar VAR_0x8004, EVIL_ENCOUNTER_PETALBURG_WOODS
 	special StorySys_GetEncounterState
 	goto_if_eq VAR_RESULT, EVIL_ENC_SOLO_LOST, PetalburgWoods_EventScript_StoryAssistRight
-	setvar VAR_0x8004, STORY_CHAR_RIVAL
-	special StorySys_GetFriendshipBand
-	call_if_ge VAR_RESULT, FRIENDSHIP_BAND_FRIENDLY, PetalburgWoods_EventScript_StoryArmRivalHelp
+	@ Arm the loss scene for both friendship branches: the rival either joins the
+	@ retry or runs the capture scene after the loss.
+	special StorySys_EnableLossScene
 	trainerbattle_no_intro TRAINER_GRUNT_PETALBURG_WOODS, PetalburgWoods_Text_YoureKiddingMe
 	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
 	checktrainerflag VAR_0x8004
@@ -136,6 +146,8 @@ PetalburgWoods_EventScript_DevonResearcherFinish::
 
 PetalburgWoods_EventScript_RemoveDevonResearcher::
 	removeobject LOCALID_PETALBURG_WOODS_DEVON_EMPLOYEE
+	setflag FLAG_HIDE_PETALBURG_WOODS_RIVAL
+	removeobject LOCALID_PETALBURG_WOODS_RIVAL
 	setvar VAR_PETALBURG_WOODS_STATE, 1
 	releaseall
 	end
@@ -501,13 +513,6 @@ PetalburgWoods_Text_TrainerTipsPP:
 
 @ --- Story systems (Phase 4) -------------------------------------------------
 
-@ Called before the grunt battle when the rival's friendship band is Friendly or
-@ better. Arms the no-whiteout flag so the loss branch can play instead of blacking
-@ out. The flag is temporary and clears on the next map load.
-PetalburgWoods_EventScript_StoryArmRivalHelp::
-	special StorySys_EnableRivalHelp
-	return
-
 @ Awards the active encounter once (outcome in VAR_0x8004) and sets the grunt's trainer
 @ flag, so neither the solo nor the assisted battle can pay Renown twice.
 PetalburgWoods_EventScript_StoryCompleteEncounter::
@@ -520,6 +525,7 @@ PetalburgWoods_EventScript_StoryCompleteEncounter::
 @ A multi battle loss returns to the field by itself, so the loss branch only records
 @ the loss again; the trigger allows another retry until the encounter is won.
 PetalburgWoods_EventScript_StoryAssistLeft::
+	call PetalburgWoods_EventScript_StoryRivalArrive
 	msgbox PetalburgWoods_Text_StoryRivalJoins, MSGBOX_DEFAULT
 	closemessage
 	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
@@ -539,6 +545,7 @@ PetalburgWoods_EventScript_StoryAssistLeft::
 	end
 
 PetalburgWoods_EventScript_StoryAssistRight::
+	call PetalburgWoods_EventScript_StoryRivalArrive
 	msgbox PetalburgWoods_Text_StoryRivalJoins, MSGBOX_DEFAULT
 	closemessage
 	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
@@ -560,6 +567,8 @@ PetalburgWoods_EventScript_StoryAssistRight::
 PetalburgWoods_EventScript_StoryAssistedLost::
 	special StorySys_EncounterLost
 	special HealPlayerParty
+	setflag FLAG_HIDE_PETALBURG_WOODS_RIVAL
+	removeobject LOCALID_PETALBURG_WOODS_RIVAL
 	msgbox PetalburgWoods_Text_StoryRivalRetreat, MSGBOX_DEFAULT
 	releaseall
 	end
@@ -569,12 +578,87 @@ PetalburgWoods_EventScript_StoryAssistUnavailable::
 	releaseall
 	end
 
-@ Loss branch. Reached only when the no-whiteout flag was armed; a low-friendship
-@ loss whites out before the script resumes.
+@ Loss branch. StorySys_EnableLossScene armed the no-whiteout flag before the battle,
+@ so the script resumes here for both friendship bands and picks the rival branch.
 PetalburgWoods_EventScript_StoryLost::
+	setvar VAR_0x8004, STORY_CHAR_RIVAL
+	special StorySys_GetFriendshipBand
+	goto_if_ge VAR_RESULT, FRIENDSHIP_BAND_FRIENDLY, PetalburgWoods_EventScript_StoryRivalRescue
+	goto PetalburgWoods_EventScript_StoryCapture
+
+@ Returns both map actors to their authored ground tiles before every scene. Without
+@ this reset a retry after a loss re-runs the scene with the grunt and the DEVON
+@ researcher still standing on whatever tile the last scene left them on. Their
+@ movements then cross the tree tiles west of the path and draw the researcher over
+@ the tree tops.
+PetalburgWoods_EventScript_StoryResetActors::
+	setflag FLAG_HIDE_PETALBURG_WOODS_AQUA_GRUNT
+	removeobject LOCALID_PETALBURG_WOODS_GRUNT
+	setobjectxyperm LOCALID_PETALBURG_WOODS_GRUNT, 26, 17
+	clearflag FLAG_HIDE_PETALBURG_WOODS_AQUA_GRUNT
+	addobject LOCALID_PETALBURG_WOODS_GRUNT
+	setflag FLAG_HIDE_PETALBURG_WOODS_DEVON_EMPLOYEE
+	removeobject LOCALID_PETALBURG_WOODS_DEVON_EMPLOYEE
+	setobjectxyperm LOCALID_PETALBURG_WOODS_DEVON_EMPLOYEE, 26, 20
+	clearflag FLAG_HIDE_PETALBURG_WOODS_DEVON_EMPLOYEE
+	addobject LOCALID_PETALBURG_WOODS_DEVON_EMPLOYEE
+	call Common_EventScript_SetupRivalGfxId
+	setflag FLAG_HIDE_PETALBURG_WOODS_RIVAL
+	removeobject LOCALID_PETALBURG_WOODS_RIVAL
+	return
+
+@ Spawns the rival on the walkable corridor north of the clearing and walks the rival
+@ down to the player. Both friendship routes use this, so the rival sprite is always
+@ present when the rival speaks.
+PetalburgWoods_EventScript_StoryRivalArrive::
+	call Common_EventScript_SetupRivalGfxId
+	setflag FLAG_HIDE_PETALBURG_WOODS_RIVAL
+	removeobject LOCALID_PETALBURG_WOODS_RIVAL
+	setobjectxyperm LOCALID_PETALBURG_WOODS_RIVAL, 27, 16
+	clearflag FLAG_HIDE_PETALBURG_WOODS_RIVAL
+	addobject LOCALID_PETALBURG_WOODS_RIVAL
+	applymovement LOCALID_PETALBURG_WOODS_RIVAL, PetalburgWoods_Movement_RivalApproach
+	waitmovement 0
+	return
+
+@ Friendly loss branch. The rival arrives in person, heals the party and starts the
+@ rival-assisted battle at once, so the scene does not end on a dead message box.
+PetalburgWoods_EventScript_StoryRivalRescue::
 	special StorySys_EncounterLost
 	special HealPlayerParty
+	call PetalburgWoods_EventScript_StoryRivalArrive
 	msgbox PetalburgWoods_Text_StoryRivalRescue, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
+	special StorySys_BeginEncounter
+	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
+	special StorySys_EnableRivalHelp
+	goto_if_eq VAR_RESULT, FALSE, PetalburgWoods_EventScript_StoryAssistUnavailable
+	multi_2_vs_1 TRAINER_GRUNT_PETALBURG_WOODS, PetalburgWoods_Text_YoureKiddingMe, PARTNER_RIVAL
+	goto_if_ne VAR_RESULT, 1, PetalburgWoods_EventScript_StoryAssistedLost
+	setvar VAR_0x8004, EVIL_OUTCOME_ASSISTED
+	call PetalburgWoods_EventScript_StoryCompleteEncounter
+	applymovement LOCALID_PETALBURG_WOODS_GRUNT, PetalburgWoods_Movement_AquaBackOff
+	waitmovement 0
+	call PetalburgWoods_EventScript_DevonResearcherPostBattle
+	goto PetalburgWoods_EventScript_RemoveDevonResearcher
+	end
+
+@ Bad-friendship branch. The grunt drags the player to a holding cell. The cell scene
+@ (data/maps/PetalburgWoods_Cell/scripts.inc) shows the player behind bars, the rival
+@ beating the guard, the mockery and the warp to a POKéMON CENTER. The encounter is
+@ completed here so a reload can never replay the capture.
+PetalburgWoods_EventScript_StoryCapture::
+	msgbox PetalburgWoods_Text_StoryGruntWins, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_HIDE_PETALBURG_WOODS_AQUA_GRUNT
+	setflag FLAG_HIDE_PETALBURG_WOODS_DEVON_EMPLOYEE
+	setvar VAR_PETALBURG_WOODS_STATE, 1
+	setvar VAR_0x8004, EVIL_OUTCOME_CAPTURE
+	call PetalburgWoods_EventScript_StoryCompleteEncounter
+	fadescreen FADE_TO_BLACK
+	warp MAP_PETALBURG_WOODS_CELL, 4, 3
+	waitstate
 	releaseall
 	end
 
@@ -596,3 +680,17 @@ PetalburgWoods_Text_StoryRivalRescue:
 	.string "You're not facing this one alone!\n"
 	.string "I'll cover you - get back in there!$"
 
+PetalburgWoods_Text_StoryGruntWins:
+	.string "AQUA GRUNT: Ha! Without your\n"
+	.string "POKéMON, you're nothing!\p"
+	.string "You're coming with me!$"
+
+PetalburgWoods_Movement_RivalApproach:
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	face_player
+	step_end

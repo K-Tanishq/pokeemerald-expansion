@@ -640,6 +640,7 @@ gSpecials::
 	def_special StorySys_BeginEncounterForDouble
 	def_special StorySys_EndEncounter
 	def_special StorySys_EnableRivalHelp
+	def_special StorySys_EnableLossScene
 	def_special StorySys_EncounterLost
 	def_special StorySys_CompleteEncounter
 	def_special StorySys_GetEncounterState

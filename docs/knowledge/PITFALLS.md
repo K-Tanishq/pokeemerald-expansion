@@ -78,8 +78,31 @@ Traps that already cost us time. Format: **symptom → cause → rule**. Add an 
 **Cause:** the symbols are `struct SaveBlock1ASLR`, the real struct plus the 128-byte anti-reordering guard.
 **Rule:** compare the ROM header sizes, not the ELF symbol sizes.
 
+## Build
+
+### Linker error after a cancelled build
+**Symptom:** `undefined reference` to a function that exists in `src/`.
+**Cause:** a cancelled `make` left a 0-byte `.o` file, and its newer timestamp made later builds treat it as current.
+**Rule:** after a cancelled long build, run `find build -name "*.o" -size 0` and delete the matches before the next build.
+
 ## Process
 
 ### Repeated fixes on one assumption
 **Symptom:** two or three fixes fail the same check.
 **Rule:** write the shared premise down and test it directly before another fix. See `attack-the-premise` in `/debug-rom`.
+
+
+### A new layout was missing from the ROM
+**Symptom:** `undefined reference to <map>_Layout` after adding a layout to `layouts.json`.
+**Cause:** `mapjson layouts emerald` skips every layout whose `layout_version` is not
+`emerald`; an `frlg` layout is never generated for this build.
+**Rule:** a new layout for this ROM must use `layout_version: emerald` and an Emerald
+tileset pair.
+
+### NPCs walked over trees on a retried scene
+**Symptom:** the DEVON researcher appeared on top of the tree tiles after a loss and retry.
+**Cause:** the coord trigger re-ran the scene, but the grunt and researcher kept the tiles
+the previous scene left them on; the approach and exit movements then crossed the
+impassable tree column west of the path.
+**Rule:** a re-enterable scene must respawn or reposition every actor at its start, and its
+exit path must stay on walkable tiles.

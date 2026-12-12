@@ -35,3 +35,31 @@ Reviewed the diff on both axes: no blocking defect. Two debug-only gaps found an
 unfixed (the debug assisted-loss branch does not heal, and the debug assisted win does not
 set the grunt's trainer flag). The story path does both.
 Check: build and focused test only. The battle is still not viewed in mGBA.
+
+## [2026-12-11] feature | Bad-friendship capture branch
+
+Added the missing rival branch for a loss with the band below Friendly. A new special
+`StorySys_EnableLossScene` arms the no-whiteout flag for both bands, and the Petalburg
+Woods loss script branches on the friendship band. The unfriendly branch plays a capture
+scene, completes the encounter with `EVIL_OUTCOME_CAPTURE` (Renown floored at 0), keeps the
+Devon scene and warps to Petalburg City Pokemon Center. No cell map and no new sprite.
+Added a debug reset for the Petalburg Woods scene (encounter, trainer flag, trigger var and
+object hide flags) so a used save can replay either rival branch.
+Files: `src/story_systems.c`, `include/story_systems.h`, `data/specials.inc`,
+`data/maps/PetalburgWoods/scripts.inc`, `data/scripts/debug.inc`, `src/debug.c`, `TODO.md`.
+Check: `make -j8`; `make check TESTS="Story systems"` 23/23 pass. Not viewed in mGBA.
+
+
+## [2026-12-11] fix | Rival scene presentation and cell map
+
+Both Petalburg Woods routes now reset the grunt and the DEVON researcher to their ground
+tiles before the scene, so a retry no longer replays movements from stale tiles. Added a
+real rival object that walks in and faces the player, and the friendly loss now starts the
+2-vs-1 battle in the same scene. The bad branch warps the player into a new fenced holding
+pen (`MAP_PETALBURG_WOODS_CELL`, 9x8, secret-base fence metatiles) where the guard taunts,
+the rival beats the guard and mocks the player, hands over the Great Ball and the Rustboro
+lead, heals and warps to the Pokemon Center.
+Files: `data/maps/PetalburgWoods/{map.json,scripts.inc}`, `data/maps/PetalburgWoods_Cell/*`,
+`data/layouts/PetalburgWoods_Cell/*`, `data/layouts/layouts.json`,
+`data/maps/map_groups.json`, `data/event_scripts.s`, `include/constants/flags.h`.
+Check: `make -j8` exit 0 (RWX LOAD warning only). Not viewed in mGBA.

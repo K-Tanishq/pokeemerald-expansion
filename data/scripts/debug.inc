@@ -832,10 +832,15 @@ Debug_EventScript_FakeRTCNotEnabled_Text_0:
 @ Designated evil-org double battle test: TRAINER_GRUNT_RUSTURF_TUNNEL is the
 @ designated row in src/data/story_encounters.h, and it is placed in the second
 @ opponent slot so the opponent-B lookup and the partner scaling are both exercised.
+@ There is no partner in this battle; that is what the assisted entry is for. The
+@ encounter is reset and the trainer flag check is skipped, so the debug entry can be
+@ replayed after both grunts are defeated.
 Debug_EventScript_StoryDoubleEncounter::
+	setvar VAR_0x8004, EVIL_ENCOUNTER_RUSTURF_TUNNEL
+	special StorySys_Debug_ResetEncounter
 	setvar VAR_0x8004, TRAINER_GRUNT_RUSTURF_TUNNEL
 	special StorySys_BeginEncounter
-	trainerbattle LOCALID_NONE, TRAINER_GRUNT_AQUA_HIDEOUT_1, PetalburgWoods_Text_NoOneCrossesTeamAqua, PetalburgWoods_Text_YoureKiddingMe, NULL, LOCALID_NONE, TRAINER_GRUNT_RUSTURF_TUNNEL, PetalburgWoods_Text_NoOneCrossesTeamAqua, PetalburgWoods_Text_YoureKiddingMe, NULL, NULL, Route104_Text_GinaNotEnoughMons, TRUE, TRUE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE
+	trainerbattle LOCALID_NONE, TRAINER_GRUNT_AQUA_HIDEOUT_1, PetalburgWoods_Text_NoOneCrossesTeamAqua, PetalburgWoods_Text_YoureKiddingMe, NULL, LOCALID_NONE, TRAINER_GRUNT_RUSTURF_TUNNEL, PetalburgWoods_Text_NoOneCrossesTeamAqua, PetalburgWoods_Text_YoureKiddingMe, NULL, NULL, Route104_Text_GinaNotEnoughMons, TRUE, TRUE, TRUE, FALSE, FALSE, TRUE, FALSE, TRUE
 	special StorySys_EndEncounter
 	releaseall
 	end
@@ -843,6 +848,8 @@ Debug_EventScript_StoryDoubleEncounter::
 @ Designated assisted battle test: the rival joins as the AI partner against the
 @ Petalburg Woods grunt, so EVIL_OUTCOME_ASSISTED can be reached from the debug menu.
 @ The encounter is reset first, because a completed encounter refuses to start again.
+@ The rival friendship is set to 60 here on purpose: the rival-help check needs the
+@ friendly band, and the debug entry must work on any save.
 Debug_EventScript_StoryAssistedBattle::
 	setvar VAR_0x8004, EVIL_ENCOUNTER_PETALBURG_WOODS
 	special StorySys_Debug_ResetEncounter
@@ -873,6 +880,21 @@ Debug_EventScript_StoryAssistedUnavailable::
 	releaseall
 	end
 
+@ Makes the Petalburg Woods rival scene replayable on a used save: resets encounter 1,
+@ the grunt's trainer flag, the map trigger var and the two object hide flags. Debug only;
+@ it does not change friendship or Renown.
+Debug_EventScript_StoryResetPetalburg::
+	setvar VAR_0x8004, EVIL_ENCOUNTER_PETALBURG_WOODS
+	special StorySys_Debug_ResetEncounter
+	setvar VAR_0x8004, TRAINER_GRUNT_PETALBURG_WOODS
+	cleartrainerflag VAR_0x8004
+	setvar VAR_PETALBURG_WOODS_STATE, 0
+	clearflag FLAG_HIDE_PETALBURG_WOODS_AQUA_GRUNT
+	clearflag FLAG_HIDE_PETALBURG_WOODS_DEVON_EMPLOYEE
+	msgbox Debug_EventScript_StoryResetPetalburg_Text, MSGBOX_DEFAULT
+	releaseall
+	end
+
 @ Story-system test helpers. Friendship is save data, not a flag or var, so the debug
 @ menu sets the rival's value directly; the Petalburg Woods scene reads it at battle time.
 Debug_EventScript_StoryRivalFriendship60::
@@ -893,11 +915,17 @@ Debug_EventScript_StoryRivalFriendship50::
 
 @ Prints the story save state: friendship, Renown, both encounter states and the
 @ pending enemy snapshot. Use it before and after saving to verify persistence.
+@ One msgbox per string variable, because a msgbox shows only two lines.
 Debug_EventScript_StoryShowState::
 	callnative DebugNative_StoryShowState
-	msgbox Debug_EventScript_StoryShowState_Text, MSGBOX_DEFAULT
+	msgbox Debug_EventScript_StoryShowState_Text_Friendship, MSGBOX_DEFAULT
+	msgbox Debug_EventScript_StoryShowState_Text_Encounters, MSGBOX_DEFAULT
+	msgbox Debug_EventScript_StoryShowState_Text_Snapshot, MSGBOX_DEFAULT
 	releaseall
 	end
+
+Debug_EventScript_StoryResetPetalburg_Text:
+	.string "Petalburg Woods encounter reset.\nSet the rival's friendship, then walk\linto the woods to replay the scene.$"
 
 Debug_EventScript_StoryFriendship60_Text:
 	.string "Rival friendship set to 60.\nThe rival-help path is armed.$"
@@ -914,8 +942,14 @@ Debug_EventScript_StoryAssistedLostText:
 Debug_EventScript_StoryAssistedUnavailableText:
 	.string "The rival is not friendly enough\nto join this battle.$"
 
-Debug_EventScript_StoryShowState_Text:
-	.string "{STR_VAR_1}\n{STR_VAR_2}\n{STR_VAR_3}$"
+Debug_EventScript_StoryShowState_Text_Friendship:
+	.string "{STR_VAR_1}$"
+
+Debug_EventScript_StoryShowState_Text_Encounters:
+	.string "{STR_VAR_2}$"
+
+Debug_EventScript_StoryShowState_Text_Snapshot:
+	.string "{STR_VAR_3}$"
 
 Debug_EventScript_TellTheTime_Text_0:
 	.string "Time and date:\n"

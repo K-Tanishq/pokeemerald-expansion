@@ -109,10 +109,12 @@ to `sizeof` directly; they differ by 0x80 by design.
 
 ## 1. Phase 4 work still missing
 
-- **[build] Rival is not a visible character yet.** The rescue is dialogue-only; no rival
-  object exists on the Petalburg Woods map. Needs a map object with
-  `Common_EventScript_SetupRivalGfxId`, movement and band-variant dialogue, or a dedicated
-  scene map.
+- **[done] Rival is a visible character.** Petalburg Woods now has a rival object
+  (`OBJ_EVENT_GFX_VAR_0`, `FLAG_HIDE_PETALBURG_WOODS_RIVAL`) and `StoryRivalArrive`
+  spawns it on the corridor, walks it to the player and faces the player. Both routes
+  call it, and `StoryResetActors` puts the grunt and the DEVON researcher back on their
+  ground tiles before every scene. The friendly loss now starts the 2-vs-1 battle in
+  the same scene instead of ending on a message.
 - **[done] Rival partner and assisted battle.** `PARTNER_RIVAL` (2) is added in
   `src/data/battle_partners.party` (Taillow, Treecko, Ralts, levels 15–16). Petalburg
   Woods reads the encounter state after `StorySys_BeginEncounter`: when it is
@@ -122,6 +124,16 @@ to `sizeof` directly; they differ by 0x80 by design.
   Debug entry **Utilities… → Story Assisted Battle** resets encounter 1 and starts the
   same battle; `StorySys_Debug_ResetEncounter` clears the state, the reward bit and the
   pending snapshot (Renown and friendship stay).
+- **[done] Bad-friendship capture branch with a cell.** A loss with a band below Friendly
+  no longer whites out. The grunt gloats, the encounter completes with
+  `EVIL_OUTCOME_CAPTURE` (Renown floored at 0), and the player warps into a fenced holding
+  pen on the new `MAP_PETALBURG_WOODS_CELL` map. That scene shows the player behind the
+  bars, the guard taunting, the rival arriving and beating the guard, then mocking the
+  player. The rival hands over the Great Ball and the Rustboro lead so the rewards are
+  kept, heals the party and warps the player to Petalburg City Pokémon Center. The new
+  map is appended to the Dungeons group and does not move any existing map number. Debug
+  menu → Story Systems → "Reset Petalburg encounter" makes the scene replayable. Needs an
+  mGBA check.
 - **[partial] Retry flow.** A solo loss records `EVIL_ENC_SOLO_LOST` and the trigger var
   is left at 0, so walking into the Petalburg Woods trigger again re-enters the scene and
   offers the assisted battle. There is still no `ON_TRANSITION` prompt and no
@@ -129,9 +141,14 @@ to `sizeof` directly; they differ by 0x80 by design.
   `EVIL_ENC_SOLO_LOST` again so the player can keep retrying.
 - **[decide] Rival help cutoff.** Currently `FRIENDSHIP_BAND_FRIENDLY` (60). Confirm this
   is the intended cutoff rather than a separately tuned number.
-- **[verify] Loss path runs only with the flag armed.** A low-friendship loss whites out
-  and `StorySys_EndEncounterIfLostTo` clears the active encounter — this relies on the
-  script never resuming, which is true for `CB2_WhiteOut` but untested in an emulator.
+- **[verify] Visual presentation.** The rival object, the actor reset, the direct
+  2-vs-1 transition and the fenced cell map have not been viewed in mGBA. The cell layout
+  uses the secret-base fence metatiles on grass; confirm the bars read as a cage and that
+  the player is visible behind them.
+- **[verify] Loss path in both bands.** `StorySys_EnableLossScene` now arms the no-whiteout
+  flag before the solo battle whatever the band, so both loss branches run on the field.
+  The good branch clears the flag in `StorySys_EncounterLost`; the capture branch clears it
+  in `StorySys_CompleteEncounter`. Neither path has been viewed in an emulator.
 - **[verify] `call_if_ge` / `goto_if FALSE` semantics in the Petalburg scene** are correct
   by inspection (`checktrainerflag` sets `comparisonResult`), not by running the game.
 
