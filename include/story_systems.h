@@ -52,6 +52,9 @@ struct EvilEncounterDef
 };
 
 void StorySystems_Init(void);
+// Called when a save is loaded. Lets the next accessor re-run the pre-system blank
+// check, so loading a different save in the same session gets its own initialization.
+void StorySystems_OnSaveLoad(void);
 
 // Friendship. Every story award should go through Friendship_AddOnce so a scene
 // cannot be replayed for the same points.

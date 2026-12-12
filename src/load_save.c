@@ -12,6 +12,7 @@
 #include "random.h"
 #include "save_location.h"
 #include "script_pokemon_util.h"
+#include "story_systems.h"
 #include "trainer_hill.h"
 #include "wild_encounter_ow.h"
 #include "gba/flash_internal.h"
@@ -89,6 +90,9 @@ void SetSaveBlocksPointers(u16 offset)
 
     SetBagItemsPointers();
     SetDecorationInventoriesPointers();
+
+    // A new save block set means a new save: story systems must check its data again.
+    StorySystems_OnSaveLoad();
 }
 
 void MoveSaveBlocks_ResetHeap(void)

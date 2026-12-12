@@ -86,6 +86,14 @@ void StorySystems_Init(void)
     StorySystems_SetDefaults();
 }
 
+// The guard above caches the result for one save, not for one emulator session. A save
+// loaded after another save (Continue, link exit) must run the blank check again, or a
+// pre-system save keeps friendship 0 (Hostile) for the rest of the session.
+void StorySystems_OnSaveLoad(void)
+{
+    sStorySystemsChecked = FALSE;
+}
+
 static bool32 StorySystems_IsValidCharacter(u16 character)
 {
     return character < STORY_CHAR_COUNT;
