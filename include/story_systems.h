@@ -155,6 +155,10 @@ void StorySys_Debug_GetDiscovery(void);
 // Debug only. Registers a discovery without a battle; species in VAR_0x8004, result is
 // DNA_DISCOVERY_RESULT_* (0 invalid, 1 already discovered, 2 new).
 void StorySys_Debug_RegisterDiscovery(void);
+// Debug only. Species in VAR_0x8004. Result is 1 when the species is in the roster and is
+// now the next suitable wild encounter, 0 when the roster does not contain it. The forced
+// encounter uses the real wild encounter path: level 100, uncatchable, one-time reward.
+void StorySys_Debug_ForceSpecialEncounter(void);
 // Encounter id in VAR_0x8004. Clears the state, the one-shot reward bit and any pending
 // enemy snapshot for that encounter, so the assisted branch can be played again. Renown
 // and friendship are kept. Result is the new state, or 0xFFFF for an unknown id.

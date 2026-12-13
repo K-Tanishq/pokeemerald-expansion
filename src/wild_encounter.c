@@ -21,6 +21,8 @@
 #include "roamer.h"
 #include "safari_zone.h"
 #include "script.h"
+#include "special_encounters.h"
+#include "config/story_systems.h"
 #include "tv.h"
 #include "wild_encounter.h"
 #include "battle_debug.h"
@@ -515,6 +517,16 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, enum WildPok
     u8 wildMonIndex = 0;
     u8 level;
 
+    // One roll per encounter attempt, before the normal slot is chosen. A special species
+    // replaces the normal encounter and is already created at level 100. Repel and lead
+    // abilities still apply to the fixed level-100 encounter.
+    if ((!(flags & WILD_CHECK_REPEL) || IsWildLevelAllowedByRepel(SPECIAL_ENCOUNTER_LEVEL))
+     && (!(gMapHeader.mapLayoutId != LAYOUT_BATTLE_FRONTIER_BATTLE_PIKE_ROOM_WILD_MONS && (flags & WILD_CHECK_KEEN_EYE)) || IsAbilityAllowingEncounter(SPECIAL_ENCOUNTER_LEVEL)))
+    {
+        if (SpecialEncounters_TrySpawnWildMon() != SPECIES_NONE)
+            return TRUE;
+    }
+
     switch (area)
     {
     case WILD_AREA_LAND:
@@ -992,18 +1004,23 @@ void FishingWildEncounter(u8 rod)
 
     gIsFishingEncounter = TRUE;
     GetXYCoordsOneStepInFrontOfPlayer(&x, &y);
-    if (CheckFeebasAtCoords(x, y) == TRUE)
+    // A special fishing encounter is created at level 100 and registers its discovery.
+    species = SpecialEncounters_TrySpawnWildMon();
+    if (species == SPECIES_NONE)
     {
-        u8 level = ChooseWildMonLevel(&gWildFeebas, 0, WILD_AREA_FISHING);
+        if (CheckFeebasAtCoords(x, y) == TRUE)
+        {
+            u8 level = ChooseWildMonLevel(&gWildFeebas, 0, WILD_AREA_FISHING);
 
-        species = gWildFeebas.species;
-        CreateWildMon(species, level);
-    }
-    else
-    {
-        headerId = GetCurrentMapWildMonHeaderId();
-        timeOfDay = GetTimeOfDayForEncounters(headerId, WILD_AREA_FISHING);
-        species = GenerateFishingWildMon(gWildMonHeaders[headerId].encounterTypes[timeOfDay].fishingMonsInfo, rod);
+            species = gWildFeebas.species;
+            CreateWildMon(species, level);
+        }
+        else
+        {
+            headerId = GetCurrentMapWildMonHeaderId();
+            timeOfDay = GetTimeOfDayForEncounters(headerId, WILD_AREA_FISHING);
+            species = GenerateFishingWildMon(gWildMonHeaders[headerId].encounterTypes[timeOfDay].fishingMonsInfo, rod);
+        }
     }
 
     IncrementGameStat(GAME_STAT_FISHING_ENCOUNTERS);
@@ -1234,6 +1251,11 @@ static void ApplyCleanseTagEncounterRateMod(u32 *encRate)
 
 bool8 TryDoDoubleWildBattle(void)
 {
+    // A designated special encounter is always single, so one attempt can never create
+    // two Pokémon.
+    if (SpecialEncounters_IsSpecialSpecies(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES)))
+        return FALSE;
+
     if (GetSafariZoneFlag()
       || (WE_DOUBLE_WILD_REQUIRE_2_MONS && GetMonsStateToDoubles() != PLAYER_HAS_TWO_USABLE_MONS))
         return FALSE;

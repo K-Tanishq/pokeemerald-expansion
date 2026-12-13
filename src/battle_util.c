@@ -30,6 +30,7 @@
 #include "text.h"
 #include "safari_zone.h"
 #include "sound.h"
+#include "special_encounters.h"
 #include "sprite.h"
 #include "string_util.h"
 #include "task.h"
@@ -661,6 +662,26 @@ bool32 TryRunFromBattle(enum BattlerId battler)
 {
     bool32 effect = FALSE;
     u8 holdEffect;
+
+    // A designated special species never blocks running: the attempt always succeeds.
+    {
+        u32 oppSpecies = gBattleMons[GetOppositeBattler(battler)].species;
+        struct Pokemon *oppMon = GetBattlerMon(GetOppositeBattler(battler));
+        if (oppMon != NULL)
+        {
+            u32 monSpecies = GetMonData(oppMon, MON_DATA_SPECIES);
+            if (monSpecies != 0)
+                oppSpecies = monSpecies;
+        }
+        if (SpecialEncounters_IsCurrentBattleSpecial()
+         || SpecialEncounters_IsSpecialSpecies(oppSpecies)
+         || SpecialEncounters_IsSpecialSpecies(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES)))
+        {
+            gCurrentTurnActionNumber = gBattlersCount;
+            gBattleOutcome = B_OUTCOME_RAN;
+            return TRUE;
+        }
+    }
     u8 pyramidMultiplier;
     u8 speedVar;
 
@@ -816,8 +837,24 @@ void HandleAction_ThrowBall(void)
     gBattle_BG0_X = 0;
     gBattle_BG0_Y = 0;
     gLastUsedItem = gBallToDisplay;
-    if (!GetItemImportance(gLastUsedItem))
-        RemoveBagItem(gLastUsedItem, 1);
+    // A designated special species can never be caught, so its ball is not consumed.
+    // Check every species source we can reach: gBattleMons, the opponent party slot and
+    // the battler's mon. Any of them identifying a designated species is enough, so a
+    // stale or not-yet-populated view cannot make us consume the ball.
+    {
+        u32 speciesBattle = gBattleMons[GetCatchingBattler()].species;
+        u32 speciesParty = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES);
+        u32 speciesBattler = 0;
+        struct Pokemon *catchingMon = GetBattlerMon(GetCatchingBattler());
+        if (catchingMon != NULL)
+            speciesBattler = GetMonData(catchingMon, MON_DATA_SPECIES);
+        bool32 uncatchable = SpecialEncounters_IsUncatchable(speciesBattle)
+                          || SpecialEncounters_IsUncatchable(speciesParty)
+                          || SpecialEncounters_IsUncatchable(speciesBattler)
+                          || SpecialEncounters_IsCurrentBattleSpecial();
+        if (!GetItemImportance(gLastUsedItem) && !uncatchable)
+            RemoveBagItem(gLastUsedItem, 1);
+    }
     gBattlescriptCurrInstr = BattleScript_BallThrow;
     gCurrentActionFuncId = B_ACTION_EXEC_SCRIPT;
 }
@@ -5081,6 +5118,23 @@ u32 IsAbilityPreventingEscape(enum BattlerId battler)
     {
         if (battler == battlerDef || IsBattlerAlly(battler, battlerDef))
             continue;
+
+        // A designated special species never traps the player: its abilities cannot
+        // prevent running, even when they would for an ordinary Pokémon.
+        {
+            u32 defSpecies = gBattleMons[battlerDef].species;
+            struct Pokemon *defMon = GetBattlerMon(battlerDef);
+            if (defMon != NULL)
+            {
+                u32 monSpecies = GetMonData(defMon, MON_DATA_SPECIES);
+                if (monSpecies != 0)
+                    defSpecies = monSpecies;
+            }
+            if (SpecialEncounters_IsCurrentBattleSpecial()
+             || SpecialEncounters_IsSpecialSpecies(defSpecies)
+             || SpecialEncounters_IsSpecialSpecies(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES)))
+                continue;
+        }
 
         enum Ability ability = GetBattlerAbility(battlerDef);
 

@@ -134,6 +134,14 @@ u8 DnaSamples_GetFlags(u8 sampleIndex)
     return sDnaSampleSpecies[sampleIndex].flags;
 }
 
+u8 DnaSamples_GetRenownClass(u8 sampleIndex)
+{
+    if (sampleIndex >= DNA_SAMPLE_COUNT)
+        return DNA_SAMPLE_RENOWN_CLASS_COUNT;
+
+    return sDnaSampleSpecies[sampleIndex].renownClass;
+}
+
 bool32 DnaSamples_IsEventOnly(u8 sampleIndex)
 {
     return (DnaSamples_GetFlags(sampleIndex) & DNA_SAMPLE_FLAG_EVENT_ONLY) != 0;

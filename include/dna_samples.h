@@ -58,6 +58,9 @@ const struct DnaSampleSpeciesDef *DnaSamples_GetEntry(u8 sampleIndex);
 u16 DnaSamples_GetSpecies(u8 sampleIndex);
 u8 DnaSamples_GetCategory(u8 sampleIndex);
 u8 DnaSamples_GetFlags(u8 sampleIndex);
+// Approved Renown classification (DNA_SAMPLE_RENOWN_*), or DNA_SAMPLE_RENOWN_CLASS_COUNT
+// for an invalid index.
+u8 DnaSamples_GetRenownClass(u8 sampleIndex);
 bool32 DnaSamples_IsEventOnly(u8 sampleIndex);
 
 // TRUE when the species has a collection entry and may appear as a normal wild grass

@@ -87,10 +87,14 @@ void BattleSetup_StartBattlePikeWildBattle(void);
 void BattleSetup_StartRoamerBattle(void);
 void StartWallyTutorialBattle(void);
 void BattleSetup_StartScriptedWildBattle(void);
-// Registers the DNA discovery (and its one-time Renown reward) of the opponent party a
-// scripted encounter is about to battle. Called by the scripted-wild start functions only;
-// ordinary wild and trainer battles never call it. A trainer battle flag also makes it a
-// no-op. Exposed so the automated suite can check the integration point.
+// Prepares the opponent party a wild battle is about to face: a designated species is
+// raised to level 100 and its DNA discovery (with the one-time Renown reward) is
+// registered. Any other species is untouched. Called by the scripted-wild start functions,
+// by the normal wild battle start and by the roamer battle. Exposed so the automated suite
+// can check the integration point.
+void BattleSetup_PrepareEncounterPokemon(bool32 includeOpponentB);
+// Same preparation, but a trainer battle flag makes it a no-op. Used by the six scripted
+// wild start functions only.
 void BattleSetup_RegisterScriptedEncounterDiscovery(bool32 includeOpponentB);
 void BattleSetup_StartScriptedDoubleWildBattle(void);
 void BattleSetup_StartLatiBattle(void);

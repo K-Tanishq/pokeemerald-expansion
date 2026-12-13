@@ -38,6 +38,7 @@
 #include "script.h"
 #include "script_pokemon_util.h"
 #include "secret_base.h"
+#include "special_encounters.h"
 #include "sound.h"
 #include "starter_choose.h"
 #include "story_systems.h"
@@ -405,6 +406,9 @@ static void DoStandardWildBattle(bool32 isDouble)
     StopPlayerAvatar();
     gMain.savedCallback = CB2_EndWildBattle;
     gBattleTypeFlags = 0;
+    // Covers every non-scripted wild battle (grass, water, rock smash, Sweet Scent,
+    // fishing, Safari Zone, Battle Pyramid, mass outbreak and the roamer).
+    BattleSetup_PrepareEncounterPokemon(FALSE);
     if (IsNPCFollowerWildBattle())
     {
         gBattleTypeFlags |= BATTLE_TYPE_MULTI | BATTLE_TYPE_INGAME_PARTNER | BATTLE_TYPE_DOUBLE;
@@ -452,6 +456,7 @@ void BattleSetup_StartRoamerBattle(void)
     StopPlayerAvatar();
     gMain.savedCallback = CB2_EndWildBattle;
     gBattleTypeFlags = BATTLE_TYPE_ROAMER;
+    BattleSetup_PrepareEncounterPokemon(FALSE);
     CreateBattleStartTask(GetWildBattleTransition(), 0);
     IncrementGameStat(GAME_STAT_TOTAL_BATTLES);
     IncrementGameStat(GAME_STAT_WILD_BATTLES);
@@ -468,6 +473,7 @@ static void DoSafariBattle(void)
     gBattleTypeFlags = 0;
     if (!DoesSafariUsePlayerPokemon())
         gBattleTypeFlags |= BATTLE_TYPE_SAFARI;
+    BattleSetup_PrepareEncounterPokemon(FALSE);
     CreateBattleStartTask(GetWildBattleTransition(), 0);
 }
 
@@ -502,6 +508,7 @@ static void DoTrainerBattle(void)
 {
     bool32 hasOpponentB = HasAnyBattleFlags(BATTLE_TYPE_TWO_OPPONENTS) && !IsMultiVsOneOpponentBattle();
 
+    SpecialEncounters_SetCurrentBattleSpecial(FALSE);
     CreateNPCTrainerParty(&gParties[B_TRAINER_OPPONENT_A][0], TRAINER_BATTLE_PARAM.opponentA);
     if (hasOpponentB)
         CreateNPCTrainerParty(&gParties[B_TRAINER_OPPONENT_B][0], TRAINER_BATTLE_PARAM.opponentB);
@@ -547,24 +554,53 @@ void StartOldManTutorialBattle(void)
     CreateBattleStartTask(B_TRANSITION_SLICE, 0);
 }
 
-// Registers the DNA discovery of the Pokémon a scripted encounter is about to battle.
-// Only the scripted-wild start functions below call it, so an ordinary wild or trainer
-// battle can never register a discovery. The roster lookup in
-// DnaSamples_RegisterDiscovery rejects every species outside the 105 approved rows, and
-// the saved discovery bit makes the reward one-time across encounter paths and forms.
-// The battle type guard is a second line of defence: a trainer battle never registers.
+// Prepares the Pokémon a scripted encounter is about to battle: a designated species is
+// raised to level 100, and its DNA discovery (with the one-time Renown reward) is
+// registered. Only the scripted-wild start functions below call it, so an ordinary wild or
+// trainer battle can never register a discovery. The roster lookup rejects every species
+// outside the 105 approved rows, and the saved discovery bit makes the reward one-time
+// across encounter paths and forms. The battle type guard is a second line of defence: a
+// trainer battle never changes a level or registers a discovery.
+void BattleSetup_PrepareEncounterPokemon(bool32 includeOpponentB)
+{
+    bool32 isSpecial = FALSE;
+
+    SpecialEncounters_EnforceLevel(&gParties[B_TRAINER_OPPONENT_A][0]);
+    if (GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SANITY_HAS_SPECIES))
+    {
+        u32 speciesA = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES);
+        DnaSamples_RegisterDiscovery(speciesA);
+        SpecialEncounters_Debug_RecordEncounter(speciesA);
+        if (SpecialEncounters_IsSpecialSpecies(speciesA))
+            isSpecial = TRUE;
+    }
+
+    // A scripted double wild battle battles both Pokémon, so both are real encounters.
+    if (includeOpponentB)
+    {
+        SpecialEncounters_EnforceLevel(&gParties[B_TRAINER_OPPONENT_B][0]);
+        if (GetMonData(&gParties[B_TRAINER_OPPONENT_B][0], MON_DATA_SANITY_HAS_SPECIES))
+        {
+            u32 speciesB = GetMonData(&gParties[B_TRAINER_OPPONENT_B][0], MON_DATA_SPECIES);
+            DnaSamples_RegisterDiscovery(speciesB);
+            SpecialEncounters_Debug_RecordEncounter(speciesB);
+            if (SpecialEncounters_IsSpecialSpecies(speciesB))
+                isSpecial = TRUE;
+        }
+    }
+
+    SpecialEncounters_SetCurrentBattleSpecial(isSpecial);
+}
+
 void BattleSetup_RegisterScriptedEncounterDiscovery(bool32 includeOpponentB)
 {
     if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+    {
+        SpecialEncounters_SetCurrentBattleSpecial(FALSE);
         return;
+    }
 
-    if (GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SANITY_HAS_SPECIES))
-        DnaSamples_RegisterDiscovery(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES));
-
-    // A scripted double wild battle battles both Pokémon, so both are real encounters.
-    if (includeOpponentB
-        && GetMonData(&gParties[B_TRAINER_OPPONENT_B][0], MON_DATA_SANITY_HAS_SPECIES))
-        DnaSamples_RegisterDiscovery(GetMonData(&gParties[B_TRAINER_OPPONENT_B][0], MON_DATA_SPECIES));
+    BattleSetup_PrepareEncounterPokemon(includeOpponentB);
 }
 
 void BattleSetup_StartScriptedWildBattle(void)

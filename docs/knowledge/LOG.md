@@ -109,3 +109,223 @@ include/config/story_systems.h, include/dna_samples.h, src/dna_samples.c,
 src/battle_setup.c, include/battle_setup.h, src/story_systems.c,
 include/story_systems.h, data/specials.inc, src/debug.c, test/story_systems.c, TODO.md.
 Check: make -j8 exit 0; make check TESTS="Story systems" clean. Not played in mGBA.
+## [2026-12-13] feature | special encounters: 10% spawns, level 100, no capture
+
+Wild encounters now start with one roll out of 10,000 in
+`SpecialEncounters_TrySpawnWildMon()`: 500 Common, 300 Rare, 199 Extremely Rare, 1 Arceus,
+and 9,000 normal. The categories are exclusive and the species is a uniform pick inside
+its category, so Arceus never gets the Extremely Rare chance. The hook sits in
+`TryGenerateWildMon` (land, water, rock smash, Sweet Scent) and `FishingWildEncounter`;
+Battle Pike and Battle Pyramid are skipped because they replace the created species, and
+`TryDoDoubleWildBattle` refuses a special lead so one attempt cannot create two Pokemon.
+Special species are created at level 100, and `DnaSamples_RegisterDiscovery` pays their
+Renown once. Scripted encounters get the same level through
+`SpecialEncounters_EnforceLevel` in `BattleSetup_RegisterScriptedEncounterDiscovery`.
+Capture prevention is a roster check in `Cmd_handleballthrow` before the odds are computed,
+so a Master Ball cannot work; `HandleAction_ThrowBall` skips the ball removal and the
+victory catch path refuses the same species. Debug helpers live under
+Utilities > Story Systems ("Force special encounter...", "Inspect special encounter").
+Files: src/special_encounters.c, include/special_encounters.h,
+include/config/story_systems.h, include/dna_samples.h, src/dna_samples.c,
+src/wild_encounter.c, src/battle_setup.c, src/battle_script_commands.c, src/battle_util.c,
+src/story_systems.c, include/story_systems.h, data/specials.inc, src/debug.c,
+data/scripts/debug.inc, test/story_systems.c, TODO.md.
+Check: `make -j8`; `make check TESTS="Story systems"`. Not played in mGBA.
+## [2026-12-13] feature | special encounters: 10% spawns, level 100, no capture
+
+Wild encounters now start with one roll out of 10,000 in
+: 500 Common, 300 Rare, 199 Extremely Rare, 1 Arceus,
+and 9,000 normal. The categories are exclusive and the species is a uniform pick inside
+its category, so Arceus never gets the Extremely Rare chance. The hook sits in
+ (land, water, rock smash, Sweet Scent) and ;
+Battle Pike and Battle Pyramid are skipped because they replace the created species, and
+ refuses a special lead so one attempt cannot create two Pokémon.
+Special species are created at level 100, and  pays their
+Renown once. Scripted encounters get the same level through
+ in .
+Capture prevention is a roster check in  before the odds are computed,
+so a Master Ball cannot work;  skips the ball removal and the
+victory catch path refuses the same species. Debug helpers live under
+Utilities > Story Systems ("Force special encounter…", "Inspect special encounter").
+Files: src/special_encounters.c, include/special_encounters.h,
+include/config/story_systems.h, include/dna_samples.h, src/dna_samples.c,
+src/wild_encounter.c, src/battle_setup.c, src/battle_script_commands.c, src/battle_util.c,
+src/story_systems.c, include/story_systems.h, data/specials.inc, src/debug.c,
+data/scripts/debug.inc, test/story_systems.c, TODO.md.
+Check: Memory region         Used Size  Region Size  %age Used
+           EWRAM:      227000 B       256 KB     86.59%
+           IWRAM:       28020 B        32 KB     85.51%
+             ROM:    27104984 B        32 MB     80.78%
+cd build/emerald && arm-none-eabi-ld -Map ../../pokeemerald.map --print-memory-usage --gc-sections -T ../../ld_script_modern.ld -o ../../pokeemerald.elf <objs> <libs> | cat
+tools/gbafix/gbafix pokeemerald.elf -t"POKEMON EMER" -cBPEE -m01 -r0 --silent
+arm-none-eabi-objcopy -O binary pokeemerald.elf pokeemerald.gba
+tools/gbafix/gbafix pokeemerald.gba -p --silent; /usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/psyblade.o test/battle/move_effect/psyblade.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/psycho_shift.o test/battle/move_effect/psycho_shift.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/psyshock.o test/battle/move_effect/psyshock.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/psywave.o test/battle/move_effect/psywave.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/purify.o test/battle/move_effect/purify.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/pursuit.o test/battle/move_effect/pursuit.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/quash.o test/battle/move_effect/quash.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/quiver_dance.o test/battle/move_effect/quiver_dance.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/rage.o test/battle/move_effect/rage.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/raging_bull.o test/battle/move_effect/raging_bull.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/rapid_spin.o test/battle/move_effect/rapid_spin.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/recoil_if_miss.o test/battle/move_effect/recoil_if_miss.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/reflect_damage.o test/battle/move_effect/reflect_damage.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/rest.o test/battle/move_effect/rest.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/retaliate.o test/battle/move_effect/retaliate.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/revenge.o test/battle/move_effect/revenge.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/revival_blessing.o test/battle/move_effect/revival_blessing.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/role_play.o test/battle/move_effect/role_play.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/roost.o test/battle/move_effect/roost.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/round.o test/battle/move_effect/round.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/safeguard.o test/battle/move_effect/safeguard.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/sandstorm.o test/battle/move_effect/sandstorm.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effects_combined/barb_barrage.o test/battle/move_effects_combined/barb_barrage.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effects_combined/flinch_status.o test/battle/move_effects_combined/flinch_status.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effects_combined/hyperspace_fury.o test/battle/move_effects_combined/hyperspace_fury.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effects_combined/mind_blown.o test/battle/move_effects_combined/mind_blown.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effects_combined/toxic_thread.o test/battle/move_effects_combined/toxic_thread.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/aromatherapy.o test/battle/move_effect_secondary/aromatherapy.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/bug_bite.o test/battle/move_effect_secondary/bug_bite.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/clear_smog.o test/battle/move_effect_secondary/clear_smog.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/confusion.o test/battle/move_effect_secondary/confusion.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/dire_claw.o test/battle/move_effect_secondary/dire_claw.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/flame_burst.o test/battle/move_effect_secondary/flame_burst.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/freeze.o test/battle/move_effect_secondary/freeze.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/incinerate.o test/battle/move_effect_secondary/incinerate.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/leech_seed.o test/battle/move_effect_secondary/leech_seed.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/order_up.o test/battle/move_effect_secondary/order_up.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/poison.o test/battle/move_effect_secondary/poison.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/recharge.o test/battle/move_effect_secondary/recharge.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/reflect.o test/battle/move_effect_secondary/reflect.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/salt_cure.o test/battle/move_effect_secondary/salt_cure.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/smack_down.o test/battle/move_effect_secondary/smack_down.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/spd_minus_2.o test/battle/move_effect_secondary/spd_minus_2.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/stealth_rock.o test/battle/move_effect_secondary/stealth_rock.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/thrash.o test/battle/move_effect_secondary/thrash.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect_secondary/tri_attack.o test/battle/move_effect_secondary/tri_attack.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/semi_invulnerable.o test/battle/move_effect/semi_invulnerable.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/shell_side_arm.o test/battle/move_effect/shell_side_arm.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/shell_trap.o test/battle/move_effect/shell_trap.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/shore_up.o test/battle/move_effect/shore_up.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/skill_swap.o test/battle/move_effect/skill_swap.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/sky_drop.o test/battle/move_effect/sky_drop.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/sleep_talk.o test/battle/move_effect/sleep_talk.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/snipe_shot.o test/battle/move_effect/snipe_shot.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/snowscape.o test/battle/move_effect/snowscape.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/solar_beam.o test/battle/move_effect/solar_beam.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/special_attack_down.o test/battle/move_effect/special_attack_down.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/special_attack_up_3.o test/battle/move_effect/special_attack_up_3.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/special_attack_up.o test/battle/move_effect/special_attack_up.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/special_defense_down.o test/battle/move_effect/special_defense_down.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/special_defense_up_2.o test/battle/move_effect/special_defense_up_2.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/speed_down_2.o test/battle/move_effect/speed_down_2.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/speed_swap.o test/battle/move_effect/speed_swap.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/spicy_extract.o test/battle/move_effect/spicy_extract.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/spite.o test/battle/move_effect/spite.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/stat_swap.o test/battle/move_effect/stat_swap.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/stealth_rock.o test/battle/move_effect/stealth_rock.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/sticky_web.o test/battle/move_effect/sticky_web.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/stomping_tantrum.o test/battle/move_effect/stomping_tantrum.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/stored_power.o test/battle/move_effect/stored_power.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/struggle.o test/battle/move_effect/struggle.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/substitute.o test/battle/move_effect/substitute.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/sunny_day.o test/battle/move_effect/sunny_day.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/super_effective_on_arg.o test/battle/move_effect/super_effective_on_arg.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/swallow.o test/battle/move_effect/swallow.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/synthesis.o test/battle/move_effect/synthesis.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/take_heart.o test/battle/move_effect/take_heart.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/taunt.o test/battle/move_effect/taunt.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/telekinesis.o test/battle/move_effect/telekinesis.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/tera_blast.o test/battle/move_effect/tera_blast.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/terrain_boost.o test/battle/move_effect/terrain_boost.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/tickle.o test/battle/move_effect/tickle.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/topsy_turvy.o test/battle/move_effect/topsy_turvy.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/torment.o test/battle/move_effect/torment.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/toxic.o test/battle/move_effect/toxic.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/toxic_thread.o test/battle/move_effect/toxic_thread.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/trick.o test/battle/move_effect/trick.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/triple_kick.o test/battle/move_effect/triple_kick.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/trump_card.o test/battle/move_effect/trump_card.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/two_typed_move.o test/battle/move_effect/two_typed_move.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/uproar.o test/battle/move_effect/uproar.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/venom_drench.o test/battle/move_effect/venom_drench.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/water_sport.o test/battle/move_effect/water_sport.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/will_o_wisp.o test/battle/move_effect/will_o_wisp.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_effect/wonder_room.o test/battle/move_effect/wonder_room.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_flags/accuracy_50_in_sun.o test/battle/move_flags/accuracy_50_in_sun.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_flags/always_hits_in_rain.o test/battle/move_flags/always_hits_in_rain.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_flags/critical_hit_stage.o test/battle/move_flags/critical_hit_stage.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_flags/damages_underground.o test/battle/move_flags/damages_underground.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_flags/explosion.o test/battle/move_flags/explosion.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_flags/ignore_type_if_flying_and_ungrounded.o test/battle/move_flags/ignore_type_if_flying_and_ungrounded.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_flags/move_has_no_effect_on_same_type.o test/battle/move_flags/move_has_no_effect_on_same_type.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/move_flags/recoil.o test/battle/move_flags/recoil.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/starting_status/general.o test/battle/starting_status/general.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/starting_status/side_timers.o test/battle/starting_status/side_timers.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/starting_status/weather.o test/battle/starting_status/weather.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/status1/burn.o test/battle/status1/burn.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/status1/frostbite.o test/battle/status1/frostbite.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/status1/poison.o test/battle/status1/poison.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/status1/sleep.o test/battle/status1/sleep.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/weather/hail.o test/battle/weather/hail.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/weather/sandstorm.o test/battle/weather/sandstorm.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/test/battle/weather/sunlight.o test/battle/weather/sunlight.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/src/special_encounters.o src/special_encounters.c
+/usr/libexec/gcc/arm-none-eabi/15.2.0/cc1 -quiet <flags> -o build/emerald-test/src/trade.o src/trade.c
+cd build/emerald-test && arm-none-eabi-ld -T ld_script_test.ld -o ../../pokeemerald-test.elf <objects> <test-objects> <lib>
+tools/gbafix/gbafix pokeemerald-test.elf -t"POKEMON EMER" -cBPEE -m01 -r0 -d0 --silent
+tools/patchelf/patchelf pokeemerald-test.elf gTestRunnerArgv "Story systems\0"
+tools/patchelf/patchelf pokeemerald-test-headless.elf gTestRunnerHeadless '\x01' gTestRunnerSkipIsFail "\x00"
+tools/mgba-rom-test-hydra/mgba-rom-test-hydra tools/mgba/mgba-rom-test arm-none-eabi-objcopy pokeemerald-test-headless.elf
+[0] Story systems: scripted special encounter shares level 100 and the one-time reward: [31mFAIL[0m
+test/story_systems.c:1258: EXPECT_EQ(40, 100) failed
+[0] Story systems: level 100 applies to specials only: [31mFAIL[0m
+test/story_systems.c:1236: EXPECT_EQ(50, 100) failed
+[0] Story systems: random special encounter is level 100 and pays once: [31mFAIL[0m
+test/story_systems.c:1224: EXPECT failed
+[0] Story systems: every category picks its own species uniformly: [32mPASS[0m
+[0] Story systems: special encounter rates are exact and exclusive: [32mPASS[0m
+[0] Story systems: debug reset re-opens a completed encounter: [32mPASS[0m
+[0] Story systems: solo loss allows a retry that pays the assisted Renown row: [32mPASS[0m
+[0] Story systems: snapshot is not captured for unrelated battles: [32mPASS[0m
+[0] Story systems: a second encounter loss keeps the first pending snapshot: [32mPASS[0m
+[0] Story systems: enemy snapshot rejects mismatches and writes nothing: [32mPASS[0m
+[0] Story systems: enemy snapshot leaves unentered slots untouched: [32mPASS[0m
+[0] Story systems: enemy snapshot restores HP and status, fainted stays fainted: [32mPASS[0m
+[0] Story systems: enemy snapshot captures entered slots on a loss: [32mPASS[0m
+[0] Story systems: discovery and Renown stay in the save blocks: [32mPASS[0m
+[0] Story systems: scripted battle start registers discovery, ordinary battles do not: [32mPASS[0m
+[0] Story systems: first discovery pays once and forms share the record: [32mPASS[0m
+[0] Story systems: every roster entry has one approved class and reward: [32mPASS[0m
+[0] Story systems: DNA sample bitsets, counts and event-only flags: [32mPASS[0m
+[0] Story systems: DNA samples init, lookup and form mapping: [32mPASS[0m
+[0] Story systems: completing an encounter pays once and blocks re-entry: [32mPASS[0m
+[0] Story systems: battle loss clears only a matching encounter: [32mPASS[0m
+[0] Story systems: begin, rival help, loss, and end encounter: [32mPASS[0m
+[0] Story systems: three-bit encounter state round trip and isolation: [32mPASS[0m
+[0] Story systems: scaling touches only designated opponents and fills HP: [32mPASS[0m
+[0] Story systems: level calculation before and after badge six: [32mPASS[0m
+[0] Story systems: encounter table rows: [32mPASS[0m
+[0] Story systems: script specials expose renown without truncation: [32mPASS[0m
+[0] Story systems: renown migration for new, valid and old saves: [32mPASS[0m
+[0] Story systems: renown clamps at 0 and STORY_RENOWN_MAX: [32mPASS[0m
+[0] Story systems: renown stores 24 bits across both save blocks: [32mPASS[0m
+[0] Story systems: Renown_AwardEncounter pays once and rejects bad input: [32mPASS[0m
+[0] Story systems: renown is floored at zero and paid once per flag: [32mPASS[0m
+[0] Story systems: friendship one-shot guard and invalid inputs: [32mPASS[0m
+[0] Story systems: friendship clamps to 0..100 and bands follow thresholds: [32mPASS[0m
+[0] Story systems: friendship defaults and invalid character: [32mPASS[0m
+[0] Story systems: save layout sizes and offsets: [32mPASS[0m
+
+  [31mFAILED[0m tests:
+  - [31mtest/story_systems.c:1250[0m: Story systems: scripted special encounter shares level 100 and the one-time reward: 1258: EXPECT_EQ(40, 100) failed
+  - [31mtest/story_systems.c:1230[0m: Story systems: level 100 applies to specials only: 1236: EXPECT_EQ(50, 100) failed
+  - [31mtest/story_systems.c:1186[0m: Story systems: random special encounter is level 100 and pays once: 1224: EXPECT failed
+
+- Tests [31mFAILED[0m:          3    Add TESTS='X' to run tests with the defined prefix.
+- Tests [32mPASSED[0m:          33
+- Tests [34mTOTAL[0m:           36. Not played in mGBA.
+
+- 2026-12-13: Added session flag SpecialEncounters_IsCurrentBattleSpecial; set in PrepareEncounterPokemon/TrySpawnWildMon, cleared in trainer battles. Used in ball consumption, capture refusal and run-away trapping checks. Rebuilt, tests 36/36.

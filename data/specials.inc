@@ -657,4 +657,5 @@ gSpecials::
 	def_special StorySys_Debug_ValidateEnemySnapshot
 	def_special StorySys_Debug_GetDiscovery
 	def_special StorySys_Debug_RegisterDiscovery
+	def_special StorySys_Debug_ForceSpecialEncounter
 	def_special StorySys_Debug_ResetEncounter

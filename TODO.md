@@ -143,6 +143,43 @@ to `sizeof` directly; they differ by 0x80 by design.
   payout and form sharing, battle-start helper, save-block storage). Battle win/loss/run
   outcomes still need mGBA.
 
+**[done] Phase 8 — special encounters: 10% random spawns, level 100, capture prevention.**
+- New `src/special_encounters.c` and `include/special_encounters.h`. One roll per encounter
+  attempt out of 10,000: Common 500 (5%), Rare 300 (3%), Extremely Rare 199 (1.99%),
+  Arceus 1 (0.01%); the other 9,000 keep the normal encounter. Categories are exclusive,
+  and two `STATIC_ASSERT`s pin the 10% / 90% split in
+  `include/config/story_systems.h`.
+- Species pick is uniform inside the selected category. Arceus is its own one-row
+  category, so it cannot receive the Extremely Rare chance. Discovery state is not read,
+  so an already discovered species can still spawn.
+- Integration point: `TryGenerateWildMon` (land, water, rock smash, Sweet Scent) and
+  `FishingWildEncounter` (all rods, Feebas spot) call
+  `SpecialEncounters_TrySpawnWildMon` before the normal slot pick. Battle Pike and Battle
+  Pyramid are skipped because those facilities replace the created species.
+  `TryDoDoubleWildBattle` refuses a special lead, so one attempt never creates two.
+- The created species is always level 100. `BattleSetup_PrepareEncounterPokemon`
+  enforces it (experience of level 100, stats recalculated, full HP) for every non-scripted
+  wild battle start (`DoStandardWildBattle`, `StartRoamerBattle`) and for the six scripted
+  start functions. Ordinary wild and trainer Pokémon keep their level.
+- Random spawns happen in grass, water, rock smash, Sweet Scent, fishing and the Feebas
+  spot. Mass outbreaks and the roamer keep their own species choice but get the level and
+  discovery rule above. Battle Pike and Pyramid species are never roster species.
+- Capture prevention: `Cmd_handleballthrow` refuses every roster species before the odds
+  are computed (Master Ball included) and shows the existing dodge message; the ball is
+  not removed in `HandleAction_ThrowBall`. The victory catch path
+  (`BS_CatchAfterVictory`) refuses the same species.
+- Discovery and Renown: the random spawn calls `DnaSamples_RegisterDiscovery`, so the
+  random and scripted paths share the saved one-time bit and reward.
+- Debug: Debug > Utilities > Story Systems > "Force special encounter…" (species picker)
+  arms the next suitable wild encounter; "Inspect special encounter" shows the forced
+  species, class, level rule, catch prevention, discovery state and reward. New debug
+  special `StorySys_Debug_ForceSpecialEncounter` (species in `VAR_0x8004`). Remove the two
+  menu entries and that special to drop the helpers.
+- Tests: 5 new ones (exact rates across all 10,000 rolls, category counts and uniform
+  index coverage, random spawn level/reward/repeat, level enforcement, scripted path).
+  Real grass/water/fishing spawns, a Master Ball refusal and the debug picker still need
+  mGBA.
+
 ## 1. Phase 4 work still missing
 
 - **[done] Rival is a visible character.** Petalburg Woods now has a rival object

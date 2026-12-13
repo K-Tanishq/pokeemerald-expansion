@@ -930,6 +930,27 @@ Debug_EventScript_StoryShowState::
 	releaseall
 	end
 
+@ Temporary test helper for the special encounter system. Force a species from the Debug
+@ menu (Story Systems > Force special encounter), then walk in grass or water: the next
+@ suitable wild encounter is that species. Use this screen before and after to check the
+@ class, the level rule, capture prevention and the one-time reward.
+Debug_EventScript_SpecialEncounterState::
+	callnative DebugNative_SpecialEncounterState
+	msgbox Debug_EventScript_SpecialEncounterState_Text_Species, MSGBOX_DEFAULT
+	msgbox Debug_EventScript_SpecialEncounterState_Text_Level, MSGBOX_DEFAULT
+	msgbox Debug_EventScript_SpecialEncounterState_Text_Discovery, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_SpecialEncounterState_Text_Species:
+	.string "{STR_VAR_1}$"
+
+Debug_EventScript_SpecialEncounterState_Text_Level:
+	.string "{STR_VAR_2}$"
+
+Debug_EventScript_SpecialEncounterState_Text_Discovery:
+	.string "{STR_VAR_3}$"
+
 Debug_EventScript_StoryResetPetalburg_Text:
 	.string "Petalburg Woods encounter reset.\nSet the rival's friendship, then walk\linto the woods to replay the scene.$"
 

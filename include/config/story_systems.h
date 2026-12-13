@@ -56,4 +56,18 @@
 #define STORY_RENOWN_DISCOVERY_EXTREMELY_RARE 1000
 #define STORY_RENOWN_DISCOVERY_ARCEUS         2500
 
+// Random special encounters. One roll decides the next wild encounter: four exclusive
+// categories, and the remaining rolls keep the normal encounter. Rates are per 10,000
+// encounter attempts, so the arithmetic is exact and uses no floating point:
+// Common 5%, Rare 3%, Extremely Rare 1.99%, Arceus 0.01% = 10% special, 90% normal.
+#define SPECIAL_ENCOUNTER_RATE_COMMON          500
+#define SPECIAL_ENCOUNTER_RATE_RARE            300
+#define SPECIAL_ENCOUNTER_RATE_EXTREMELY_RARE  199
+#define SPECIAL_ENCOUNTER_RATE_ARCEUS            1
+#define SPECIAL_ENCOUNTER_RATE_TOTAL          1000
+#define SPECIAL_ENCOUNTER_RATE_MAX           10000
+
+// Every special encounter is level 100, random or scripted.
+#define SPECIAL_ENCOUNTER_LEVEL                100
+
 #endif // GUARD_CONFIG_STORY_SYSTEMS_H

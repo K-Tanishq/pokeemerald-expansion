@@ -32,6 +32,7 @@
 #include "malloc.h"
 #include "bg.h"
 #include "safari_zone.h"
+#include "special_encounters.h"
 #include "string_util.h"
 #include "pokemon_icon.h"
 #include "caps.h"
@@ -5907,7 +5908,19 @@ static void Cmd_handleballthrow(void)
 
     gBattlerTarget = GetCatchingBattler();
 
-    if (HasAnyBattleFlags(BATTLE_TYPE_GHOST))
+    // A designated special species can never be caught, so the capture odds are never
+    // computed and a Master Ball has no effect. The ball was not removed by
+    // HandleAction_ThrowBall, and the existing dodge message explains the failure.
+    if (SpecialEncounters_IsUncatchable(gBattleMons[gBattlerTarget].species)
+     || (GetBattlerMon(gBattlerTarget) != NULL && SpecialEncounters_IsUncatchable(GetMonData(GetBattlerMon(gBattlerTarget), MON_DATA_SPECIES)))
+     || SpecialEncounters_IsUncatchable(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES))
+     || SpecialEncounters_IsCurrentBattleSpecial())
+    {
+        BtlController_EmitBallThrowAnim(gBattlerAttacker, B_COMM_TO_CONTROLLER, BALL_GHOST_DODGE);
+        MarkBattlerForControllerExec(gBattlerAttacker);
+        gBattlescriptCurrInstr = BattleScript_GhostBallDodge;
+    }
+    else if (HasAnyBattleFlags(BATTLE_TYPE_GHOST))
     {
         BtlController_EmitBallThrowAnim(gBattlerAttacker, B_COMM_TO_CONTROLLER, BALL_GHOST_DODGE);
         MarkBattlerForControllerExec(gBattlerAttacker);
@@ -8964,6 +8977,19 @@ void BS_CatchAfterVictory(void)
     }
     else if (gSpecialVar_ItemId != ITEM_NONE) // do catch sequence if ball selected
     {
+        // The victory catch is the only capture path that does not throw through
+        // Cmd_handleballthrow, so a designated special species is refused here too.
+        if (SpecialEncounters_IsUncatchable(gBattleMons[gBattlerTarget].species)
+         || (GetBattlerMon(gBattlerTarget) != NULL && SpecialEncounters_IsUncatchable(GetMonData(GetBattlerMon(gBattlerTarget), MON_DATA_SPECIES)))
+         || SpecialEncounters_IsUncatchable(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES))
+         || SpecialEncounters_IsCurrentBattleSpecial())
+        {
+            gSpecialVar_ItemId = ITEM_NONE;
+            gBattleStruct->victoryCatchState = VICTORY_CATCH_FAINTED;
+            gBattlescriptCurrInstr = cmd->nextInstr;
+            return;
+        }
+
         gLastUsedItem = gSpecialVar_ItemId; // selected ball
         SetBallThrowShakes();
     }

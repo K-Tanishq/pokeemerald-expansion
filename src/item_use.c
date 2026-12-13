@@ -36,6 +36,7 @@
 #include "party_menu.h"
 #include "pokeblock.h"
 #include "pokemon.h"
+#include "special_encounters.h"
 #include "safari_zone.h"
 #include "script.h"
 #include "sound.h"
@@ -1344,8 +1345,24 @@ void ItemUseInBattle_BagMenu(u8 taskId)
     else
     {
         PlaySE(SE_SELECT);
-        if (!GetItemImportance(gSpecialVar_ItemId) && !(B_TRY_CATCH_TRAINER_BALL >= GEN_4 && (GetItemBattleUsage(gSpecialVar_ItemId) == EFFECT_ITEM_THROW_BALL) && IsTrainerBattle()))
-            RemoveUsedItem();
+        // A designated special species can never be caught, so its ball is not consumed
+        // when it is chosen from the battle bag. Check the same sources as the throw path.
+        {
+            u32 speciesBattle = gBattleMons[GetCatchingBattler()].species;
+            u32 speciesParty = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES);
+            u32 speciesBattler = 0;
+            struct Pokemon *catchingMon = GetBattlerMon(GetCatchingBattler());
+            if (catchingMon != NULL)
+                speciesBattler = GetMonData(catchingMon, MON_DATA_SPECIES);
+            bool32 uncatchable = SpecialEncounters_IsUncatchable(speciesBattle)
+                              || SpecialEncounters_IsUncatchable(speciesParty)
+                              || SpecialEncounters_IsUncatchable(speciesBattler)
+                              || SpecialEncounters_IsCurrentBattleSpecial();
+            if (!GetItemImportance(gSpecialVar_ItemId)
+             && !(B_TRY_CATCH_TRAINER_BALL >= GEN_4 && (GetItemBattleUsage(gSpecialVar_ItemId) == EFFECT_ITEM_THROW_BALL) && IsTrainerBattle())
+             && !uncatchable)
+                RemoveUsedItem();
+        }
         ScheduleBgCopyTilemapToVram(2);
         if (CurrentBattlePyramidLocation() == PYRAMID_LOCATION_NONE)
             gTasks[taskId].func = Task_FadeAndCloseBagMenu;

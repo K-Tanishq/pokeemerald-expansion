@@ -7,13 +7,16 @@
 #include "enemy_snapshot.h"
 #include "event_data.h"
 #include "malloc.h"
+#include "global.fieldmap.h"
 #include "pokemon.h"
+#include "special_encounters.h"
 #include "story_systems.h"
 #include "test/test.h"
 
 #include "constants/battle.h"
 #include "constants/battle_partner.h"
 #include "constants/flags.h"
+#include "constants/layouts.h"
 #include "constants/opponents.h"
 #include "constants/pokemon.h"
 #include "constants/species.h"
@@ -1104,4 +1107,175 @@ TEST("Story systems: debug reset re-opens a completed encounter")
     gSpecialVar_0x8004 = EVIL_OUTCOME_ASSISTED;
     StorySys_CompleteEncounter();
     EXPECT_EQ(Renown_Get(), STORY_RENOWN_GRUNT_SOLO + STORY_RENOWN_GRUNT_ASSISTED);
+}
+
+// --- Phase 8: special encounters --------------------------------------------
+
+// The category roll is a pure function of one number, so the exact rates are checked
+// without random rolls: every one of the 10,000 possible rolls is classified once.
+TEST("Story systems: special encounter rates are exact and exclusive")
+{
+    u16 counts[SPECIAL_ENCOUNTER_CLASS_NONE + 1] = {0};
+    u32 roll;
+
+    for (roll = 0; roll < SPECIAL_ENCOUNTER_RATE_MAX; roll++)
+        counts[SpecialEncounters_GetClassForRoll(roll)]++;
+
+    EXPECT_EQ(counts[DNA_SAMPLE_RENOWN_COMMON], SPECIAL_ENCOUNTER_RATE_COMMON);
+    EXPECT_EQ(counts[DNA_SAMPLE_RENOWN_RARE], SPECIAL_ENCOUNTER_RATE_RARE);
+    EXPECT_EQ(counts[DNA_SAMPLE_RENOWN_EXTREMELY_RARE], SPECIAL_ENCOUNTER_RATE_EXTREMELY_RARE);
+    EXPECT_EQ(counts[DNA_SAMPLE_RENOWN_ARCEUS], SPECIAL_ENCOUNTER_RATE_ARCEUS);
+    EXPECT_EQ(counts[SPECIAL_ENCOUNTER_CLASS_NONE], SPECIAL_ENCOUNTER_RATE_MAX - SPECIAL_ENCOUNTER_RATE_TOTAL);
+
+    // 5%, 3%, 1.99%, 0.01%, and 10% total. No roll belongs to two categories.
+    EXPECT_EQ(SPECIAL_ENCOUNTER_RATE_COMMON * 100, 5 * SPECIAL_ENCOUNTER_RATE_MAX);
+    EXPECT_EQ(SPECIAL_ENCOUNTER_RATE_RARE * 100, 3 * SPECIAL_ENCOUNTER_RATE_MAX);
+    EXPECT_EQ(SPECIAL_ENCOUNTER_RATE_EXTREMELY_RARE * 10000, 199 * SPECIAL_ENCOUNTER_RATE_MAX);
+    EXPECT_EQ(SPECIAL_ENCOUNTER_RATE_ARCEUS * 10000, 1 * SPECIAL_ENCOUNTER_RATE_MAX);
+    EXPECT_EQ(SPECIAL_ENCOUNTER_RATE_TOTAL * 100, 10 * SPECIAL_ENCOUNTER_RATE_MAX);
+
+    // The category boundaries, including the one roll that is Arceus alone.
+    EXPECT_EQ(SpecialEncounters_GetClassForRoll(0), DNA_SAMPLE_RENOWN_COMMON);
+    EXPECT_EQ(SpecialEncounters_GetClassForRoll(SPECIAL_ENCOUNTER_RATE_COMMON - 1), DNA_SAMPLE_RENOWN_COMMON);
+    EXPECT_EQ(SpecialEncounters_GetClassForRoll(SPECIAL_ENCOUNTER_RATE_COMMON), DNA_SAMPLE_RENOWN_RARE);
+    EXPECT_EQ(SpecialEncounters_GetClassForRoll(SPECIAL_ENCOUNTER_RATE_COMMON + SPECIAL_ENCOUNTER_RATE_RARE), DNA_SAMPLE_RENOWN_EXTREMELY_RARE);
+    EXPECT_EQ(SpecialEncounters_GetClassForRoll(SPECIAL_ENCOUNTER_RATE_COMMON + SPECIAL_ENCOUNTER_RATE_RARE + SPECIAL_ENCOUNTER_RATE_EXTREMELY_RARE), DNA_SAMPLE_RENOWN_ARCEUS);
+    EXPECT_EQ(SpecialEncounters_GetClassForRoll(SPECIAL_ENCOUNTER_RATE_TOTAL), SPECIAL_ENCOUNTER_CLASS_NONE);
+    EXPECT_EQ(SpecialEncounters_GetClassForRoll(SPECIAL_ENCOUNTER_RATE_MAX - 1), SPECIAL_ENCOUNTER_CLASS_NONE);
+}
+
+TEST("Story systems: every category picks its own species uniformly")
+{
+    u8 renownClass;
+    u16 seen = 0;
+
+    EXPECT_EQ(SpecialEncounters_GetClassSpeciesCount(DNA_SAMPLE_RENOWN_COMMON), 54);
+    EXPECT_EQ(SpecialEncounters_GetClassSpeciesCount(DNA_SAMPLE_RENOWN_RARE), 21);
+    EXPECT_EQ(SpecialEncounters_GetClassSpeciesCount(DNA_SAMPLE_RENOWN_EXTREMELY_RARE), 29);
+    EXPECT_EQ(SpecialEncounters_GetClassSpeciesCount(DNA_SAMPLE_RENOWN_ARCEUS), 1);
+    EXPECT_EQ(SpecialEncounters_GetClassSpecies(DNA_SAMPLE_RENOWN_ARCEUS, 0), SPECIES_ARCEUS);
+    EXPECT_EQ(SpecialEncounters_GetClassSpecies(DNA_SAMPLE_RENOWN_ARCEUS, 1), SPECIES_NONE);
+
+    for (renownClass = 0; renownClass < DNA_SAMPLE_RENOWN_CLASS_COUNT; renownClass++)
+    {
+        u16 count = SpecialEncounters_GetClassSpeciesCount(renownClass);
+        u16 i, j;
+
+        EXPECT(count > 0);
+        for (i = 0; i < count; i++)
+        {
+            enum Species species = SpecialEncounters_GetClassSpecies(renownClass, i);
+
+            EXPECT(species != SPECIES_NONE);
+            EXPECT_EQ(SpecialEncounters_GetSpeciesClass(species), renownClass);
+            EXPECT(SpecialEncounters_IsUncatchable(species));
+
+            // No species appears twice in one category, so an index is a uniform pick.
+            for (j = i + 1; j < count; j++)
+                EXPECT(SpecialEncounters_GetClassSpecies(renownClass, j) != species);
+        }
+        seen += count;
+    }
+
+    // The four categories cover the 105 approved species exactly once.
+    EXPECT_EQ(seen, DNA_SAMPLE_COUNT);
+    EXPECT_EQ(SpecialEncounters_GetSpeciesClass(SPECIES_TREECKO), SPECIAL_ENCOUNTER_CLASS_NONE);
+    EXPECT(!SpecialEncounters_IsUncatchable(SPECIES_TREECKO));
+}
+
+TEST("Story systems: random special encounter is level 100 and pays once")
+{
+    ResetRenownStorage();
+    ClearParty(B_TRAINER_OPPONENT_A);
+    ClearParty(B_TRAINER_OPPONENT_B);
+    gMapHeader.mapLayoutId = 0;
+
+    EXPECT(SpecialEncounters_Debug_ForceSpecies(SPECIES_ARTICUNO));
+    EXPECT_EQ(SpecialEncounters_TrySpawnWildMon(), SPECIES_ARTICUNO);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_LEVEL), 100);
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_ARTICUNO));
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_COMMON);
+    EXPECT_EQ(SpecialEncounters_Debug_GetForcedSpecies(), SPECIES_NONE);
+
+    // The same species spawns again because discovery does not block a random encounter,
+    // and the already paid reward is not paid a second time.
+    EXPECT(SpecialEncounters_Debug_ForceSpecies(SPECIES_ARTICUNO));
+    EXPECT_EQ(SpecialEncounters_TrySpawnWildMon(), SPECIES_ARTICUNO);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_COMMON);
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 1);
+
+    // Arceus uses its own reward, not the Extremely Rare one.
+    EXPECT(SpecialEncounters_Debug_ForceSpecies(SPECIES_ARCEUS));
+    EXPECT_EQ(SpecialEncounters_TrySpawnWildMon(), SPECIES_ARCEUS);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_COMMON + STORY_RENOWN_DISCOVERY_ARCEUS);
+
+    // Only roster species can be forced.
+    EXPECT(!SpecialEncounters_Debug_ForceSpecies(SPECIES_TREECKO));
+    EXPECT_EQ(SpecialEncounters_Debug_GetForcedSpecies(), SPECIES_NONE);
+
+    // A Battle Pike encounter is not replaced, and the request stays armed for the next
+    // real wild encounter.
+    gMapHeader.mapLayoutId = LAYOUT_BATTLE_FRONTIER_BATTLE_PIKE_ROOM_WILD_MONS;
+    EXPECT(SpecialEncounters_Debug_ForceSpecies(SPECIES_MEWTWO));
+    EXPECT_EQ(SpecialEncounters_TrySpawnWildMon(), SPECIES_NONE);
+    EXPECT_EQ(SpecialEncounters_Debug_GetForcedSpecies(), SPECIES_MEWTWO);
+
+    gMapHeader.mapLayoutId = 0;
+    EXPECT(!SpecialEncounters_Debug_ForceSpecies(SPECIES_NONE));
+    EXPECT_EQ(SpecialEncounters_Debug_GetForcedSpecies(), SPECIES_NONE);
+    ClearParty(B_TRAINER_OPPONENT_A);
+    ClearParty(B_TRAINER_OPPONENT_B);
+}
+
+TEST("Story systems: level 100 applies to specials only")
+{
+    ClearParty(B_TRAINER_OPPONENT_A);
+
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_ARTICUNO, 50);
+    SpecialEncounters_EnforceLevel(&gParties[B_TRAINER_OPPONENT_A][0]);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_LEVEL), 100);
+
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_TREECKO, 5);
+    SpecialEncounters_EnforceLevel(&gParties[B_TRAINER_OPPONENT_A][0]);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_LEVEL), 5);
+
+    // Groudon follows the same rule as every other special species.
+    MakeMon(B_TRAINER_OPPONENT_A, 1, SPECIES_GROUDON, 45);
+    SpecialEncounters_EnforceLevel(&gParties[B_TRAINER_OPPONENT_A][1]);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][1], MON_DATA_LEVEL), 100);
+
+    ClearParty(B_TRAINER_OPPONENT_A);
+}
+
+TEST("Story systems: scripted special encounter shares level 100 and the one-time reward")
+{
+    ResetRenownStorage();
+    ClearParty(B_TRAINER_OPPONENT_A);
+
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_LUGIA, 40);
+    gBattleTypeFlags = 0;
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_LEVEL), 100);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_EXTREMELY_RARE);
+
+    // A retry, a second scripted path or a random encounter cannot pay again.
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_EXTREMELY_RARE);
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 1);
+
+    // An ordinary scripted wild battle keeps its own level and pays nothing.
+    ClearParty(B_TRAINER_OPPONENT_A);
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_KECLEON, 30);
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_LEVEL), 30);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_EXTREMELY_RARE);
+
+    // Every other wild battle start (roamer, mass outbreak) uses the same preparation.
+    ClearParty(B_TRAINER_OPPONENT_A);
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_LATIOS, 40);
+    BattleSetup_PrepareEncounterPokemon(FALSE);
+    EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_LEVEL), 100);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_EXTREMELY_RARE + STORY_RENOWN_DISCOVERY_COMMON);
+
+    ClearParty(B_TRAINER_OPPONENT_A);
 }

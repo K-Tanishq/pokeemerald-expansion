@@ -14,6 +14,7 @@
 #include "battle_safari.h"
 #include "battle_scripts.h"
 #include "battle_setup.h"
+#include "special_encounters.h"
 #include "battle_info.h"
 #include "battle_tower.h"
 #include "battle_z_move.h"
@@ -3715,6 +3716,22 @@ u8 IsRunningFromBattleImpossible(enum BattlerId battler)
 {
     enum HoldEffect holdEffect;
     u32 i;
+
+    // A designated special species never blocks running: the player can always leave.
+    {
+        u32 oppSpecies = gBattleMons[GetOppositeBattler(battler)].species;
+        struct Pokemon *oppMon = GetBattlerMon(GetOppositeBattler(battler));
+        if (oppMon != NULL)
+        {
+            u32 monSpecies = GetMonData(oppMon, MON_DATA_SPECIES);
+            if (monSpecies != 0)
+                oppSpecies = monSpecies;
+        }
+        if (SpecialEncounters_IsCurrentBattleSpecial()
+         || SpecialEncounters_IsSpecialSpecies(oppSpecies)
+         || SpecialEncounters_IsSpecialSpecies(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES)))
+            return BATTLE_RUN_SUCCESS;
+    }
 
     if (FlagGet(WE_FLAG_NO_RUNNING))
     {

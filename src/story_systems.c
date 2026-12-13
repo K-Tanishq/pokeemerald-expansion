@@ -4,6 +4,7 @@
 #include "dna_samples.h"
 #include "event_data.h"
 #include "enemy_snapshot.h"
+#include "special_encounters.h"
 #include "constants/flags.h"
 #include "constants/opponents.h"
 #include "constants/vars.h"
@@ -817,6 +818,14 @@ void StorySys_Debug_GetDiscovery(void)
 void StorySys_Debug_RegisterDiscovery(void)
 {
     gSpecialVar_Result = DnaSamples_RegisterDiscovery(gSpecialVar_0x8004);
+}
+
+// Debug only: arms the next suitable wild encounter with the species in VAR_0x8004. The
+// encounter is created by the normal wild encounter path, so the level rule, the capture
+// prevention and the one-time discovery reward are the same as a natural encounter.
+void StorySys_Debug_ForceSpecialEncounter(void)
+{
+    gSpecialVar_Result = SpecialEncounters_Debug_ForceSpecies(gSpecialVar_0x8004) ? 1 : 0;
 }
 
 void StorySys_Debug_GetScaledLevel(void)
