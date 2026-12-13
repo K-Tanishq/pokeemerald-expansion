@@ -36,6 +36,7 @@ LittlerootTown_MapScripts::
 
 LittlerootTown_OnTransition:
 	setflag FLAG_VISITED_LITTLEROOT_TOWN
+	setflag FLAG_HIDE_LITTLEROOT_PROTOTYPE_MON
 	call Common_EventScript_SetupRivalGfxId
 	call_if_eq VAR_LITTLEROOT_INTRO_STATE, 2, LittlerootTown_EventScript_MoveMomToMaysDoor
 	call_if_unset FLAG_RESCUED_BIRCH, LittlerootTown_EventScript_SetTwinPos
@@ -1013,4 +1014,62 @@ LittlerootTown_Text_BirchSomethingToShowYouAtLab:
 	.string "I gave you?\p"
 	.string "I have something to show you.\n"
 	.string "Let's go to my LAB.$"
+
+@ Re-arms the prototype sequence. Shared by the debug menu and the runtime test,
+@ so neither has to duplicate the flag pair.
+LittlerootTown_EventScript_ResetCinematicPrototype::
+	clearflag FLAG_CINEMATIC_PROTOTYPE_DONE
+	setflag FLAG_HIDE_LITTLEROOT_PROTOTYPE_MON
+	return
+
+LittlerootTown_EventScript_CinematicPrototype::
+	lock
+	faceplayer
+	goto_if_set FLAG_CINEMATIC_PROTOTYPE_DONE, LittlerootTown_EventScript_CinematicPrototypeDone
+	cinematic_begin
+	msgbox LittlerootTown_Text_CinematicIntro, MSGBOX_DEFAULT
+	closemessage
+	fadeoutbgm 1
+	call Cinematic_EventScript_FadePulseBlack
+	playbgm MUS_MT_PYRE_EXTERIOR, FALSE
+	msgbox LittlerootTown_Text_CinematicNarration, MSGBOX_DEFAULT
+	closemessage
+	cinematic_spawn_actor LOCALID_LITTLEROOT_PROTOTYPE_MON, FLAG_HIDE_LITTLEROOT_PROTOTYPE_MON, 18, 11
+	cinematic_move LOCALID_LITTLEROOT_PROTOTYPE_MON, Cinematic_Movement_StepDown2
+	applymovement LOCALID_PLAYER, Common_Movement_FaceUp
+	applymovement LOCALID_LITTLEROOT_PROTOTYPE_GUIDE, Common_Movement_FaceUp
+	waitmovement 0
+	playmoncry SPECIES_INFERNAPE, CRY_MODE_ENCOUNTER
+	waitmoncry
+	cinematic_sparkle_actor LOCALID_LITTLEROOT_PROTOTYPE_MON
+	call Cinematic_EventScript_FlashAndShake
+	msgbox LittlerootTown_Text_CinematicFinale, MSGBOX_DEFAULT
+	closemessage
+	cinematic_fade_out
+	cinematic_despawn_actor LOCALID_LITTLEROOT_PROTOTYPE_MON, FLAG_HIDE_LITTLEROOT_PROTOTYPE_MON
+	setflag FLAG_CINEMATIC_PROTOTYPE_DONE
+	cinematic_fade_in
+	cinematic_end
+
+LittlerootTown_EventScript_CinematicPrototypeDone::
+	msgbox LittlerootTown_Text_CinematicAlreadyDone, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_Text_CinematicIntro:
+	.string "RESEARCHER: Hold still a moment.\n"
+	.string "The air around LITTLEROOT is humming…$"
+
+LittlerootTown_Text_CinematicNarration:
+	.string "An ancient ember echoes through the\n"
+	.string "town as if answering a distant call…$"
+
+LittlerootTown_Text_CinematicFinale:
+	.string "RESEARCHER: Did you see that flash?\n"
+	.string "That was a glimpse of Ancestral\l"
+	.string "Resonance!$"
+
+LittlerootTown_Text_CinematicAlreadyDone:
+	.string "RESEARCHER: The resonance has faded,\n"
+	.string "but its memory remains with us.$"
 

@@ -291,3 +291,26 @@ to `sizeof` directly; they differ by 0x80 by design.
   (Git Bash over the UNC path cannot use the Linux toolchain).
 - `git status` fails from this mount with "dubious ownership"; do not change global
   git config without the user's approval.
+
+## 9. Cinematic framework (prototype)
+
+- **[done] Reusable script macro layer.** `asm/macros/cinematics.inc` (scene begin/end,
+  hardware fades, white flash, camera shake, actor spawn/despawn, movement, sparkle,
+  camera pan) and shared subroutines in `data/scripts/cinematics.inc`, included globally
+  from `data/event_scripts.s`. No C, no new save fields, no new task/sprite allocation.
+- **[done] Littleroot prototype.** Researcher at (17,15); an Infernape object event is
+  spawned from a hide flag, walks two tiles, plays its cry with sparkle + flash/shake,
+  then despawns. Gate flag `FLAG_CINEMATIC_PROTOTYPE_DONE`; actor hide flag
+  `FLAG_HIDE_LITTLEROOT_PROTOTYPE_MON` (both reused unused slots). The message-free reset
+  label `LittlerootTown_EventScript_ResetCinematicPrototype` is shared by the debug menu
+  and the test.
+- **[done] Automated tests.** `test/cinematics.c`, 3 tests: flag independence, scripts
+  have effects, once-only gate + reset re-arm. `make check TESTS="Cinematics"` 3/3 pass.
+- **[done] Build.** `make -j8` exit 0. ROM 80.77%, EWRAM 86.59%, IWRAM 85.51%.
+- **[verify] Hand play (mGBA):** fades, narration, reveal, cry and shake look correct; the
+  player regains control; the sequence does not repeat; save/reload preserves completion;
+  the debug reset replays it. Steps are in `docs/tutorials/cinematics.md` §6.
+- **[build] Skip support** is not implemented (no script-level input polling); keep scenes
+  short. Palette grading, crossfades and full-screen video are intentionally out of scope.
+- **[decide] Promote the prototype** into the first real starter/Ancestral Resonance scene
+  only after the hand-play check, reusing the same macros and flags.

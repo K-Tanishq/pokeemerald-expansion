@@ -895,6 +895,12 @@ Debug_EventScript_StoryResetPetalburg::
 	releaseall
 	end
 
+Debug_EventScript_StoryResetCinematic::
+	call LittlerootTown_EventScript_ResetCinematicPrototype
+	msgbox Debug_EventScript_StoryResetCinematic_Text, MSGBOX_DEFAULT
+	releaseall
+	end
+
 @ Story-system test helpers. Friendship is save data, not a flag or var, so the debug
 @ menu sets the rival's value directly; the Petalburg Woods scene reads it at battle time.
 Debug_EventScript_StoryRivalFriendship60::
@@ -926,6 +932,9 @@ Debug_EventScript_StoryShowState::
 
 Debug_EventScript_StoryResetPetalburg_Text:
 	.string "Petalburg Woods encounter reset.\nSet the rival's friendship, then walk\linto the woods to replay the scene.$"
+
+Debug_EventScript_StoryResetCinematic_Text:
+	.string "Cinematic prototype flag reset.\nTalk to the Researcher in Littleroot\lTown to replay the sequence.$"
 
 Debug_EventScript_StoryFriendship60_Text:
 	.string "Rival friendship set to 60.\nThe rival-help path is armed.$"

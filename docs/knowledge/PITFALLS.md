@@ -106,3 +106,12 @@ the previous scene left them on; the approach and exit movements then crossed th
 impassable tree column west of the path.
 **Rule:** a re-enterable scene must respawn or reposition every actor at its start, and its
 exit path must stay on walkable tiles.
+
+### A test hung on `msgbox`
+**Symptom:** the test suite never finishes after calling a debug script from
+`RunScriptImmediately`.
+**Cause:** `RunScriptImmediately` runs commands in a tight loop with no input. A `msgbox`
+waits for A/B forever, so the loop never returns.
+**Rule:** never execute a message-bearing script from a test. Split the logic into a
+message-free subroutine (`clearflag`/`setflag`/`return`) and call that; verify the
+message wrapper with `Script_HasNoEffect` instead.

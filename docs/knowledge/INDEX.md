@@ -28,6 +28,7 @@ Do not put status in `LOG.md`. Do not put history in `TODO.md`. One fact, one ho
 | Save data | `TODO.md` "Save-block size audit", `AGENTS.md` §4 |
 | Battle flow or multi battles | `PITFALLS.md` battle entries, `docs/tutorials/how_to_dynamic_trainer_script.md` |
 | Testing | `docs/MGBA_TEST_CHECKLIST.md`, `docs/tutorials/how_to_testing_system.md` |
+| Cinematics / cutscenes | `docs/tutorials/cinematics.md`, `test/cinematics.c` |
 | Resuming after a break | `TODO.md`, last two entries in `LOG.md` |
 
 ## Skills

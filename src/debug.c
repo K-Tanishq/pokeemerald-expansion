@@ -389,6 +389,7 @@ extern const u8 Debug_EventScript_StoryRivalFriendship60[];
 extern const u8 Debug_EventScript_StoryRivalFriendship50[];
 extern const u8 Debug_EventScript_StoryShowState[];
 extern const u8 Debug_EventScript_StoryResetPetalburg[];
+extern const u8 Debug_EventScript_StoryResetCinematic[];
 extern const u8 Debug_EventScript_Script_1[];
 extern const u8 Debug_EventScript_Script_2[];
 extern const u8 Debug_EventScript_Script_3[];
@@ -606,6 +607,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_StorySystems[] =
     { COMPOUND_STRING("Rival friendship 60"), DebugAction_ExecuteScript, Debug_EventScript_StoryRivalFriendship60 },
     { COMPOUND_STRING("Rival friendship 50"), DebugAction_ExecuteScript, Debug_EventScript_StoryRivalFriendship50 },
     { COMPOUND_STRING("Reset Petalburg encounter"), DebugAction_ExecuteScript, Debug_EventScript_StoryResetPetalburg },
+    { COMPOUND_STRING("Reset cinematic prototype"), DebugAction_ExecuteScript, Debug_EventScript_StoryResetCinematic },
     { COMPOUND_STRING("Show story state"),     DebugAction_ExecuteScript, Debug_EventScript_StoryShowState },
     { NULL }
 };

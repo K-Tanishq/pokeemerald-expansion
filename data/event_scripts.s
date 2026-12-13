@@ -82,6 +82,7 @@
 #include "constants/bxpy.h" 
 	.include "asm/macros.inc"
 	.include "asm/macros/event.inc"
+	.include "asm/macros/cinematics.inc"
 	.include "constants/constants.inc"
 
 	.section script_data, "aw", %progbits
@@ -1355,6 +1356,7 @@ Common_EventScript_PlayerHandedOverTheItem::
 
 	.include "data/scripts/elite_four.inc"
 	.include "data/scripts/movement.inc"
+	.include "data/scripts/cinematics.inc"
 	.include "data/scripts/check_furniture.inc"
 	.include "data/scripts/mart_clerk.inc"
 	.include "data/text/record_mix.inc"

@@ -133,6 +133,27 @@ full HP. Winning that retry clears the snapshot (state goes back to `none`).
 - Old-save migration: the automated test covers the init path, not an actual old `.sav`.
   If you have one, load it and run **Show story state**; friendship must read 50.
 
+### H. Cinematic prototype
+
+Automated: `make check TESTS="Cinematics"` (3 tests) proves the gate flag, the hide flag
+and the reset subroutine. It cannot prove graphics, movement or audio.
+
+Hand play:
+
+1. Build and open the ROM. Talk to the Researcher at Littleroot Town (17,15). A new game
+   can reach it before the intro is over.
+2. Pass: music fades out, the screen pulses, narration plays, an Infernape appears, walks
+   down two tiles, its cry plays with a sparkle and camera shake, and the final line
+   appears.
+3. After the last fade, the player must move normally.
+4. Talk again: the "resonance has faded" line only; no second reveal.
+5. Save, close, reload: the Infernape stays hidden and the second line still plays.
+6. **Utilities… → Story Systems… → Reset cinematic prototype**, then talk again: the full
+   scene replays from the start.
+
+Watch for: a frozen player after the scene, a leftover Infernape after reload, or the
+music staying on `MUS_MT_PYRE_EXTERIOR` after the fade-in. Report the step that failed.
+
 ## 4. If something fails
 
 Write down the phase, the step number, what you saw and **Show story state** output,

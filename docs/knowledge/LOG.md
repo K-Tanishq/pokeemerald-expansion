@@ -63,3 +63,18 @@ Files: `data/maps/PetalburgWoods/{map.json,scripts.inc}`, `data/maps/PetalburgWo
 `data/layouts/PetalburgWoods_Cell/*`, `data/layouts/layouts.json`,
 `data/maps/map_groups.json`, `data/event_scripts.s`, `include/constants/flags.h`.
 Check: `make -j8` exit 0 (RWX LOAD warning only). Not viewed in mGBA.
+
+## [2026-12-13] feature | Reusable overworld cinematic framework + Littleroot prototype
+
+Added a script-only cinematic layer: `asm/macros/cinematics.inc` (begin/end, hardware
+fades, white flash, camera shake, actor spawn/despawn, movement, sparkle, camera pan) and
+shared subroutines in `data/scripts/cinematics.inc`. Prototype scene in Littleroot Town
+spawns an Infernape from a hide flag, moves it, plays cry + sparkle + flash/shake, then
+despawns and gates on `FLAG_CINEMATIC_PROTOTYPE_DONE`. Message-free reset label shared by
+the debug menu and tests. No C, no save-block change, no new tasks.
+Files: `asm/macros/cinematics.inc`, `data/scripts/cinematics.inc`,
+`data/maps/LittlerootTown/{map.json,scripts.inc}`, `data/scripts/debug.inc`,
+`include/constants/flags.h`, `src/debug.c`, `data/event_scripts.s`, `test/cinematics.c`,
+`docs/tutorials/cinematics.md`, `TODO.md`, `docs/knowledge/{INDEX,PITFALLS,LOG}.md`.
+Check: `make -j8` exit 0 (ROM 80.77%, EWRAM 86.59%, IWRAM 85.51%);
+`make check TESTS="Cinematics"` 3/3 pass. Not viewed in mGBA.
