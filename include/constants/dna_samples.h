@@ -31,4 +31,18 @@
 #define DNA_SAMPLE_FLAG_EVENT_ONLY   (1 << 0) // Story/event encounter only; never a
                                              // random wild grass encounter.
 
+// Renown classification of one collection entry. One class per species, stored in the
+// canonical table (src/data/dna_sample_species.h) so the roster and the reward can never
+// disagree. The reward value of each class lives in include/config/story_systems.h.
+#define DNA_SAMPLE_RENOWN_COMMON          0 // 500
+#define DNA_SAMPLE_RENOWN_RARE            1 // 750
+#define DNA_SAMPLE_RENOWN_EXTREMELY_RARE  2 // 1,000
+#define DNA_SAMPLE_RENOWN_ARCEUS          3 // 2,500, Arceus only
+#define DNA_SAMPLE_RENOWN_CLASS_COUNT     4
+
+// Results of DnaSamples_RegisterDiscovery().
+#define DNA_DISCOVERY_RESULT_INVALID              0 // Not in the 105-row roster
+#define DNA_DISCOVERY_RESULT_ALREADY_DISCOVERED   1 // No reward paid
+#define DNA_DISCOVERY_RESULT_NEW                  2 // Discovery recorded and reward paid
+
 #endif // GUARD_CONSTANTS_DNA_SAMPLES_H

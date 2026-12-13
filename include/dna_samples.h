@@ -16,7 +16,8 @@
 //   0x13 u8  defeated[14]           1 bit per sample index
 //   0x21 u8  padding[3]              aligns the snapshot to the ABI aggregate alignment
 //   0x24 struct EnemyBattleSnapshotSave enemySnapshot  Phase 5 retry state (64 bytes)
-//   0x64 u8  reserved[4]            future fields / migrations
+//   0x64 u8  reserved[4]            reserved[0] = high 8 bits of Renown (see
+//                                   DnaSamplesRenownHighOffset); [1..3] unused
 //
 // A zeroed region is not a valid collection: magic identifies an initialized save, so a
 // legitimate save with zero discoveries and zero defeats is still detected as valid.
@@ -35,11 +36,17 @@ struct DnaSamplesSave
 // a binary search on its national dex number.
 struct DnaSampleSpeciesDef
 {
-    u16 dexNum;   // National dex number (NATIONAL_DEX_* value)
-    u16 species;  // Canonical base species constant
-    u8 category;  // DNA_SAMPLE_CATEGORY_*
-    u8 flags;     // DNA_SAMPLE_FLAG_*
+    u16 dexNum;       // National dex number (NATIONAL_DEX_* value)
+    u16 species;      // Canonical base species constant
+    u8 category;      // DNA_SAMPLE_CATEGORY_*
+    u8 flags;         // DNA_SAMPLE_FLAG_*
+    u8 renownClass;   // DNA_SAMPLE_RENOWN_*
 };
+
+// reserved[0] holds the high 8 bits of the story Renown value. Renown_Get/Renown_Set in
+// src/story_systems.c own this byte; it must never be read or written before
+// DnaSamples_EnsureInit() has validated (or reinitialized) this block.
+#define DNA_SAMPLES_RENOWN_HIGH_OFFSET  0x64
 
 void DnaSamples_Init(void);
 void DnaSamples_EnsureInit(void);
@@ -69,6 +76,16 @@ bool32 DnaSamples_MarkDefeated(u8 sampleIndex);
 
 u16 DnaSamples_GetDiscoveredCount(void);
 u16 DnaSamples_GetDefeatedCount(void);
+
+// Renown reward of one sample index (0 for an invalid index or class).
+u16 DnaSamples_GetRenownReward(u8 sampleIndex);
+
+// Registers a first discovery and pays its Renown exactly once. The species may be any
+// alternate form: lookups use the national dex number. The discovery bit is written
+// before the reward, and only a bit that was newly set pays, so repeated calls, a second
+// encounter path or another form can never pay twice. Returns DNA_DISCOVERY_RESULT_*.
+// An unknown species changes no save data.
+u8 DnaSamples_RegisterDiscovery(u32 species);
 
 // Debug helper: returns 0 when every table entry is sorted, matches the species flags in
 // gSpeciesInfo, and no Paradox species leaked into the table.

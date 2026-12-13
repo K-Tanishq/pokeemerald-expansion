@@ -2103,7 +2103,10 @@ void DebugNative_StoryShowState(struct ScriptContext *ctx)
     end = StringCopy(gStringVar1, COMPOUND_STRING("Rival friendship: "));
     end = ConvertIntToDecimalStringN(end, Friendship_Get(STORY_CHAR_RIVAL), STR_CONV_MODE_LEFT_ALIGN, 3);
     end = StringCopy(end, COMPOUND_STRING("\nRenown: "));
-    ConvertIntToDecimalStringN(end, Renown_Get(), STR_CONV_MODE_LEFT_ALIGN, 5);
+    end = ConvertIntToDecimalStringN(end, Renown_Get(), STR_CONV_MODE_LEFT_ALIGN, 8);
+    end = StringCopy(end, COMPOUND_STRING("\nDiscovered: "));
+    end = ConvertIntToDecimalStringN(end, DnaSamples_GetDiscoveredCount(), STR_CONV_MODE_LEFT_ALIGN, 3);
+    StringCopy(end, COMPOUND_STRING("/105"));
 
     end = StringCopy(gStringVar2, COMPOUND_STRING("Encounter 1: "));
     end = ConvertIntToDecimalStringN(end, EvilEncounter_GetState(1), STR_CONV_MODE_LEFT_ALIGN, 1);

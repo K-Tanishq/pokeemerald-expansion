@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai",
+  // Default model for primary implementation
+  "model": "google/gemini-4-hydrogen#medium",
+  "agents": {
+    // Fast codebase retrieval & grep subagent (mirrors Freebuff's background search)
+    "explore": {
+      "model": "google/gemini-3.5-flash-lite"
+    },
+    // Multi-step background subagent (zero Google quota used)
+    "general": {
+      "model": "opencode/nemotron-3.5-lightning-free"
+    },
+    // Deep architecture & complex C/battle-engine planning (press Tab to switch)
+    "plan": {
+      "model": "google/gemini-4-hydrogen#high"
+    },
+    // Primary coding & file editing agent
+    "build": {
+      "model": "google/gemini-4-hydrogen#medium"
+    }
+  }
+}

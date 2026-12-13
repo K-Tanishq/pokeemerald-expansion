@@ -1,6 +1,7 @@
 #include "global.h"
 #include "pokemon.h"
 #include "story_systems.h"
+#include "dna_samples.h"
 #include "event_data.h"
 #include "enemy_snapshot.h"
 #include "constants/flags.h"
@@ -168,29 +169,62 @@ bool32 Friendship_AddOnce(u8 character, s16 delta, u16 flagId)
     return TRUE;
 }
 
-u16 Renown_Get(void)
+// --- Renown storage ----------------------------------------------------------
+// One unsigned 24-bit value split over two save blocks so neither block grows and no
+// field moves: the low 16 bits in struct StorySystemsSave.renown and the high 8 bits in
+// struct DnaSamplesSave.reserved[0]. Every read and write goes through the functions
+// below. Nothing else may touch either half.
+//
+// The high byte may only be used after DnaSamples_EnsureInit(): it wipes the DNA block
+// only when the magic is missing. An old save therefore gets a zero high byte and a
+// reinitialized collection, while a valid save keeps its collection and its high byte.
+// The call is idempotent, so repeated initialization cannot reset either value.
+static u8 *Renown_GetHighByte(void)
+{
+    DnaSamples_EnsureInit();
+    return &gSaveBlock2Ptr->pokedex.dnaSamples.reserved[0];
+}
+
+u32 Renown_Get(void)
 {
     StorySystems_EnsureInit();
-    return STORY_SAVE.renown;
+    return (u32)STORY_SAVE.renown | ((u32)*Renown_GetHighByte() << 16);
+}
+
+void Renown_Set(u32 value)
+{
+    u8 *high;
+
+    if (value > STORY_RENOWN_MAX)
+        value = STORY_RENOWN_MAX;
+
+    StorySystems_EnsureInit();
+    high = Renown_GetHighByte();
+
+    STORY_SAVE.renown = value & 0xFFFF;
+    *high = (value >> 16) & 0xFF;
+}
+
+void Renown_Add(s32 delta)
+{
+    s32 value = (s32)Renown_Get() + delta;
+
+    if (value < 0)
+        value = 0;
+    if ((u32)value > STORY_RENOWN_MAX)
+        value = STORY_RENOWN_MAX;
+
+    Renown_Set(value);
 }
 
 bool32 Renown_AddOnce(s16 delta, u16 flagId)
 {
-    s32 value;
-
     if (!StorySystems_IsValidGuardFlag(flagId))
         return FALSE;
     if (FlagGet(flagId))
         return FALSE;
 
-    value = (s32)Renown_Get() + delta;
-
-    if (value < 0)
-        value = 0;
-    if (value > STORY_RENOWN_MAX)
-        value = STORY_RENOWN_MAX;
-
-    STORY_SAVE.renown = value;
+    Renown_Add(delta);
     FlagSet(flagId);
 
     return TRUE;
@@ -298,19 +332,6 @@ static void EvilEncounter_SetRewardPaid(u8 encounterId)
     STORY_SAVE.encounterRewardBits[encounterId >> 3] |= 1 << (encounterId & 7);
 }
 
-// Unconditional Renown change. All clamping lives here; callers never touch the field.
-static void Renown_Apply(s16 delta)
-{
-    s32 value = (s32)Renown_Get() + delta;
-
-    if (value < 0)
-        value = 0;
-    if (value > STORY_RENOWN_MAX)
-        value = STORY_RENOWN_MAX;
-
-    STORY_SAVE.renown = value;
-}
-
 bool32 Renown_AwardEncounter(u8 encounterId, u8 outcome)
 {
     const struct EvilEncounterDef *encounter = EvilEncounter_GetDefById(encounterId);
@@ -322,7 +343,7 @@ bool32 Renown_AwardEncounter(u8 encounterId, u8 outcome)
     if (EvilEncounter_IsRewardPaid(encounterId))
         return FALSE;
 
-    Renown_Apply(sRenownTable[encounter->rank][outcome]);
+    Renown_Add(sRenownTable[encounter->rank][outcome]); // All clamping lives in Renown_Add
     EvilEncounter_SetRewardPaid(encounterId);
 
     return TRUE;
@@ -705,9 +726,16 @@ void StorySys_AddFriendshipOnce(void)
     gSpecialVar_Result = Friendship_AddOnce(character, delta, flagId) ? TRUE : FALSE;
 }
 
+// The script variables are 16 bits, so the value is exposed in two parts instead of
+// being truncated. Low 16 bits here, bits 16..23 in StorySys_GetRenownHigh.
 void StorySys_GetRenown(void)
 {
-    gSpecialVar_Result = Renown_Get();
+    gSpecialVar_Result = Renown_Get() & 0xFFFF;
+}
+
+void StorySys_GetRenownHigh(void)
+{
+    gSpecialVar_Result = Renown_Get() >> 16;
 }
 
 void StorySys_AddRenownOnce(void)
@@ -716,6 +744,14 @@ void StorySys_AddRenownOnce(void)
     u16 flagId = gSpecialVar_0x8005;
 
     gSpecialVar_Result = Renown_AddOnce(delta, flagId) ? TRUE : FALSE;
+}
+
+void StorySys_Debug_SetRenown(void)
+{
+    u32 value = ((u32)(gSpecialVar_0x8005 & 0xFF) << 16) | gSpecialVar_0x8004;
+
+    Renown_Set(value);
+    gSpecialVar_Result = Renown_Get() & 0xFFFF;
 }
 
 // --- Debug/verification specials --------------------------------------------
@@ -759,6 +795,28 @@ void StorySys_Debug_ResetEncounter(void)
     EnemySnapshot_ClearForEncounter(encounterId);
 
     gSpecialVar_Result = EvilEncounter_GetState(encounterId);
+}
+
+// Debug only: species in VAR_0x8004. Result is 0 when the species is not in the roster,
+// 1 when it is in the roster but not discovered, 2 when it is discovered.
+void StorySys_Debug_GetDiscovery(void)
+{
+    s16 index = DnaSamples_GetIndex(gSpecialVar_0x8004);
+
+    if (index < 0)
+    {
+        gSpecialVar_Result = 0;
+        return;
+    }
+
+    gSpecialVar_Result = DnaSamples_IsDiscovered((u8)index) ? 2 : 1;
+}
+
+// Debug only: registers a discovery without a battle, so the reward and the saved bit can
+// be checked from a script. Species in VAR_0x8004; result is DNA_DISCOVERY_RESULT_*.
+void StorySys_Debug_RegisterDiscovery(void)
+{
+    gSpecialVar_Result = DnaSamples_RegisterDiscovery(gSpecialVar_0x8004);
 }
 
 void StorySys_Debug_GetScaledLevel(void)

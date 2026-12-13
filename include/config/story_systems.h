@@ -24,8 +24,8 @@
 #define STORY_LEVEL_PENALTY_GRUNT          5
 #define STORY_LEVEL_PENALTY_OTHER          1
 
-// Renown (player reputation). Never allowed below zero.
-#define STORY_RENOWN_MAX          65535   // Upper bound; storage is u16.
+// Renown (player reputation). Never allowed below zero. Upper bound of the 24-bit value.
+#define STORY_RENOWN_MAX          0xFFFFFF   // 16,777,215. Storage is 24 bits, not u16.
 
 // Renown awarded once per designated encounter, by rank and outcome
 // (solo victory / rival-assisted victory / captured). Negative values are the
@@ -48,5 +48,12 @@
 #define STORY_RENOWN_BOSS_SOLO         100
 #define STORY_RENOWN_BOSS_ASSISTED      80
 #define STORY_RENOWN_BOSS_CAPTURE       50
+
+// Renown paid once when a species is first discovered (its battle starts). One value per
+// DNA Samples classification, so the reward never drifts from the approved table.
+#define STORY_RENOWN_DISCOVERY_COMMON          500
+#define STORY_RENOWN_DISCOVERY_RARE            750
+#define STORY_RENOWN_DISCOVERY_EXTREMELY_RARE 1000
+#define STORY_RENOWN_DISCOVERY_ARCEUS         2500
 
 #endif // GUARD_CONFIG_STORY_SYSTEMS_H

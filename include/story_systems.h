@@ -62,8 +62,15 @@ u8 Friendship_Get(u8 character);
 u8 Friendship_GetBand(u8 character);
 bool32 Friendship_AddOnce(u8 character, s16 delta, u16 flagId);
 
-// Renown. Floored at zero and paid once per guard flag.
-u16 Renown_Get(void);
+// Renown. One unsigned 24-bit value, clamped to 0..STORY_RENOWN_MAX. It is stored as the
+// low 16 bits in struct StorySystemsSave.renown plus the high 8 bits in
+// struct DnaSamplesSave.reserved[0]; always use these functions, never the two halves.
+// Renown_Get initializes the DNA Samples block first, so the high byte is never read from
+// uninitialized memory.
+u32 Renown_Get(void);
+void Renown_Set(u32 value);
+void Renown_Add(s32 delta);
+// Floored at zero, clamped at the maximum, and paid once per guard flag.
 bool32 Renown_AddOnce(s16 delta, u16 flagId);
 
 // Evil-organization encounters
@@ -126,8 +133,14 @@ void StorySys_GetEncounterState(void);
 void StorySys_GetFriendship(void);
 void StorySys_GetFriendshipBand(void);
 void StorySys_AddFriendshipOnce(void);
+// gSpecialVar_Result is u16, so a script reads the full value in two parts:
+// GetRenown returns the low 16 bits and GetRenownHigh the bits above them (0..255).
 void StorySys_GetRenown(void);
+void StorySys_GetRenownHigh(void);
 void StorySys_AddRenownOnce(void);
+// Debug only. Full value from VAR_0x8004 (low 16 bits) and VAR_0x8005 (high 8 bits).
+// Result is the low 16 bits of the stored value.
+void StorySys_Debug_SetRenown(void);
 
 // Debug/verification specials, not for story scripts.
 void StorySys_Debug_SetFriendship(void);
@@ -136,6 +149,12 @@ void StorySys_Debug_GetScaledLevel(void);
 void StorySys_Debug_ValidateDnaSamples(void);
 // Returns 0 when the stored enemy battle-state snapshot is internally consistent.
 void StorySys_Debug_ValidateEnemySnapshot(void);
+// Debug only. Species in VAR_0x8004. Result is 0 (not in the roster), 1 (in the roster,
+// not discovered) or 2 (discovered).
+void StorySys_Debug_GetDiscovery(void);
+// Debug only. Registers a discovery without a battle; species in VAR_0x8004, result is
+// DNA_DISCOVERY_RESULT_* (0 invalid, 1 already discovered, 2 new).
+void StorySys_Debug_RegisterDiscovery(void);
 // Encounter id in VAR_0x8004. Clears the state, the one-shot reward bit and any pending
 // enemy snapshot for that encounter, so the assisted branch can be played again. Renown
 // and friendship are kept. Result is the new state, or 0xFFFF for an unknown id.

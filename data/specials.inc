@@ -648,9 +648,13 @@ gSpecials::
 	def_special StorySys_GetFriendshipBand
 	def_special StorySys_AddFriendshipOnce
 	def_special StorySys_GetRenown
+	def_special StorySys_GetRenownHigh
 	def_special StorySys_AddRenownOnce
+	def_special StorySys_Debug_SetRenown
 	def_special StorySys_Debug_SetFriendship
 	def_special StorySys_Debug_GetScaledLevel
 	def_special StorySys_Debug_ValidateDnaSamples
 	def_special StorySys_Debug_ValidateEnemySnapshot
+	def_special StorySys_Debug_GetDiscovery
+	def_special StorySys_Debug_RegisterDiscovery
 	def_special StorySys_Debug_ResetEncounter

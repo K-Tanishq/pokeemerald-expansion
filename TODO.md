@@ -107,6 +107,42 @@ the real struct plus the 128-byte (`SAVEBLOCK_MOVE_RANGE`) anti-reordering guard
 `saveBlock1Size` = 15568 (0x3CD0) at 0x18C in both builds. Do not compare ELF symbol sizes
 to `sizeof` directly; they differ by 0x80 by design.
 
+**[done] Phase 6 — 24-bit Renown storage.**
+- One unsigned 24-bit value (`STORY_RENOWN_MAX` = 16,777,215): low 16 bits in
+  `StorySystemsSave.renown`, high 8 bits in `DnaSamplesSave.reserved[0]`
+  (`DNA_SAMPLES_RENOWN_HIGH_OFFSET` = 0x64). No save block grew, no field moved.
+- Single API in `src/story_systems.c`: `Renown_Get`, `Renown_Set`, `Renown_Add`,
+  `Renown_AddOnce`. Clamping at 0 and the maximum lives only there; nothing else touches
+  either half. `Renown_Get`/`Renown_Set` call `DnaSamples_EnsureInit()` before the high
+  byte is read or written, so an old save (no DNA magic) gets a zero high byte and a
+  reinitialized collection, while a valid save keeps its collection and high byte.
+- Script interface: `StorySys_GetRenown` returns the low 16 bits, new
+  `StorySys_GetRenownHigh` returns bits 16..23. New debug-only `StorySys_Debug_SetRenown`
+  takes low 16 bits in `VAR_0x8004` and the high 8 bits in `VAR_0x8005`.
+- Debug "Show story state" prints up to 8 digits, so values above 65,535 display fully.
+- Battles still need an mGBA check of the debug display after a save and reload.
+
+**[done] Phase 7 — discovery registration + one-time Renown.**
+- `struct DnaSampleSpeciesDef` gained `renownClass` (`DNA_SAMPLE_RENOWN_*`), so
+  `src/data/dna_sample_species.h` stays the only classification table. Approved split:
+  54 Common (500), 21 Rare (750), 29 Extremely Rare (1,000), Arceus (2,500). Rule for the
+  rows not named one by one: Sub-Legendary and Ultra Beast are Common, Mythical is Rare.
+- `DnaSamples_RegisterDiscovery(species)` in `src/dna_samples.c` is the only way to
+  record a discovery. It rejects species outside the roster, writes the discovery bit
+  first and pays `Renown_Add` only when that bit was newly set, so repeated calls, a
+  second encounter path and another form cannot pay twice.
+- Script interface to `src/battle_setup.c`: `BattleSetup_RegisterScriptedEncounterDiscovery`,
+  called by the six scripted-wild start functions (`StartScriptedWildBattle`,
+  `StartScriptedDoubleWildBattle`, `StartLatiBattle`, `StartLegendaryBattle`,
+  `StartGroudonKyogreBattle`, `StartRegiBattle`). Ordinary wild and trainer battles never
+  call it, and a trainer battle flag makes it a no-op.
+- Debug: "Show story state" now prints `Discovered: n/105`; new debug specials
+  `StorySys_Debug_GetDiscovery` and `StorySys_Debug_RegisterDiscovery` (species in
+  `VAR_0x8004`). Remove both specials if the helpers are no longer wanted.
+- Tests: 4 new ones in `test/story_systems.c` (classification counts and rewards, one-time
+  payout and form sharing, battle-start helper, save-block storage). Battle win/loss/run
+  outcomes still need mGBA.
+
 ## 1. Phase 4 work still missing
 
 - **[done] Rival is a visible character.** Petalburg Woods now has a rival object

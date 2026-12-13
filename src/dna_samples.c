@@ -4,6 +4,7 @@
 #include "dna_samples.h"
 
 #include "enemy_snapshot.h"
+#include "story_systems.h" // Renown_Add and STORY_RENOWN_DISCOVERY_*
 
 #include "data/dna_sample_species.h"
 
@@ -14,6 +15,8 @@ STATIC_ASSERT(sizeof(((struct DnaSamplesSave *)0)->reserved)
               == 0x68 - 0x24 - ENEMY_SNAPSHOT_SIZE, DnaSamplesSaveReservedSize);
 // The DNA bitsets and the Phase 5 enemy snapshot share this region; their offsets are part
 // of the save format and must not move.
+STATIC_ASSERT(offsetof(struct DnaSamplesSave, reserved) == DNA_SAMPLES_RENOWN_HIGH_OFFSET,
+              DnaSamplesRenownHighOffset);
 STATIC_ASSERT(offsetof(struct DnaSamplesSave, discovered) == 0x05, DnaSamplesDiscoveredOffset);
 STATIC_ASSERT(offsetof(struct DnaSamplesSave, defeated) == 0x13, DnaSamplesDefeatedOffset);
 STATIC_ASSERT(offsetof(struct DnaSamplesSave, enemySnapshot) == 0x24, DnaSamplesSnapshotOffset);
@@ -248,6 +251,50 @@ u16 DnaSamples_GetDefeatedCount(void)
     return DnaSamples_CountBits(DnaSamples_GetSave()->defeated);
 }
 
+// --- Discovery registration and Renown reward -------------------------------
+
+// One reward per approved classification. Nothing else may read this table.
+static const u16 sRenownRewardByClass[DNA_SAMPLE_RENOWN_CLASS_COUNT] =
+{
+    [DNA_SAMPLE_RENOWN_COMMON]         = STORY_RENOWN_DISCOVERY_COMMON,
+    [DNA_SAMPLE_RENOWN_RARE]           = STORY_RENOWN_DISCOVERY_RARE,
+    [DNA_SAMPLE_RENOWN_EXTREMELY_RARE] = STORY_RENOWN_DISCOVERY_EXTREMELY_RARE,
+    [DNA_SAMPLE_RENOWN_ARCEUS]         = STORY_RENOWN_DISCOVERY_ARCEUS,
+};
+
+u16 DnaSamples_GetRenownReward(u8 sampleIndex)
+{
+    if (sampleIndex >= DNA_SAMPLE_COUNT)
+        return 0;
+    if (sDnaSampleSpecies[sampleIndex].renownClass >= DNA_SAMPLE_RENOWN_CLASS_COUNT)
+        return 0;
+
+    return sRenownRewardByClass[sDnaSampleSpecies[sampleIndex].renownClass];
+}
+
+// The discovery bit is the one-time guard, so the order is: mark first, then pay. A mark
+// that changes nothing means an earlier encounter (or another form of the same species)
+// already paid, and a second reward is impossible even if two battle-start paths both run.
+// Renown_Add cannot fail, so no state can end up marked but unpaid.
+u8 DnaSamples_RegisterDiscovery(u32 species)
+{
+    s16 index = DnaSamples_GetIndex(species);
+    u16 reward;
+
+    if (index < 0)
+        return DNA_DISCOVERY_RESULT_INVALID;
+
+    reward = DnaSamples_GetRenownReward((u8)index);
+    if (reward == 0)
+        return DNA_DISCOVERY_RESULT_INVALID;
+
+    if (!DnaSamples_MarkDiscovered((u8)index))
+        return DNA_DISCOVERY_RESULT_ALREADY_DISCOVERED;
+
+    Renown_Add(reward);
+    return DNA_DISCOVERY_RESULT_NEW;
+}
+
 // --- Debug/verification -----------------------------------------------------
 
 // Category implied by the existing gSpeciesInfo flags, so the table can be validated
@@ -299,6 +346,9 @@ u16 DnaSamples_DebugValidate(void)
             problems++;
 
         if (entry->category >= DNA_SAMPLE_CATEGORY_COUNT)
+            problems++;
+
+        if (entry->renownClass >= DNA_SAMPLE_RENOWN_CLASS_COUNT)
             problems++;
 
         category = DnaSamples_CategoryFromSpeciesInfo(entry->species);

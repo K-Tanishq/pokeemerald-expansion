@@ -1,5 +1,6 @@
 #include "global.h"
 #include "data.h"
+#include "dna_samples.h"
 #include "main.h"
 #include "battle.h"
 #include "battle_frontier.h"
@@ -546,11 +547,32 @@ void StartOldManTutorialBattle(void)
     CreateBattleStartTask(B_TRANSITION_SLICE, 0);
 }
 
+// Registers the DNA discovery of the Pokémon a scripted encounter is about to battle.
+// Only the scripted-wild start functions below call it, so an ordinary wild or trainer
+// battle can never register a discovery. The roster lookup in
+// DnaSamples_RegisterDiscovery rejects every species outside the 105 approved rows, and
+// the saved discovery bit makes the reward one-time across encounter paths and forms.
+// The battle type guard is a second line of defence: a trainer battle never registers.
+void BattleSetup_RegisterScriptedEncounterDiscovery(bool32 includeOpponentB)
+{
+    if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+        return;
+
+    if (GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SANITY_HAS_SPECIES))
+        DnaSamples_RegisterDiscovery(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES));
+
+    // A scripted double wild battle battles both Pokémon, so both are real encounters.
+    if (includeOpponentB
+        && GetMonData(&gParties[B_TRAINER_OPPONENT_B][0], MON_DATA_SANITY_HAS_SPECIES))
+        DnaSamples_RegisterDiscovery(GetMonData(&gParties[B_TRAINER_OPPONENT_B][0], MON_DATA_SPECIES));
+}
+
 void BattleSetup_StartScriptedWildBattle(void)
 {
     LockPlayerFieldControls();
     gMain.savedCallback = CB2_EndScriptedWildBattle;
     gBattleTypeFlags = 0;
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
     CreateBattleStartTask(GetWildBattleTransition(), 0);
     IncrementGameStat(GAME_STAT_TOTAL_BATTLES);
     IncrementGameStat(GAME_STAT_WILD_BATTLES);
@@ -563,6 +585,7 @@ void BattleSetup_StartScriptedDoubleWildBattle(void)
     LockPlayerFieldControls();
     gMain.savedCallback = CB2_EndScriptedWildBattle;
     gBattleTypeFlags = BATTLE_TYPE_DOUBLE;
+    BattleSetup_RegisterScriptedEncounterDiscovery(TRUE);
     CreateBattleStartTask(GetWildBattleTransition(), 0);
     IncrementGameStat(GAME_STAT_TOTAL_BATTLES);
     IncrementGameStat(GAME_STAT_WILD_BATTLES);
@@ -594,6 +617,7 @@ void BattleSetup_StartLatiBattle(void)
     LockPlayerFieldControls();
     gMain.savedCallback = CB2_EndScriptedWildBattle;
     gBattleTypeFlags = BATTLE_TYPE_LEGENDARY;
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
     CreateBattleStartTask(GetWildBattleTransition(), 0);
     IncrementGameStat(GAME_STAT_TOTAL_BATTLES);
     IncrementGameStat(GAME_STAT_WILD_BATTLES);
@@ -606,6 +630,7 @@ void BattleSetup_StartLegendaryBattle(void)
     LockPlayerFieldControls();
     gMain.savedCallback = CB2_EndScriptedWildBattle;
     gBattleTypeFlags = BATTLE_TYPE_LEGENDARY;
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
 
     switch (GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES))
     {
@@ -648,6 +673,7 @@ void StartGroudonKyogreBattle(void)
     LockPlayerFieldControls();
     gMain.savedCallback = CB2_EndScriptedWildBattle;
     gBattleTypeFlags = BATTLE_TYPE_LEGENDARY;
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
 
     if (gGameVersion == VERSION_RUBY)
         CreateBattleStartTask(B_TRANSITION_ANGLED_WIPES, MUS_VS_KYOGRE_GROUDON); // GROUDON
@@ -668,6 +694,7 @@ void StartRegiBattle(void)
     LockPlayerFieldControls();
     gMain.savedCallback = CB2_EndScriptedWildBattle;
     gBattleTypeFlags = BATTLE_TYPE_LEGENDARY;
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
 
     species = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES);
     switch (species)

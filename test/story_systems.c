@@ -2,6 +2,7 @@
 
 #include "global.h"
 #include "battle.h"
+#include "battle_setup.h"
 #include "dna_samples.h"
 #include "enemy_snapshot.h"
 #include "event_data.h"
@@ -56,6 +57,19 @@ static void ResetStorySave(void)
 {
     memset(&gSaveBlock1Ptr->story, 0, sizeof(struct StorySystemsSave));
     StorySystems_Init();
+}
+
+// Renown is stored in both save blocks, so a test that checks a known value must clear the
+// DNA block too. That also zeroes the high byte in reserved[0].
+static void ResetRenownStorage(void)
+{
+    DnaSamples_Init();
+    ResetStorySave();
+}
+
+static u8 GetRenownHighByte(void)
+{
+    return gSaveBlock2Ptr->pokedex.dnaSamples.reserved[0];
 }
 
 static struct BattleStruct *sSavedBattleStruct;
@@ -193,7 +207,7 @@ TEST("Story systems: friendship one-shot guard and invalid inputs")
 
 TEST("Story systems: renown is floored at zero and paid once per flag")
 {
-    StorySystems_Init();
+    ResetRenownStorage();
     EXPECT_EQ(Renown_Get(), 0);
 
     EXPECT(Renown_AddOnce(-50, T_FLAG_A));
@@ -204,17 +218,17 @@ TEST("Story systems: renown is floored at zero and paid once per flag")
     EXPECT(!Renown_AddOnce(1000, T_FLAG_B));
     EXPECT_EQ(Renown_Get(), 1000);
 
-    // The delta is s16, so the largest positive step is INT16_MAX; the sum is not clamped
-    // yet, and the next step reaches STORY_RENOWN_MAX.
+    // The delta is s16, so the largest positive step is INT16_MAX. The value is no longer
+    // limited to 16 bits, so the sum keeps growing across the old u16 limit.
     EXPECT(Renown_AddOnce(INT16_MAX, T_FLAG_C));
     EXPECT_EQ(Renown_Get(), INT16_MAX + 1000);
     EXPECT(Renown_AddOnce(INT16_MAX, T_FLAG_D));
-    EXPECT_EQ(Renown_Get(), STORY_RENOWN_MAX);
+    EXPECT_EQ(Renown_Get(), 2 * INT16_MAX + 1000);
 }
 
 TEST("Story systems: Renown_AwardEncounter pays once and rejects bad input")
 {
-    StorySystems_Init();
+    ResetRenownStorage();
 
     EXPECT(Renown_AwardEncounter(1, EVIL_OUTCOME_SOLO));
     EXPECT_EQ(Renown_Get(), STORY_RENOWN_GRUNT_SOLO);
@@ -227,9 +241,159 @@ TEST("Story systems: Renown_AwardEncounter pays once and rejects bad input")
     EXPECT(!Renown_AwardEncounter(99, EVIL_OUTCOME_SOLO));
 
     // The capture penalty is floored at zero through the same award path.
-    ResetStorySave();
+    ResetRenownStorage();
     EXPECT(Renown_AwardEncounter(2, EVIL_OUTCOME_CAPTURE));
     EXPECT_EQ(Renown_Get(), 0);
+}
+
+// --- Phase 6: 24-bit renown storage ------------------------------------------
+
+TEST("Story systems: renown stores 24 bits across both save blocks")
+{
+    static const u32 sValues[] = {0, 50, 65535, 65536, 83500, 99500, STORY_RENOWN_MAX};
+    u32 i;
+
+    ResetRenownStorage();
+    EXPECT_EQ(Renown_Get(), 0);
+    EXPECT_EQ(gSaveBlock1Ptr->story.renown, 0);
+    EXPECT_EQ(GetRenownHighByte(), 0);
+
+    for (i = 0; i < ARRAY_COUNT(sValues); i++)
+    {
+        Renown_Set(sValues[i]);
+        EXPECT_EQ(Renown_Get(), sValues[i]);
+        EXPECT_EQ(gSaveBlock1Ptr->story.renown, sValues[i] & 0xFFFF);
+        EXPECT_EQ(GetRenownHighByte(), sValues[i] >> 16);
+    }
+
+    // The halves combine into one value.
+    Renown_Set(0x00ABCDEF);
+    EXPECT_EQ(gSaveBlock1Ptr->story.renown, 0xCDEF);
+    EXPECT_EQ(GetRenownHighByte(), 0xAB);
+    EXPECT_EQ(Renown_Get(), 0x00ABCDEF);
+
+    // 65,535 must not read back as 0xFFFF plus a stale high byte.
+    Renown_Set(0x00FFFFFF);
+    Renown_Set(65535);
+    EXPECT_EQ(Renown_Get(), 65535);
+    EXPECT_EQ(GetRenownHighByte(), 0);
+}
+
+TEST("Story systems: renown clamps at 0 and STORY_RENOWN_MAX")
+{
+    ResetRenownStorage();
+
+    Renown_Set(STORY_RENOWN_MAX + 1);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_MAX);
+    EXPECT_EQ(GetRenownHighByte(), 0xFF);
+    EXPECT_EQ(gSaveBlock1Ptr->story.renown, 0xFFFF);
+
+    // Adding past the maximum stops at the maximum.
+    Renown_Add(1);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_MAX);
+    Renown_Add(INT16_MAX);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_MAX);
+
+    // Subtracting below zero floors at zero instead of wrapping.
+    Renown_Set(5);
+    Renown_Add(-10);
+    EXPECT_EQ(Renown_Get(), 0);
+    EXPECT_EQ(GetRenownHighByte(), 0);
+
+    // A high byte alone is a real value, not a sign bit.
+    Renown_Set(0x00FF0000);
+    Renown_Add(1000);
+    EXPECT_EQ(Renown_Get(), 0x00FF03E8);
+    EXPECT_EQ(GetRenownHighByte(), 0xFF);
+
+    // Renown_AddOnce crosses the 16-bit boundary and still pays once per flag.
+    Renown_Set(65530);
+    EXPECT(Renown_AddOnce(100, T_FLAG_B));
+    EXPECT_EQ(Renown_Get(), 65630);
+    EXPECT_EQ(GetRenownHighByte(), 1);
+    EXPECT(!Renown_AddOnce(100, T_FLAG_B));
+    EXPECT_EQ(Renown_Get(), 65630);
+}
+
+TEST("Story systems: renown migration for new, valid and old saves")
+{
+    u8 i;
+
+    // New game: both halves start at zero.
+    ResetRenownStorage();
+    EXPECT_EQ(Renown_Get(), 0);
+    EXPECT_EQ(GetRenownHighByte(), 0);
+    EXPECT_EQ(gSaveBlock2Ptr->pokedex.dnaSamples.magic, DNA_SAMPLES_MAGIC);
+
+    // Existing save with a valid DNA block: the collection and the low 16 bits survive, and
+    // the high byte is zero because this is the first version that uses it.
+    DnaSamples_Init();
+    EXPECT(DnaSamples_MarkDiscovered(3));
+    memset(&gSaveBlock1Ptr->story, 0, sizeof(struct StorySystemsSave));
+    gSaveBlock1Ptr->story.renown = 43210;
+    DnaSamples_EnsureInit();
+    EXPECT_EQ(Renown_Get(), 43210);
+    EXPECT_EQ(GetRenownHighByte(), 0);
+    EXPECT(DnaSamples_IsDiscovered(3));
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 1);
+
+    // Repeating initialization must not reset either system.
+    StorySystems_OnSaveLoad();
+    DnaSamples_EnsureInit();
+    EXPECT_EQ(Renown_Get(), 43210);
+    EXPECT_EQ(GetRenownHighByte(), 0);
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 1);
+
+    // Old save: no DNA magic, and leftover bytes where reserved[0] now lives. The collection
+    // reinitializes through the existing migration. The low 16 bits are kept and the high
+    // byte becomes zero instead of the leftover 0xAA being read as Renown.
+    for (i = 0; i < sizeof(struct DnaSamplesSave); i++)
+        ((u8 *)&gSaveBlock2Ptr->pokedex.dnaSamples)[i] = 0xAA;
+    memset(&gSaveBlock1Ptr->story, 0, sizeof(struct StorySystemsSave));
+    gSaveBlock1Ptr->story.renown = 54321;
+    StorySystems_OnSaveLoad();
+    EXPECT_EQ(Renown_Get(), 54321);
+    EXPECT_EQ(GetRenownHighByte(), 0);
+    EXPECT_EQ(gSaveBlock2Ptr->pokedex.dnaSamples.magic, DNA_SAMPLES_MAGIC);
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 0);
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 0);
+
+    // A written high byte survives a load.
+    Renown_Set(100000);
+    EXPECT_EQ(GetRenownHighByte(), 1);
+    StorySystems_OnSaveLoad();
+    DnaSamples_EnsureInit();
+    EXPECT_EQ(Renown_Get(), 100000);
+    EXPECT_EQ(GetRenownHighByte(), 1);
+}
+
+TEST("Story systems: script specials expose renown without truncation")
+{
+    ResetRenownStorage();
+    Renown_Set(99500); // 0x000184AC
+
+    StorySys_GetRenown();
+    EXPECT_EQ(gSpecialVar_Result, 0x84AC);
+    StorySys_GetRenownHigh();
+    EXPECT_EQ(gSpecialVar_Result, 1);
+
+    // Debug setter takes the low 16 bits and the high 8 bits separately.
+    gSpecialVar_0x8004 = 0xFFFF;
+    gSpecialVar_0x8005 = 0xFF;
+    StorySys_Debug_SetRenown();
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_MAX);
+
+    gSpecialVar_0x8004 = 0x03E8;
+    gSpecialVar_0x8005 = 0x01;
+    StorySys_Debug_SetRenown();
+    EXPECT_EQ(Renown_Get(), 0x0103E8);
+    EXPECT_EQ(gSpecialVar_Result, 0x03E8);
+
+    // Out-of-range high bits are ignored, so the setter cannot exceed the maximum.
+    gSpecialVar_0x8004 = 0xFFFF;
+    gSpecialVar_0x8005 = 0x1FF;
+    StorySys_Debug_SetRenown();
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_MAX);
 }
 
 // --- Phase 3: encounter table and level scaling -------------------------------
@@ -476,6 +640,195 @@ TEST("Story systems: DNA sample bitsets, counts and event-only flags")
     EXPECT(!DnaSamples_IsRandomWildEligible(SPECIES_TREECKO));
 
     EXPECT_EQ(DnaSamples_DebugValidate(), 0);
+}
+
+// --- Phase 7: discovery registration and one-time Renown ---------------------
+
+// The 29 confirmed Extremely Rare species from the approved table.
+static const enum Species sExtremelyRareSpecies[] =
+{
+    SPECIES_MEW,       SPECIES_MEWTWO,    SPECIES_LUGIA,     SPECIES_HO_OH,
+    SPECIES_GROUDON,   SPECIES_KYOGRE,    SPECIES_RAYQUAZA,  SPECIES_DIALGA,
+    SPECIES_PALKIA,    SPECIES_GIRATINA,  SPECIES_RESHIRAM,  SPECIES_ZEKROM,
+    SPECIES_KYUREM,    SPECIES_XERNEAS,   SPECIES_YVELTAL,   SPECIES_ZYGARDE,
+    SPECIES_SOLGALEO,  SPECIES_LUNALA,    SPECIES_NECROZMA,  SPECIES_ZACIAN,
+    SPECIES_ZAMAZENTA, SPECIES_ETERNATUS, SPECIES_CALYREX,   SPECIES_KORAIDON,
+    SPECIES_MIRAIDON,  SPECIES_TERAPAGOS, SPECIES_OGERPON,   SPECIES_COSMOG,
+    SPECIES_COSMOEM,
+};
+
+TEST("Story systems: every roster entry has one approved class and reward")
+{
+    u8 i;
+    u8 cls;
+    u16 common = 0;
+    u16 rare = 0;
+    u16 extremelyRare = 0;
+    u16 arceus = 0;
+
+    DnaSamples_Init();
+
+    // DebugValidate also checks that every class is in range.
+    EXPECT_EQ(DnaSamples_DebugValidate(), 0);
+
+    for (i = 0; i < DNA_SAMPLE_COUNT; i++)
+    {
+        cls = DnaSamples_GetEntry(i)->renownClass;
+        EXPECT(cls < DNA_SAMPLE_RENOWN_CLASS_COUNT);
+
+        switch (cls)
+        {
+        case DNA_SAMPLE_RENOWN_COMMON:
+            EXPECT_EQ(DnaSamples_GetRenownReward(i), 500);
+            common++;
+            break;
+        case DNA_SAMPLE_RENOWN_RARE:
+            EXPECT_EQ(DnaSamples_GetRenownReward(i), 750);
+            rare++;
+            break;
+        case DNA_SAMPLE_RENOWN_EXTREMELY_RARE:
+            EXPECT_EQ(DnaSamples_GetRenownReward(i), 1000);
+            extremelyRare++;
+            break;
+        case DNA_SAMPLE_RENOWN_ARCEUS:
+            EXPECT_EQ(DnaSamples_GetRenownReward(i), 2500);
+            arceus++;
+            break;
+        }
+    }
+
+    // Pins the approved split: 54 Common, 21 Rare, 29 Extremely Rare, Arceus.
+    EXPECT_EQ(common, 54);
+    EXPECT_EQ(rare, 21);
+    EXPECT_EQ(extremelyRare, 29);
+    EXPECT_EQ(arceus, 1);
+
+    EXPECT_EQ(DnaSamples_GetRenownReward(DnaSamples_GetIndex(SPECIES_ARCEUS)), 2500);
+
+    for (i = 0; i < ARRAY_COUNT(sExtremelyRareSpecies); i++)
+    {
+        s16 index = DnaSamples_GetIndex(sExtremelyRareSpecies[i]);
+
+        EXPECT(index >= 0);
+        EXPECT_EQ(DnaSamples_GetRenownReward((u8)index), 1000);
+    }
+
+    EXPECT_EQ(DnaSamples_GetRenownReward(DnaSamples_GetIndex(SPECIES_ARTICUNO)), 500);
+    EXPECT_EQ(DnaSamples_GetRenownReward(DnaSamples_GetIndex(SPECIES_NIHILEGO)), 500);
+    EXPECT_EQ(DnaSamples_GetRenownReward(DnaSamples_GetIndex(SPECIES_CELEBI)), 750);
+    EXPECT_EQ(DnaSamples_GetRenownReward(DNA_SAMPLE_COUNT), 0);
+}
+
+TEST("Story systems: first discovery pays once and forms share the record")
+{
+    DnaSamples_Init();
+    ResetStorySave();
+
+    EXPECT_EQ(Renown_Get(), 0);
+
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_ARTICUNO), DNA_DISCOVERY_RESULT_NEW);
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_ARTICUNO));
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 1);
+    EXPECT_EQ(Renown_Get(), 500);
+
+    // Repeated discovery: no second reward and no extra bit.
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_ARTICUNO), DNA_DISCOVERY_RESULT_ALREADY_DISCOVERED);
+    EXPECT_EQ(Renown_Get(), 500);
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 1);
+
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_ARCEUS), DNA_DISCOVERY_RESULT_NEW);
+    EXPECT_EQ(Renown_Get(), 3000);
+
+    // An alternate form resolves to the same record as its base species.
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_MEWTWO), DNA_DISCOVERY_RESULT_NEW);
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_MEWTWO_MEGA_Y), DNA_DISCOVERY_RESULT_ALREADY_DISCOVERED);
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_MEWTWO));
+    EXPECT_EQ(Renown_Get(), 4000);
+
+    // A Mythical is Rare.
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_CELEBI), DNA_DISCOVERY_RESULT_NEW);
+    EXPECT_EQ(Renown_Get(), 4750);
+
+    // A second encounter path for an already discovered species pays nothing.
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_CELEBI), DNA_DISCOVERY_RESULT_ALREADY_DISCOVERED);
+    EXPECT_EQ(Renown_Get(), 4750);
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 4);
+
+    // Invalid species change no save data. A Paradox species is not in the roster.
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_TREECKO), DNA_DISCOVERY_RESULT_INVALID);
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_IRON_VALIANT), DNA_DISCOVERY_RESULT_INVALID);
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(NUM_SPECIES), DNA_DISCOVERY_RESULT_INVALID);
+    EXPECT_EQ(Renown_Get(), 4750);
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 4);
+    EXPECT_EQ(DnaSamples_DebugValidate(), 0);
+}
+
+// The helper is what the six scripted-wild battle start functions call. This covers the
+// integration point itself; the battle outcome is not simulated here.
+TEST("Story systems: scripted battle start registers discovery, ordinary battles do not")
+{
+    DnaSamples_Init();
+    ResetStorySave();
+    ClearParty(B_TRAINER_OPPONENT_A);
+    ClearParty(B_TRAINER_OPPONENT_B);
+
+    // Scripted single wild battle (for example Articuno through setwildbattle).
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_ARTICUNO, 50);
+    gBattleTypeFlags = 0;
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_ARTICUNO));
+    EXPECT_EQ(Renown_Get(), 500);
+
+    // Trainer battles never register, even if the helper were called by mistake.
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    ClearParty(B_TRAINER_OPPONENT_A);
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_ZAPDOS, 50);
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
+    EXPECT(!DnaSamples_IsSpeciesDiscovered(SPECIES_ZAPDOS));
+    EXPECT_EQ(Renown_Get(), 500);
+
+    // A scripted wild battle against a species outside the roster registers nothing
+    // (Kecleon is a scripted wild battle in the game data).
+    gBattleTypeFlags = 0;
+    ClearParty(B_TRAINER_OPPONENT_A);
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_KECLEON, 30);
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 1);
+    EXPECT_EQ(Renown_Get(), 500);
+
+    // A scripted double wild battle battles both Pokémon, so both count.
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_LATIAS, 50);
+    MakeMon(B_TRAINER_OPPONENT_B, 0, SPECIES_LATIOS, 50);
+    gBattleTypeFlags = BATTLE_TYPE_DOUBLE;
+    BattleSetup_RegisterScriptedEncounterDiscovery(TRUE);
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_LATIAS));
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_LATIOS));
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 3);
+    EXPECT_EQ(Renown_Get(), 1500);
+
+    gBattleTypeFlags = 0;
+    ClearParty(B_TRAINER_OPPONENT_A);
+    ClearParty(B_TRAINER_OPPONENT_B);
+}
+
+TEST("Story systems: discovery and Renown stay in the save blocks")
+{
+    DnaSamples_Init();
+    ResetStorySave();
+
+    DnaSamples_RegisterDiscovery(SPECIES_MOLTRES);
+
+    // Both records live inside the two save blocks, so a save and a reload restore them:
+    // the discovered bit is in SaveBlock2 and the Renown is split over both blocks.
+    EXPECT_EQ(DnaSamples_IsSpeciesDiscovered(SPECIES_MOLTRES), TRUE);
+    EXPECT_EQ(Renown_Get(), 500);
+    EXPECT_EQ(Renown_Get() & 0xFFFF, gSaveBlock1Ptr->story.renown);
+    EXPECT_EQ(Renown_Get() >> 16, GetRenownHighByte());
+
+    // Reading again after a fresh lazy check (the load path) keeps both values.
+    StorySystems_OnSaveLoad();
+    EXPECT_EQ(DnaSamples_IsSpeciesDiscovered(SPECIES_MOLTRES), TRUE);
+    EXPECT_EQ(Renown_Get(), 500);
 }
 
 // --- Phase 5/5.1: enemy snapshot ---------------------------------------------
