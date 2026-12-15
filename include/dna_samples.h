@@ -80,6 +80,14 @@ bool32 DnaSamples_MarkDefeated(u8 sampleIndex);
 u16 DnaSamples_GetDiscoveredCount(void);
 u16 DnaSamples_GetDefeatedCount(void);
 
+// Read-only helpers for the collection UI, grouped by Renown class (DNA_SAMPLE_RENOWN_*),
+// not by DNA_SAMPLE_CATEGORY_*. An invalid class returns 0 or SPECIES_NONE.
+// Members are returned in roster (national dex) order. A negative or out-of-range member
+// index returns SPECIES_NONE.
+u16 DnaSamples_GetClassCount(u8 renownClass);
+u16 DnaSamples_GetClassMember(u8 renownClass, s16 memberIndex);
+u16 DnaSamples_GetClassDiscoveredCount(u8 renownClass);
+
 // Renown reward of one sample index (0 for an invalid index or class).
 u16 DnaSamples_GetRenownReward(u8 sampleIndex);
 

@@ -390,10 +390,17 @@ void DisplayYesNoMenuWithDefault(u8 initialCursorPos)
     CreateYesNoMenu(&sYesNo_WindowTemplates, STD_WINDOW_BASE_TILE_NUM, STD_WINDOW_PALETTE_NUM, initialCursorPos);
 }
 
-u8 AddStartMenuWindow(u8 numActions)
+u8 AddStartMenuWindow(u8 numActions, bool8 wide)
 {
     if (sStartMenuWindowId == WINDOW_NONE)
-        sStartMenuWindowId = AddWindowParameterized(0, 22, 1, 7, (numActions * 2) + 2, 15, 0x139);
+    {
+        // "DNA SAMPLES" needs 10 tiles so the full label stays inside the window.
+        // It keeps the same right edge as the normal 7-tile window.
+        if (wide)
+            sStartMenuWindowId = AddWindowParameterized(0, 19, 1, 10, (numActions * 2) + 2, 15, 0x139);
+        else
+            sStartMenuWindowId = AddWindowParameterized(0, 22, 1, 7, (numActions * 2) + 2, 15, 0x139);
+    }
     return sStartMenuWindowId;
 }
 

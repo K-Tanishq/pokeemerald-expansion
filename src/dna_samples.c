@@ -142,6 +142,66 @@ u8 DnaSamples_GetRenownClass(u8 sampleIndex)
     return sDnaSampleSpecies[sampleIndex].renownClass;
 }
 
+// --- Renown class views ------------------------------------------------------
+
+// The collection UI groups the roster by Renown class. These helpers scan the existing
+// 105-row table on demand, so no second species database and no save field is needed.
+
+u16 DnaSamples_GetClassCount(u8 renownClass)
+{
+    u16 count = 0;
+    u8 i;
+
+    if (renownClass >= DNA_SAMPLE_RENOWN_CLASS_COUNT)
+        return 0;
+
+    for (i = 0; i < DNA_SAMPLE_COUNT; i++)
+    {
+        if (sDnaSampleSpecies[i].renownClass == renownClass)
+            count++;
+    }
+
+    return count;
+}
+
+u16 DnaSamples_GetClassMember(u8 renownClass, s16 memberIndex)
+{
+    u16 position = 0;
+    u8 i;
+
+    if (renownClass >= DNA_SAMPLE_RENOWN_CLASS_COUNT || memberIndex < 0)
+        return SPECIES_NONE;
+
+    for (i = 0; i < DNA_SAMPLE_COUNT; i++)
+    {
+        if (sDnaSampleSpecies[i].renownClass != renownClass)
+            continue;
+
+        if (position == (u16)memberIndex)
+            return sDnaSampleSpecies[i].species;
+
+        position++;
+    }
+
+    return SPECIES_NONE;
+}
+u16 DnaSamples_GetClassDiscoveredCount(u8 renownClass)
+{
+    u16 count = 0;
+    u8 i;
+
+    if (renownClass >= DNA_SAMPLE_RENOWN_CLASS_COUNT)
+        return 0;
+
+    for (i = 0; i < DNA_SAMPLE_COUNT; i++)
+    {
+        if (sDnaSampleSpecies[i].renownClass == renownClass && DnaSamples_IsDiscovered(i))
+            count++;
+    }
+
+    return count;
+}
+
 bool32 DnaSamples_IsEventOnly(u8 sampleIndex)
 {
     return (DnaSamples_GetFlags(sampleIndex) & DNA_SAMPLE_FLAG_EVENT_ONLY) != 0;

@@ -115,3 +115,27 @@ waits for A/B forever, so the loop never returns.
 **Rule:** never execute a message-bearing script from a test. Split the logic into a
 message-free subroutine (`clearflag`/`setflag`/`return`) and call that; verify the
 message wrapper with `Script_HasNoEffect` instead.
+
+### A 10th Start Menu entry falls off screen
+**Symptom:** adding one more entry to the normal Start Menu pushes the last row below the
+240x160 screen.
+**Cause:** the Start Menu was built for at most 9 entries: `sCurrentStartMenuActions` holds
+9 items, `AddStartMenuWindow()` is `numActions*2+2` rows tall, and rows are printed at
+`(index << 4) + 9` with 16-pixel spacing.
+**Rule:** a Start Menu with 10 entries needs the larger action array and 15-pixel rows
+starting at top 1; keep the old spacing for menus with 9 or fewer entries.
+
+### Start Menu label clipped on the right
+**Symptom:** `DNA SAMPLES` appears as `DNA SAMP` with part of the last letter.
+**Cause:** the Start Menu window is 7 tiles (56 px) wide; the text starts at x=8 after
+the cursor column, so only 48 px is usable. `DNA SAMPLES` needs about 65 px.
+**Rule:** check `GetStringWidth` against the window width minus the item x position
+before adding a Start Menu label. A 10-tile window with left 19 keeps the same right
+edge; use it only when the longer label is in the menu.
+
+### A monster icon sprite left its palette allocated
+**Symptom:** after opening and closing an icon view, other menus can lose a sprite palette.
+**Cause:** `FreeAndDestroyMonIconSprite` only destroys the sprite; the icon palette loaded
+by `LoadMonIconPalette` / `LoadMonIconPalettePersonality` stays allocated until freed.
+**Rule:** load only the palette needed for the visible icon, and call `FreeMonIconPalettes`
+when the view closes, after destroying the icon sprite.

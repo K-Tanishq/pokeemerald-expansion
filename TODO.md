@@ -180,6 +180,87 @@ to `sizeof` directly; they differ by 0x80 by design.
   Real grass/water/fishing spawns, a Master Ball refusal and the debug picker still need
   mGBA.
 
+**[done] DNA Samples UI — Phase A (read-only class helpers).**
+- Three read-only helpers in `src/dna_samples.c` / `include/dna_samples.h`, grouped by
+  Renown class (`DNA_SAMPLE_RENOWN_*`), not by `DNA_SAMPLE_CATEGORY_*`:
+  `DnaSamples_GetClassCount(u8)`, `DnaSamples_GetClassMember(u8, s16)`,
+  `DnaSamples_GetClassDiscoveredCount(u8)`. They scan the existing 105-row table and the
+  existing discovery bitset. No new table, no save change, no change to registration,
+  rewards or classes. An invalid class returns 0 or `SPECIES_NONE`; a negative or
+  out-of-range member index returns `SPECIES_NONE`. Members come back in roster order.
+- Tests: 3 new ones in `test/story_systems.c` (class counts 54/21/29/1 summing to 105,
+  member access and ordering, discovery counts and idempotency). 39/39 pass.
+
+**[done] DNA Samples UI — Phase B (main screen shell).**
+- New `src/dna_samples_menu.c` and `include/dna_samples_menu.h`. Entry point
+  `CB2_DnaSamplesMenu`; Phase C calls `SetMainCallback2(CB2_DnaSamplesMenu)` after the
+  fade and `CleanupOverworldWindowsAndTilemaps()`. Not connected to any menu yet.
+- Three standard windows on BG0: header (title, `DISCOVERED n / 105`, `RENOWN n` with
+  thousands commas), a four-row `ListMenu` of the Renown classes with `found / total`
+  counts, and a footer hint. A shows "Species list coming soon." in the footer; B and
+  START fade out and return with `CB2_ReturnToFieldFadeFromBlack`.
+- Values come only from `DnaSamples_GetDiscoveredCount`, `DNA_SAMPLE_COUNT`, `Renown_Get`,
+  `DnaSamples_GetClassCount` and `DnaSamples_GetClassDiscoveredCount`. No new save data,
+  no new graphics, no sprites. About 80 bytes of static EWRAM for the four count strings
+  and list items.
+- Not viewed in mGBA: the screen has no caller until Phase C.
+
+**[done] DNA Samples UI — Phase C (Start Menu entry).**
+- `MENU_ACTION_DNA_SAMPLES` is added at the end of the action enum and only to
+  `BuildNormalStartMenu()`: shown when `DnaSamples_GetDiscoveredCount() > 0`, placed after
+  DexNav and before Pokémon. Safari, Battle Pike/Pyramid, link, Union Room, multi-partner
+  and debug menus are unchanged.
+- `StartMenuDnaSamplesCallback` waits for the fade, calls `PlayRainStoppingSoundEffect`,
+  `RemoveExtraStartMenuWindows()`, `CleanupOverworldWindowsAndTilemaps()` and then
+  `SetMainCallback2(CB2_DnaSamplesMenu)`, the same order as the Pokédex entry.
+- The normal menu can now have 10 entries. `sCurrentStartMenuActions` was enlarged from
+  9 to 10, and when `sNumStartMenuActions > 9` the menu uses 15-pixel rows starting at
+  text top 1 instead of 16-pixel rows at top 9; otherwise the 10th row would fall off
+  screen. All other variants keep the old layout.
+- The two Phase B static buffers (80 bytes) moved to `EWRAM_DATA` so IWRAM stays at
+  85.51%. `CB2_DnaSamplesMenu` is now linked (0x0811968C).
+- Not viewed in mGBA yet.
+
+**[done] DNA Samples UI — Phase D (species lists and Start Menu label).**
+- The Start Menu window widens to 10 tiles (`left` 19, same right edge) only when the
+  menu contains DNA SAMPLES, so the full `DNA SAMPLES` label fits; other Start Menu
+  variants keep the old 7-tile window. The old window left only 48 px after the cursor
+  column, but the label needs about 65 px.
+- Selecting a class opens a species list in the same screen and window set. Entries come
+  from `DnaSamples_GetClassMember` in roster order; discovered rows show `GetSpeciesName`
+  and the 4-digit National Dex number, undiscovered rows show `??????????` and `----`.
+  Four visible rows use the existing ListMenu scrolling, cursor, repeat and sounds;
+  `textNarrowWidth` stops long names reaching the Dex column.
+- A on a discovered species shows `SPECIES DETAILS COMING SOON.`; an undiscovered one
+  shows `NO SAMPLE YET.` in the footer for 120 frames. B from the species list returns to
+  the class list with the same class selected; B from the class list returns to the
+  field. START fades out from either screen. Only one ListMenu task exists at a time.
+- New static EWRAM: 840 bytes for the 105 list items, plus the selected class byte.
+  No save data changes. Not viewed in mGBA yet.
+
+**[done] DNA Samples UI — Phase E (species icons and details view).**
+- A on a discovered species opens a details view in the same screen and windows: header
+  with `GetSpeciesName` and the 4-digit National Dex number, body with one species icon
+  and rows for class, first-discovery Renown reward and `DISCOVERED`/`DEFEATED`, footer
+  `B: BACK`. The reward is read with `DnaSamples_GetRenownReward` and never awarded.
+- One icon only: `LoadMonIconPalettePersonality` loads the selected species' palette and
+  `CreateMonIcon` creates its sprite. Leaving details destroys the sprite with
+  `FreeAndDestroyMonIconSprite`, frees the icon palette tags with `FreeMonIconPalettes`,
+  and resumes the species list at the previous scroll and row.
+- Undiscovered species still show `??????????`, `----` and `NO SAMPLE YET.`; the details
+  view rejects any species without a discovery bit before it changes state.
+- No save or data changes. Not viewed in mGBA yet.
+
+**[done] DNA Samples UI — Phase F (final integration audit).**
+- Audited the full DNA Samples data, menu, icon, Start Menu and save paths. No UI or
+  data defect was found, so no code was changed in this phase.
+- Save blocks, offsets and sizes are unchanged. The menu code only calls read-only getters
+  and never registers discoveries or adds Renown. Existing tests cover class counts,
+  ordering, hidden-data access, duplicate rewards and save-block storage.
+- Known out-of-scope gap: `DnaSamples_MarkDefeated()` has no gameplay caller outside
+  tests. The details view correctly displays the stored `defeated` bit, but normal play
+  cannot set it yet; wiring defeat registration is outside Phase F scope.
+
 ## 1. Phase 4 work still missing
 
 - **[done] Rival is a visible character.** Petalburg Woods now has a rival object

@@ -1279,3 +1279,135 @@ TEST("Story systems: scripted special encounter shares level 100 and the one-tim
 
     ClearParty(B_TRAINER_OPPONENT_A);
 }
+
+// --- Phase 8.5: DNA Samples collection read-only helpers ---------------------
+
+static u8 sClassMembersSeen[DNA_SAMPLE_COUNT];
+
+TEST("Story systems: DNA sample renown class counts")
+{
+    u16 total = 0;
+
+    DnaSamples_Init();
+
+    // The approved split: 54 Common, 21 Rare, 29 Extremely Rare, 1 Arceus.
+    EXPECT_EQ(DnaSamples_GetClassCount(DNA_SAMPLE_RENOWN_COMMON), 54);
+    EXPECT_EQ(DnaSamples_GetClassCount(DNA_SAMPLE_RENOWN_RARE), 21);
+    EXPECT_EQ(DnaSamples_GetClassCount(DNA_SAMPLE_RENOWN_EXTREMELY_RARE), 29);
+    EXPECT_EQ(DnaSamples_GetClassCount(DNA_SAMPLE_RENOWN_ARCEUS), 1);
+
+    total = DnaSamples_GetClassCount(DNA_SAMPLE_RENOWN_COMMON)
+          + DnaSamples_GetClassCount(DNA_SAMPLE_RENOWN_RARE)
+          + DnaSamples_GetClassCount(DNA_SAMPLE_RENOWN_EXTREMELY_RARE)
+          + DnaSamples_GetClassCount(DNA_SAMPLE_RENOWN_ARCEUS);
+    EXPECT_EQ(total, DNA_SAMPLE_COUNT);
+
+    // An invalid class has no members and no discoveries.
+    EXPECT_EQ(DnaSamples_GetClassCount(DNA_SAMPLE_RENOWN_CLASS_COUNT), 0);
+    EXPECT_EQ(DnaSamples_GetClassCount(0xFF), 0);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_CLASS_COUNT), 0);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(0xFF), 0);
+}
+
+TEST("Story systems: DNA sample renown class member access")
+{
+    u8 cls;
+
+    DnaSamples_Init();
+
+    for (cls = 0; cls < DNA_SAMPLE_RENOWN_CLASS_COUNT; cls++)
+    {
+        u16 count = DnaSamples_GetClassCount(cls);
+        u16 position = 0;
+        u16 member;
+        u8 i;
+
+        memset(sClassMembersSeen, 0, sizeof(sClassMembersSeen));
+
+        // Members come back in roster (national dex) order and belong to the class.
+        for (i = 0; i < DNA_SAMPLE_COUNT; i++)
+        {
+            s16 index;
+            u16 species;
+
+            if (DnaSamples_GetRenownClass(i) != cls)
+                continue;
+
+            species = DnaSamples_GetClassMember(cls, position);
+            EXPECT_EQ(species, DnaSamples_GetSpecies(i));
+
+            index = DnaSamples_GetIndex(species);
+            EXPECT(index >= 0);
+            EXPECT_EQ(DnaSamples_GetRenownClass((u8)index), cls);
+
+            // No species appears twice inside one class.
+            EXPECT(!sClassMembersSeen[index]);
+            sClassMembersSeen[index] = TRUE;
+
+            position++;
+        }
+
+        EXPECT_EQ(position, count);
+
+        // Every valid member index returns a species, and nothing past the end does.
+        for (member = 0; member < count; member++)
+            EXPECT(DnaSamples_GetClassMember(cls, member) != SPECIES_NONE);
+
+        EXPECT_EQ(DnaSamples_GetClassMember(cls, count), SPECIES_NONE);
+        EXPECT_EQ(DnaSamples_GetClassMember(cls, (s16)(count + 100)), SPECIES_NONE);
+        EXPECT_EQ(DnaSamples_GetClassMember(cls, -1), SPECIES_NONE);
+    }
+
+    // Invalid classes never return a species.
+    EXPECT_EQ(DnaSamples_GetClassMember(DNA_SAMPLE_RENOWN_CLASS_COUNT, 0), SPECIES_NONE);
+    EXPECT_EQ(DnaSamples_GetClassMember(0xFF, 0), SPECIES_NONE);
+}
+
+TEST("Story systems: DNA sample renown class discovery counts")
+{
+    u16 total;
+
+    ResetRenownStorage();
+
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_COMMON), 0);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_RARE), 0);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_EXTREMELY_RARE), 0);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_ARCEUS), 0);
+
+    // One discovery raises only its own class.
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_ARTICUNO), DNA_DISCOVERY_RESULT_NEW);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_COMMON), 1);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_RARE), 0);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_EXTREMELY_RARE), 0);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_ARCEUS), 0);
+
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_CELEBI), DNA_DISCOVERY_RESULT_NEW);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_COMMON), 1);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_RARE), 1);
+
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_MEWTWO), DNA_DISCOVERY_RESULT_NEW);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_COMMON), 1);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_EXTREMELY_RARE), 1);
+
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_ARCEUS), DNA_DISCOVERY_RESULT_NEW);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_COMMON), 1);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_ARCEUS), 1);
+
+    // A repeated discovery, a direct mark and a defeat cannot inflate a class count.
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(SPECIES_ARTICUNO), DNA_DISCOVERY_RESULT_ALREADY_DISCOVERED);
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_COMMON), 1);
+    EXPECT(!DnaSamples_MarkDiscovered(DnaSamples_GetIndex(SPECIES_ARCEUS)));
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_ARCEUS), 1);
+    EXPECT(!DnaSamples_MarkDiscovered(DnaSamples_GetIndex(SPECIES_CELEBI)));
+    EXPECT(DnaSamples_MarkDefeated(DnaSamples_GetIndex(SPECIES_CELEBI)));
+    EXPECT(!DnaSamples_MarkDefeated(DnaSamples_GetIndex(SPECIES_CELEBI)));
+    EXPECT_EQ(DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_RARE), 1);
+
+    // The class counts add up to the overall discovered count.
+    total = DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_COMMON)
+          + DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_RARE)
+          + DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_EXTREMELY_RARE)
+          + DnaSamples_GetClassDiscoveredCount(DNA_SAMPLE_RENOWN_ARCEUS);
+    EXPECT_EQ(total, 4);
+    EXPECT_EQ(total, DnaSamples_GetDiscoveredCount());
+}
