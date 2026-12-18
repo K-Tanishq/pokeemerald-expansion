@@ -12,6 +12,7 @@
 #include "event_scripts.h"
 #include "fieldmap.h"
 #include "field_control_avatar.h"
+#include "mega_stone.h"
 #include "field_message_box.h"
 #include "field_move.h"
 #include "field_effect.h"
@@ -213,6 +214,9 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
     if (input->heldDirection && (input->dpadDirection == playerDirection) && (TrySetUpWalkIntoSignpostScript(&position, metatileBehavior, playerDirection) == TRUE))
         return TRUE;
 
+    if (input->pressedAButton && MegaStone_TryInteractFacing(position.x, position.y) == TRUE)
+        return TRUE;
+
     if (input->pressedAButton && TryStartInteractionScript(&position, metatileBehavior, playerDirection) == TRUE)
         return TRUE;
 
@@ -253,6 +257,9 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
         ResetSpinTimer();
         TrySpecialOverworldEvo(); // Special vars set in CanTriggerSpinEvolution.
     }
+
+    if (input->tookStep && MegaStone_OnPlayerStep() == TRUE)
+        return TRUE;
 
     return FALSE;
 }

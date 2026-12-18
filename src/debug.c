@@ -392,6 +392,10 @@ extern const u8 Debug_EventScript_StoryShowState[];
 extern const u8 Debug_EventScript_SpecialEncounterState[];
 extern const u8 Debug_EventScript_StoryResetPetalburg[];
 extern const u8 Debug_EventScript_StoryResetCinematic[];
+extern const u8 Debug_EventScript_MegaStoneBlockerTest[];
+extern const u8 Debug_EventScript_MegaStoneBlockerTestNoCut[];
+extern const u8 Debug_EventScript_MegaStonePetalburgTest[];
+extern const u8 Debug_EventScript_MegaStonePetalburgNoCutTest[];
 extern const u8 Debug_EventScript_Script_1[];
 extern const u8 Debug_EventScript_Script_2[];
 extern const u8 Debug_EventScript_Script_3[];
@@ -614,6 +618,10 @@ static const struct DebugMenuOption sDebugMenu_Actions_StorySystems[] =
     { COMPOUND_STRING("Show story state"),     DebugAction_ExecuteScript, Debug_EventScript_StoryShowState },
     { COMPOUND_STRING("Force special encounter…"), DebugAction_Selection_Init, &sForceSpecialEncounterSelection },
     { COMPOUND_STRING("Inspect special encounter"), DebugAction_ExecuteScript, Debug_EventScript_SpecialEncounterState },
+    { COMPOUND_STRING("Mega Stone blocker test (capable)"), DebugAction_ExecuteScript, Debug_EventScript_MegaStoneBlockerTest },
+    { COMPOUND_STRING("Mega Stone blocker test (no Cut)"), DebugAction_ExecuteScript, Debug_EventScript_MegaStoneBlockerTestNoCut },
+    { COMPOUND_STRING("Mega Stone Test: Petalburg Woods (Pidgeotite)"), DebugAction_ExecuteScript, Debug_EventScript_MegaStonePetalburgTest },
+    { COMPOUND_STRING("Mega Stone Test: Petalburg Woods (No Cut)"), DebugAction_ExecuteScript, Debug_EventScript_MegaStonePetalburgNoCutTest },
     { NULL }
 };
 

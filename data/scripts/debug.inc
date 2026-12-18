@@ -987,3 +987,81 @@ Debug_EventScript_TellTheTime_Text_0:
 
 DebugEventScript_PrintWeekday_Text_0:
 	.string "Time of day: {STR_VAR_1}$"
+
+Debug_EventScript_MegaStoneBlockerTest::
+	setflag FLAG_SYS_POKEMON_GET
+	setflag FLAG_RESCUED_BIRCH
+	setflag FLAG_ADVENTURE_STARTED
+	setflag FLAG_SYS_POKEDEX_GET
+	special SetUnlockedPokedexFlags
+	setflag FLAG_SYS_NATIONAL_DEX
+	special EnableNationalPokedex
+	setflag FLAG_RECEIVED_RUNNING_SHOES
+	setflag FLAG_SYS_B_DASH
+	setflag FLAG_BADGE01_GET
+	givemon SPECIES_AGGRON, 30, ITEM_NONE, move1=MOVE_CUT
+	givemon SPECIES_PIDGEOT, 30, ITEM_NONE
+	callnative MegaStone_DebugSetupBlockerTest
+	msgbox Debug_EventScript_MegaStoneBlockerTest_Text, MSGBOX_DEFAULT
+	warp MAP_ROUTE116, 20, 6
+	release
+	end
+
+Debug_EventScript_MegaStoneBlockerTestNoCut::
+	setflag FLAG_SYS_POKEMON_GET
+	setflag FLAG_RESCUED_BIRCH
+	setflag FLAG_ADVENTURE_STARTED
+	setflag FLAG_SYS_POKEDEX_GET
+	special SetUnlockedPokedexFlags
+	setflag FLAG_SYS_NATIONAL_DEX
+	special EnableNationalPokedex
+	setflag FLAG_RECEIVED_RUNNING_SHOES
+	setflag FLAG_SYS_B_DASH
+	clearflag FLAG_BADGE01_GET
+	givemon SPECIES_AGGRON, 30, ITEM_NONE
+	givemon SPECIES_PIDGEOT, 30, ITEM_NONE
+	callnative MegaStone_DebugSetupBlockerTest
+	msgbox Debug_EventScript_MegaStoneBlockerTestNoCut_Text, MSGBOX_DEFAULT
+	warp MAP_ROUTE116, 20, 6
+	release
+	end
+
+Debug_EventScript_MegaStoneBlockerTest_Text:
+	.string "Aggronite placed on Route 116.\nPidgeotite placed in Petalburg Woods.$"
+
+Debug_EventScript_MegaStoneBlockerTestNoCut_Text:
+	.string "Aggronite placed on Route 116.\nPidgeotite placed in Petalburg Woods.\nNo Cut capability: blocker should fail.$"
+
+Debug_EventScript_MegaStonePetalburgTest::
+	setflag FLAG_SYS_POKEMON_GET
+	setflag FLAG_RESCUED_BIRCH
+	setflag FLAG_ADVENTURE_STARTED
+	setflag FLAG_SYS_POKEDEX_GET
+	special SetUnlockedPokedexFlags
+	setflag FLAG_SYS_NATIONAL_DEX
+	special EnableNationalPokedex
+	setflag FLAG_RECEIVED_RUNNING_SHOES
+	setflag FLAG_SYS_B_DASH
+	setflag FLAG_BADGE01_GET
+	callnative MegaStone_DebugSetupPetalburgTest
+	warp MAP_PETALBURG_WOODS, 18, 10
+	waitstate
+	release
+	end
+
+Debug_EventScript_MegaStonePetalburgNoCutTest::
+	setflag FLAG_SYS_POKEMON_GET
+	setflag FLAG_RESCUED_BIRCH
+	setflag FLAG_ADVENTURE_STARTED
+	setflag FLAG_SYS_POKEDEX_GET
+	special SetUnlockedPokedexFlags
+	setflag FLAG_SYS_NATIONAL_DEX
+	special EnableNationalPokedex
+	setflag FLAG_RECEIVED_RUNNING_SHOES
+	setflag FLAG_SYS_B_DASH
+	clearflag FLAG_BADGE01_GET
+	callnative MegaStone_DebugSetupPetalburgNoCutTest
+	warp MAP_PETALBURG_WOODS, 18, 10
+	waitstate
+	release
+	end

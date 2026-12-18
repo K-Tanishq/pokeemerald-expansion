@@ -184,6 +184,7 @@ void NewGameInitData(void)
     gSaveBlock2Ptr->specialSaveWarpFlags = 0;
     gSaveBlock2Ptr->gcnLinkFlags = 0;
     InitPlayerTrainerId();
+    MegaStone_InitNewGame();
     PlayTimeCounter_Reset();
     ClearPokedexFlags();
     InitEventData();

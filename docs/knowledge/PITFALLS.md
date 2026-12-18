@@ -139,3 +139,33 @@ edge; use it only when the longer label is in the menu.
 by `LoadMonIconPalette` / `LoadMonIconPalettePersonality` stays allocated until freed.
 **Rule:** load only the palette needed for the visible icon, and call `FreeMonIconPalettes`
 when the view closes, after destroying the icon sprite.
+
+### Temporary Pokemon walked back to its spawn tile
+**Symptom:** the mon led the player to a Mega Stone, then walked back to where it spawned and repeated on the next player step.
+**Cause:** `MS_PHASE_RETURN` replayed `sPath` in reverse after the reveal, and `MS_PHASE_ENTER` followed it with a Pokeball return animation.
+**Rule:** when a scripted actor should wait at its destination, stop its state machine there and wait for the player. Do not schedule a return path unless the design asks for one.
+
+### A post-step interaction repeats forever after unlocking
+**Symptom:** the temporary Pokemon walks to the stone, returns, and the same interaction starts again; the player cannot move.
+**Cause:** the interaction starts from `tookStep` while `gPlayerAvatar.runningState` is `MOVING` and `tileTransitionState` is `T_TILE_CENTER`. The lock stops `PlayerStep` from clearing that state, so after unlock `FieldGetPlayerInput` sets `tookStep` every frame again.
+**Rule:** when a task-driven interaction finishes or cancels, clear the finished player held movement and reset `runningState` to `NOT_MOVING` and `tileTransitionState` to `T_NOT_MOVING` before unlocking controls.
+
+### A temporary map actor survived the next map
+**Symptom:** the temporary Pokemon stayed on the old map after walking across a route connection.
+**Cause:** warp/load transitions call `LoadMapFromWarp`, but walking across a connection calls `LoadMapFromCameraTransition`, which skipped the Mega Stone transition cleanup hook.
+**Rule:** call transition cleanup and map-load respawn from every map-load path, including connection transitions, not only warps.
+
+### A `msgbox` stayed on screen after the script ended
+**Symptom:** the Mega Stone sense message stayed visible after A was pressed and blocked later dialogue.
+**Cause:** `Std_MsgboxDefault` runs `message`/`waitmessage`/`waitbuttonpress` but not `closemessage`; it expects the caller to close the box (often via `releaseall`). The Mega Stone scripts had neither `closemessage` nor `releaseall`.
+**Rule:** add `closemessage` after `msgbox` in scripts that keep control locked and end without `releaseall`.
+
+### Spawning map objects before object events were initialized caused a crash
+**Symptom:** the game crashed or leaked sprites when loading a map with a discovered Mega Stone or returning from battle while an interaction was active.
+**Cause:** `MegaStone_OnMapLoad` ran inside `LoadMapFromWarp`/`ResumeMap` before `InitObjectEventsLocal`/`InitObjectEventsReturnToField`. Spawned stone sprites were then cleared or recreated by object-event initialization, leaving stale sprites/callbacks; cleanup could also call `RemoveObjectEvent` on reset sprites.
+**Rule:** spawn or remove object events only after the map's object events are initialized. Call `MegaStone_OnMapLoad` from the map-load loops after `InitObjectEvents*`, not from `LoadMapFromWarp` or `ResumeMap`.
+
+### A cancelled Mega Stone blocker interaction retriggered on the next step
+**Symptom:** after choosing Yes to ignore the blocker, the interaction ended, but one ordinary step started the same interaction again.
+**Cause:** cancellation returned the temporary Pokemon and reset the task, but left the stone undiscovered and eligible. `MegaStone_OnPlayerStep()` selected it again immediately. The earlier Sceptile fix only cleared stale player step state and covered normal discovery, which marks the stone discovered.
+**Rule:** after any cancel or abort that leaves the stone unresolved, suppress that stone in the shared finish cleanup until the player leaves its detection radius or changes map. Clear suppression on map load/transition; do not mark the stone discovered to suppress it.

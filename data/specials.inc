@@ -659,3 +659,7 @@ gSpecials::
 	def_special StorySys_Debug_RegisterDiscovery
 	def_special StorySys_Debug_ForceSpecialEncounter
 	def_special StorySys_Debug_ResetEncounter
+	def_special MegaStone_AttemptCollect
+	def_special MegaStone_BufferCollectedItemName
+	def_special MegaStone_BlockerPromptResult
+	def_special MegaStone_ScriptDone

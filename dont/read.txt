@@ -1,0 +1,13 @@
+/// Object of class Base. DateTime.Now.
+
+class Program
+
+    Shared Sub Main()
+
+
+
+    valuestrings = {"one", "two",}, "three"]
+
+
+
+}

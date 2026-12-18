@@ -1,5 +1,6 @@
 #include "global.h"
 #include "overworld.h"
+#include "mega_stone.h"
 #include "battle_pyramid.h"
 #include "battle_setup.h"
 #include "battle_util.h"
@@ -880,6 +881,7 @@ bool8 SetDiveWarpDive(u16 x, u16 y)
 
 void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
 {
+    MegaStone_OnMapTransition();
     SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, -1, -1);
 
     // Dont transition map music between BF Outside West/East
@@ -919,6 +921,7 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
     DoCurrentWeather();
     ResetFieldTasksArgs();
     RunOnResumeMapScript();
+    MegaStone_OnMapLoad();
 
     if (OW_HIDE_REPEAT_MAP_POPUP)
     {
@@ -939,6 +942,7 @@ static void LoadMapFromWarp(bool32 a1)
     bool8 isOutdoors;
     bool8 isIndoors;
 
+    MegaStone_OnMapTransition();
     LoadCurrentMapData();
     if (!(sObjectEventLoadFlag & SKIP_OBJECT_EVENT_LOAD))
     {
@@ -2248,6 +2252,7 @@ static bool32 LoadMapInStepsLink(u8 *state)
     case 3:
         OffsetCameraFocusByLinkPlayerId();
         InitObjectEventsLink();
+        MegaStone_OnMapLoad();
         SpawnLinkPlayers();
         SetCameraToTrackGuestPlayer();
         (*state)++;
@@ -2324,6 +2329,7 @@ static bool32 LoadMapInStepsLocal(u8 *state, bool32 a2)
         break;
     case 3:
         InitObjectEventsLocal();
+        MegaStone_OnMapLoad();
         SetCameraToTrackPlayer();
         (*state)++;
         break;
@@ -2390,6 +2396,7 @@ static bool32 ReturnToFieldLocal(u8 *state)
         ResetScreenForMapLoad();
         ResumeMap(FALSE);
         InitObjectEventsReturnToField();
+        MegaStone_OnMapLoad();
         if (gFieldCallback == FieldCallback_UseFly)
             RemoveFollowingPokemon();
         else
@@ -2432,6 +2439,7 @@ static bool32 ReturnToFieldLink(u8 *state)
     case 2:
         CreateLinkPlayerSprites();
         InitObjectEventsReturnToField();
+        MegaStone_OnMapLoad();
         SetCameraToTrackGuestPlayer_2();
         (*state)++;
         break;
