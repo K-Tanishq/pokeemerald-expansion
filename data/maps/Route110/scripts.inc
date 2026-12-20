@@ -370,9 +370,16 @@ Route110_EventScript_RivalTrigger3::
 
 Route110_EventScript_RivalScene::
 	lockall
+	goto_if_set FLAG_SYSTEM_NEW_SINNOH, Route110_EventScript_RivalSceneNewSystem
 	checkplayergender
 	call_if_eq VAR_RESULT, MALE, Route110_EventScript_PlayMayMusic
 	call_if_eq VAR_RESULT, FEMALE, Route110_EventScript_PlayBrendanMusic
+	goto Route110_EventScript_RivalSceneContinue
+
+Route110_EventScript_RivalSceneNewSystem::
+	call Route110_EventScript_PlayBrendanMusic
+
+Route110_EventScript_RivalSceneContinue::
 	applymovement LOCALID_ROUTE110_RIVAL, Common_Movement_WalkInPlaceFasterDown
 	waitmovement 0
 	applymovement LOCALID_ROUTE110_RIVAL, Common_Movement_ExclamationMark
@@ -383,6 +390,7 @@ Route110_EventScript_RivalScene::
 	call_if_eq VAR_0x8008, 1, Route110_EventScript_RivalApproachPlayer1
 	call_if_eq VAR_0x8008, 2, Route110_EventScript_RivalApproachPlayer2
 	call_if_eq VAR_0x8008, 3, Route110_EventScript_RivalApproachPlayer3
+	goto_if_set FLAG_SYSTEM_NEW_SINNOH, Route110_EventScript_BrendanBattle
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, Route110_EventScript_MayBattle
 	goto_if_eq VAR_RESULT, FEMALE, Route110_EventScript_BrendanBattle

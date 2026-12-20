@@ -676,6 +676,7 @@ RustboroCity_EventScript_Rival::
 	goto RustboroCity_EventScript_RivalEncounter
 
 RustboroCity_EventScript_PlayRivalMusic::
+	goto_if_set FLAG_SYSTEM_NEW_SINNOH, RustboroCity_EventScript_PlayBrendanMusic
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, RustboroCity_EventScript_PlayMayMusic
 	goto_if_eq VAR_RESULT, FEMALE, RustboroCity_EventScript_PlayBrendanMusic
@@ -818,6 +819,7 @@ RustboroCity_EventScript_RivalTrigger7::
 	goto RustboroCity_EventScript_RivalEncounter
 
 RustboroCity_EventScript_RivalEncounter::
+	goto_if_set FLAG_SYSTEM_NEW_SINNOH, RustboroCity_EventScript_BrendanEncounter
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, RustboroCity_EventScript_MayEncounter
 	goto_if_eq VAR_RESULT, FEMALE, RustboroCity_EventScript_BrendanEncounter

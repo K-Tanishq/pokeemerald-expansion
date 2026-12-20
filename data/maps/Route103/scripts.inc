@@ -19,6 +19,7 @@ Route103_EventScript_OpenAlteringCave::
 
 Route103_EventScript_Rival::
 	lockall
+	goto_if_set FLAG_SYSTEM_NEW_SINNOH, Route103_EventScript_RivalBrendan
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, Route103_EventScript_RivalMay
 	goto_if_eq VAR_RESULT, FEMALE, Route103_EventScript_RivalBrendan

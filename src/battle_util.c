@@ -10209,8 +10209,6 @@ bool32 AreMultiPartiesHalfTeams(void)
         return TRUE;
     }
 #else
-    enum DifficultyLevel difficulty = GetCurrentDifficultyLevel();
-
     if (B_MULTI_HALF_TEAMS)
     {
         gSpecialVar_Result = TRUE;
@@ -10225,8 +10223,8 @@ bool32 AreMultiPartiesHalfTeams(void)
 
     if (TRAINER_BATTLE_PARAM.opponentA == TRAINER_LINK_OPPONENT
      || IsTowerLinkMulti()
-     || (gTrainers[difficulty][TRAINER_BATTLE_PARAM.opponentA].multiTeamSize == MULTI_TEAM_SIZE_HALF)
-     || (gTrainers[difficulty][TRAINER_BATTLE_PARAM.opponentB].multiTeamSize == MULTI_TEAM_SIZE_HALF))
+     || (GetTrainerStructFromId(TRAINER_BATTLE_PARAM.opponentA)->multiTeamSize == MULTI_TEAM_SIZE_HALF)
+     || (GetTrainerStructFromId(TRAINER_BATTLE_PARAM.opponentB)->multiTeamSize == MULTI_TEAM_SIZE_HALF))
     {
         gSpecialVar_Result = TRUE;
         return TRUE;

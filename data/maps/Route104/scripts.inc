@@ -71,6 +71,7 @@ Route104_EventScript_RivalTrigger::
 
 @ Unused, shares script with Rustboro encounter instead
 Route104_EventScript_PlayRivalMusic::
+	goto_if_set FLAG_SYSTEM_NEW_SINNOH, Route104_EventScript_PlayBrendanMusic
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, Route104_EventScript_PlayMayMusic
 	goto_if_eq VAR_RESULT, FEMALE, Route104_EventScript_PlayBrendanMusic
@@ -85,6 +86,7 @@ Route104_EventScript_PlayBrendanMusic::
 	return
 
 Route104_EventScript_RivalEncounter::
+	goto_if_set FLAG_SYSTEM_NEW_SINNOH, Route104_EventScript_BrendanEncounter
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, Route104_EventScript_MayEncounter
 	goto_if_eq VAR_RESULT, FEMALE, Route104_EventScript_BrendanEncounter

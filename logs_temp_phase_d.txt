@@ -1,0 +1,21 @@
+## [2026-12-20] feature | Three-Trainer Starter System Phase D - Blue rival parties, encounter integration, rescue partner update
+
+Implemented Phase D: a new-system marker-gated rival trainer overlay and conditional PARTNER_RIVAL so Blue is the always-male rival with the correct Sinnoh counter-starter, while legacy Hoenn saves and parties stay unchanged and no save fields or layouts were added.
+
+What changed:
+- New include/rival_trainer.h and src/rival_trainer.c: marker-gated overlay for the 15 existing male Brendan rival IDs plus PARTNER_RIVAL, returning full Sinnoh rival parties keyed to the Phase B starter ownership API. Existing src/data/trainers.party, src/data/battle_partners.party, src/data/battle_partners.h and src/data/trainers.h are unchanged.
+- Inline overlay via RivalTrainer_GetOverlay inserted into GetTrainerStructFromId in include/data.h, so trainer name remains BRENDAN for new-system male IDs, portraits switch to Blue front pics (TRAINER_PIC_RIVAL_EARLY_FRLG early / TRAINER_PIC_RIVAL_LATE_FRLG late), gender/music become male, and the five legacy rival parties are preserved by returning the base trainer unchanged for legacy saves.
+- Updated direct gTrainers consumers to go through GetTrainerStructFromId: GetTrainerEncounterMusicId in src/pokemon.c, BXPY_PrepareEnemyParty in src/bxpy.c, and AreMultiPartiesHalfTeams in src/battle_util.c. The battle partner path continues to use the existing GetPartnerTrainerPic Phase C helper.
+- Scripts: added marker checks (FLAG_SYSTEM_NEW_SINNOH) in the five rival encounter scripts so new-system saves run only the existing male/Brendan paths and legacy paths are untouched: data/maps/Route103/scripts.inc, data/maps/Route104/scripts.inc, data/maps/RustboroCity/scripts.inc, data/maps/Route110/scripts.inc, data/maps/Route119/scripts.inc, data/maps/LilycoveCity/scripts.inc.
+- Tests: new test/rival_trainer.c and test fixtures in test/battle/trainer_control.party and test/battle/partner_control.party covering all three starter/counter mappings, new-system party generation for all five groups, legacy Hoenn party generation and starter mapping, overlay gating, all five encounter groups, conditional PARTNER_RIVAL, other partners unchanged, and the portrait helper. No PARTNER_RIVAL in the production party source, so the generated src/data/battle_partners.h also stays unchanged.
+
+Check:
+- make -j8 exit 0: ROM 27,181,688 B (81.01%), EWRAM 238,344 B (90.92%), IWRAM 28,020 B (85.51%).
+- make check TESTS="Rival trainer" 8/8 pass.
+- make check TESTS="Starter ownership" 15/15 pass.
+- make check TESTS="Story systems" 39/39 pass.
+- make check TESTS="SaveBlock" 3/3 pass.
+- make check TESTS="Character identity" 6/6 pass.
+- 9 changed FireRed shared objects compile with BUILD=firered (src/rival_trainer.o, src/pokemon.o, src/bxpy.o, src/battle_util.o, src/battle_setup.o, src/battle_partner.o, src/battle_controller_player_partner.o, src/battle_controller_recorded_partner.o, src/battle_transition.o).
+- Full FireRed build still blocked by the pre-existing unchanged src/dna_samples.c SaveBlock1 size assertion.
+- Not played in mGBA.

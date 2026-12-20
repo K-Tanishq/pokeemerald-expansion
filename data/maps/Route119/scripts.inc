@@ -39,9 +39,16 @@ Route119_EventScript_RivalTrigger2::
 Route119_EventScript_RivalEncounter::
 	lockall
 	addobject LOCALID_ROUTE119_RIVAL_ON_BIKE
+	goto_if_set FLAG_SYSTEM_NEW_SINNOH, Route119_EventScript_RivalEncounterNewSystem
 	checkplayergender
 	call_if_eq VAR_RESULT, MALE, Route119_EventScript_PlayMayMusic
 	call_if_eq VAR_RESULT, FEMALE, Route119_EventScript_PlayBrendanMusic
+	goto Route119_EventScript_RivalEncounterContinue
+
+Route119_EventScript_RivalEncounterNewSystem::
+	call Route119_EventScript_PlayBrendanMusic
+
+Route119_EventScript_RivalEncounterContinue::
 	delay 65
 	call_if_eq VAR_TEMP_1, 1, Route119_EventScript_RivalEnter1
 	call_if_eq VAR_TEMP_1, 2, Route119_EventScript_RivalEnter2
@@ -53,6 +60,7 @@ Route119_EventScript_RivalEncounter::
 	removeobject LOCALID_ROUTE119_RIVAL_ON_BIKE
 	addobject LOCALID_ROUTE119_RIVAL
 	delay 30
+	goto_if_set FLAG_SYSTEM_NEW_SINNOH, Route119_EventScript_BattleBrendan
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, Route119_EventScript_BattleMay
 	goto_if_eq VAR_RESULT, FEMALE, Route119_EventScript_BattleBrendan
