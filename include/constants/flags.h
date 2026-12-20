@@ -54,7 +54,7 @@
 #else
 
 #define FLAG_HIDE_LITTLEROOT_PROTOTYPE_MON 0x20 // Hides the Littleroot cinematic prototype Pokemon until spawned
-#define FLAG_UNUSED_0x021    0x21 // Unused Flag
+#define FLAG_SYSTEM_NEW_SINNOH 0x21 // Marks a save created with the Sinnoh starter system
 #define FLAG_UNUSED_0x022    0x22 // Unused Flag
 #define FLAG_UNUSED_0x023    0x23 // Unused Flag
 #define FLAG_UNUSED_0x024    0x24 // Unused Flag

@@ -41,6 +41,7 @@
 #include "special_encounters.h"
 #include "sound.h"
 #include "starter_choose.h"
+#include "starter_ownership.h"
 #include "story_systems.h"
 #include "strings.h"
 #include "string_util.h"
@@ -1080,13 +1081,21 @@ void ChooseStarter(void)
     gMain.savedCallback = CB2_GiveStarter;
 }
 
+void BattleSetup_GiveStarter(u16 starterSelection)
+{
+    enum Species starterMon;
+
+    *GetVarPointer(VAR_STARTER_MON) = starterSelection;
+    starterMon = StarterOwnership_GetStarterSpecies(starterSelection);
+    if (starterMon == SPECIES_NONE)
+        return;
+    StarterOwnership_SetNewSystemMarker();
+    ScriptGiveMon(starterMon, 5, ITEM_NONE);
+}
+
 static void CB2_GiveStarter(void)
 {
-    u16 starterMon;
-
-    *GetVarPointer(VAR_STARTER_MON) = gSpecialVar_Result;
-    starterMon = GetStarterPokemon(gSpecialVar_Result);
-    ScriptGiveMon(starterMon, 5, ITEM_NONE);
+    BattleSetup_GiveStarter(gSpecialVar_Result);
     ResetTasks();
     PlayBattleBGM();
     SetMainCallback2(CB2_StartFirstBattle);

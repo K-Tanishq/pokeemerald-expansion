@@ -15,6 +15,7 @@
 #include "constants/rgb.h"
 #include "trainer_pokemon_sprites.h"
 #include "starter_choose.h"
+#include "starter_ownership.h"
 #include "decompress.h"
 #include "intro_credits_graphics.h"
 #include "sound.h"
@@ -1542,7 +1543,7 @@ static void SpriteCB_CreditsMonBg(struct Sprite *sprite)
 
 static void DeterminePokemonToShow(void)
 {
-    enum NationalDexOrder starter = SpeciesToNationalPokedexNum(GetStarterPokemon(VarGet(VAR_STARTER_MON)));
+    enum NationalDexOrder starter = SpeciesToNationalPokedexNum(StarterOwnership_GetBaseStarterSpecies());
     u16 page;
     enum NationalDexOrder dexNum;
     u16 j;

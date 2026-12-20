@@ -34,9 +34,19 @@ PetalburgCity_PokemonCenter_1F_EventScript_Woman::
 	end
 
 PetalburgCity_PokemonCenter_1F_EventScript_SayStarterTypeInfo::
+.if !IS_FRLG
+	goto_if_set FLAG_SYSTEM_NEW_SINNOH, PetalburgCity_PokemonCenter_1F_EventScript_SaySinnohStarterTypeInfo
+.endif
 	call_if_eq VAR_STARTER_MON, 0, PetalburgCity_PokemonCenter_1F_EventScript_SayTreeckoType
 	call_if_eq VAR_STARTER_MON, 1, PetalburgCity_PokemonCenter_1F_EventScript_SayTorchicType
 	call_if_eq VAR_STARTER_MON, 2, PetalburgCity_PokemonCenter_1F_EventScript_SayMudkipType
+	release
+	end
+
+PetalburgCity_PokemonCenter_1F_EventScript_SaySinnohStarterTypeInfo::
+	call_if_eq VAR_STARTER_MON, 0, PetalburgCity_PokemonCenter_1F_EventScript_SayTurtwigType
+	call_if_eq VAR_STARTER_MON, 1, PetalburgCity_PokemonCenter_1F_EventScript_SayChimcharType
+	call_if_eq VAR_STARTER_MON, 2, PetalburgCity_PokemonCenter_1F_EventScript_SayPiplupType
 	release
 	end
 
@@ -50,6 +60,18 @@ PetalburgCity_PokemonCenter_1F_EventScript_SayTorchicType::
 
 PetalburgCity_PokemonCenter_1F_EventScript_SayMudkipType::
 	msgbox PetalburgCity_PokemonCenter_1F_Text_MudkipIsWaterType, MSGBOX_DEFAULT
+	return
+
+PetalburgCity_PokemonCenter_1F_EventScript_SayTurtwigType::
+	msgbox PetalburgCity_PokemonCenter_1F_Text_TurtwigIsGrassType, MSGBOX_DEFAULT
+	return
+
+PetalburgCity_PokemonCenter_1F_EventScript_SayChimcharType::
+	msgbox PetalburgCity_PokemonCenter_1F_Text_ChimcharIsFireType, MSGBOX_DEFAULT
+	return
+
+PetalburgCity_PokemonCenter_1F_EventScript_SayPiplupType::
+	msgbox PetalburgCity_PokemonCenter_1F_Text_PiplupIsWaterType, MSGBOX_DEFAULT
 	return
 
 PetalburgCity_PokemonCenter_1F_Text_PCStorageSystem:
@@ -87,6 +109,29 @@ PetalburgCity_PokemonCenter_1F_Text_TorchicIsFireType:
 
 PetalburgCity_PokemonCenter_1F_Text_MudkipIsWaterType:
 	.string "For example, your MUDKIP\n"
+	.string "is a WATER type.\p"
+	.string "It's strong against the FIRE type.\p"
+	.string "But, it's weak against GRASS-type\n"
+	.string "and ELECTRIC-type POKéMON.$"
+
+PetalburgCity_PokemonCenter_1F_Text_TurtwigIsGrassType:
+	.string "For example, your TURTWIG\n"
+	.string "is a GRASS type.\p"
+	.string "It's strong against the WATER and\n"
+	.string "GROUND types.\p"
+	.string "But, it's weak against FIRE-type\n"
+	.string "POKéMON.$"
+
+PetalburgCity_PokemonCenter_1F_Text_ChimcharIsFireType:
+	.string "For example, your CHIMCHAR\n"
+	.string "is a FIRE type.\p"
+	.string "It's strong against the GRASS and\n"
+	.string "BUG types.\p"
+	.string "But, it's weak against WATER-type\n"
+	.string "POKéMON.$"
+
+PetalburgCity_PokemonCenter_1F_Text_PiplupIsWaterType:
+	.string "For example, your PIPLUP\n"
 	.string "is a WATER type.\p"
 	.string "It's strong against the FIRE type.\p"
 	.string "But, it's weak against GRASS-type\n"

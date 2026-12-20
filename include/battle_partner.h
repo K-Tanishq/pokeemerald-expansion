@@ -3,9 +3,11 @@
 
 #include "difficulty.h"
 #include "constants/battle_partner.h"
+#include "constants/trainers.h"
 
 void FillPartnerParty(u16 trainerId);
 enum TrainerClassID GetPartnerClass(u16 trainerId);
 void GetInGamePartnerName(u8 *dst, u16 trainerId);
+enum TrainerPicID GetPartnerTrainerPic(u16 trainerId);
 
 #endif // BATTLE_PARTNER_H

@@ -169,3 +169,13 @@ when the view closes, after destroying the icon sprite.
 **Symptom:** after choosing Yes to ignore the blocker, the interaction ended, but one ordinary step started the same interaction again.
 **Cause:** cancellation returned the temporary Pokemon and reset the task, but left the stone undiscovered and eligible. `MegaStone_OnPlayerStep()` selected it again immediately. The earlier Sceptile fix only cleared stale player step state and covered normal discovery, which marks the stone discovered.
 **Rule:** after any cancel or abort that leaves the stone unresolved, suppress that stone in the shared finish cleanup until the player leaves its detection radius or changes map. Clear suppression on map load/transition; do not mark the stone discovered to suppress it.
+
+### Two make builds ran at the same time
+**Symptom:** `jsonproc` failed to parse `src/data/heal_locations.json` and git showed the file modified.
+**Cause:** a FireRed target and `make check` both regenerated shared map JSON files at once.
+**Rule:** run only one make build at a time.
+
+### Blue's overworld graphics ID was truncated
+**Symptom:** the Blue rival loaded the wrong sprite or failed a graphics-info lookup.
+**Cause:** `sRivalAvatarGfxIds` stored object-event graphics IDs in `u8`; Blue's ID 294 wraps to 38.
+**Rule:** store object-event graphics IDs in `u16` or wider.

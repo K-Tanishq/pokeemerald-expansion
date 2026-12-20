@@ -9,6 +9,7 @@
 #include "difficulty.h"
 #include "malloc.h"
 #include "string_util.h"
+#include "trainer.h"
 #include "trainer_util.h"
 #include "text.h"
 
@@ -47,6 +48,16 @@ static enum PartnerType GetPartnerType(u16 trainerId)
 }
 
 _Static_assert(TRAINER_PARTNER(PARTNER_NONE) >= TRAINER_EREADER, "Reserved partner ids are overlapping with user-defined partner ids");
+
+enum TrainerPicID GetPartnerTrainerPic(u16 trainerId)
+{
+    // Blue has no back picture yet. Use a safe male back portrait for the
+    // rival rescue partner until a real Blue back picture is available.
+    if (trainerId == TRAINER_PARTNER(PARTNER_RIVAL))
+        return TRAINER_PIC_BRENDAN;
+
+    return GetTrainerPicFromId(trainerId);
+}
 
 static void FillPresetPartnerParty(u16 trainerId)
 {

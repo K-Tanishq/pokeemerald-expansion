@@ -261,6 +261,45 @@ to `sizeof` directly; they differ by 0x80 by design.
   tests. The details view correctly displays the stored `defeated` bit, but normal play
   cannot set it yet; wiring defeat registration is outside Phase F scope.
 
+**[done] Three-Trainer Starter System — Phase B (core starter data and ownership).**
+- Emerald starter table now gives Turtwig (slot 0), Chimchar (slot 1) and Piplup (slot 2)
+  at level 5; FRLG starter macros and selection flow are unchanged.
+- New `include/starter_ownership.h` / `src/starter_ownership.c`: line ownership covers
+  base species, both evolutions and Ancestral Torterra/Infernape/Empoleon through
+  `GetBaseSpecies` and existing form tables. New-system marker is `FLAG_SYSTEM_NEW_SINNOH`
+  (`0x21`, formerly `FLAG_UNUSED_0x021`). Marker + valid `VAR_STARTER_MON` is `NEW_SINNOH`;
+  marker clear with party/`FLAG_SYS_POKEMON_GET` is `LEGACY_HOENN` (old Treecko/Torchic/
+  Mudkip interpretation); everything else fails safe as `UNKNOWN`.
+- `BattleSetup_GiveStarter` sets the marker only after starter selection; normal new game
+  and quickstart both clear it through `NewGameInitData`/`InitEventData` before selection.
+  Updated `IsStarterInParty`, credits base-starter lookup and Petalburg PC starter-type
+  dialogue (Sinnoh branch plus preserved legacy Hoenn branch). No save fields or layouts
+  changed; rival/third-trainer and Mauville doll updates remain deferred.
+- 15 new starter ownership tests pass; Story systems 39/39 and SaveBlock 3/3 pass; main
+  Emerald build passes. FireRed full build remains blocked by the unchanged pre-existing
+  `src/dna_samples.c` SaveBlock1 size assertion; Phase B FireRed objects and shared map
+  scripts compile cleanly. Not hand-played in mGBA.
+
+**[done] Three-Trainer Starter System — Phase C (character graphics: Red, Blue and Leaf).**
+- Male player uses Red and female player uses Leaf for normal walk/run, Mach Bike, Surf,
+  fishing, field moves/interactions, VS Seeker and reflections. Approved fallbacks:
+  Acro Bike = Brendan/May Acro Bike, Underwater = Brendan/May Underwater, Watering =
+  Brendan/May Watering. Red/Green graphics, palettes and reflection entries are now
+  available in Emerald while FRLG guards still protect the rest. Isolated
+  `sAnimTable_RedLeafNormal` uses the FRLG run animations for Red/Green normal sprites.
+- Rival is always Blue (normal and bike fallback), with Brendan fallbacks for unsupported
+  special movement states; old gender branches were removed. Rival name, story behavior,
+  parties, trainer IDs and encounter scripts are unchanged; rival house objects updated.
+- New `include/character_identity.h` / `src/character_identity.c` provides reusable player,
+  rival and third-trainer identity mapping (male player → Leaf, female player → Red) without
+  adding NPCs or map appearances.
+- `PARTNER_RIVAL` uses the isolated `GetPartnerTrainerPic` helper with temporary safe male
+  back portrait `TRAINER_PIC_BRENDAN`; rescue mechanics and party data unchanged.
+- Verification: 6/6 Character identity tests; 15 changed FireRed objects compile; Emerald
+  build passes. Full FireRed build still blocked by pre-existing `src/dna_samples.c`
+  SaveBlock1 size assertion. No save fields or layouts changed. Not hand-played in mGBA;
+  visual behavior and animations remain unverified on hardware/emulator.
+
 ## 1. Phase 4 work still missing
 
 - **[done] Rival is a visible character.** Petalburg Woods now has a rival object
