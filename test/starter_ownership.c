@@ -5,6 +5,7 @@
 #include "battle_setup.h"
 #include "event_data.h"
 #include "field_specials.h"
+#include "item.h"
 #include "load_save.h"
 #include "main.h"
 #include "malloc.h"
@@ -17,13 +18,33 @@
 #include "starter_ownership.h"
 #include "test/test.h"
 #include "constants/flags.h"
+#include "constants/items.h"
 #include "constants/pokemon.h"
 #include "constants/species.h"
 #include "constants/vars.h"
 
+static const enum Item sRelicItems[] = {
+    ITEM_INFERNAPE_RELIC,
+    ITEM_TORTERRA_RELIC,
+    ITEM_EMPOLEON_RELIC,
+};
+
+static const enum StarterLine sRelicLines[] = {
+    STARTER_LINE_CHIMCHAR,
+    STARTER_LINE_TURTWIG,
+    STARTER_LINE_PIPLUP,
+};
+
+static const enum Species sRelicLineSpecies[][4] = {
+    { SPECIES_CHIMCHAR, SPECIES_MONFERNO, SPECIES_INFERNAPE, SPECIES_INFERNAPE_ANCESTRAL },
+    { SPECIES_TURTWIG, SPECIES_GROTLE, SPECIES_TORTERRA, SPECIES_TORTERRA_ANCESTRAL },
+    { SPECIES_PIPLUP, SPECIES_PRINPLUP, SPECIES_EMPOLEON, SPECIES_EMPOLEON_ANCESTRAL },
+};
+
 static void ResetStarterTestState(void)
 {
     InitEventData();
+    ClearBag();
     ZeroPlayerPartyMons();
     gSaveBlock1Ptr->playerPartyCount = 0;
 }
@@ -414,5 +435,154 @@ TEST("Starter ownership: IsStarterInParty recognizes new stages and Ancestral fo
     CreatePartySpecies(SPECIES_GROVYLE);
     EXPECT(!IsStarterInParty());
     CreatePartySpecies(SPECIES_TURTWIG);
+    EXPECT(!IsStarterInParty());
+}
+
+TEST("Starter ownership: relic-to-line mapping is exact")
+{
+    ResetStarterTestState();
+
+    EXPECT_EQ(StarterOwnership_GetLineForRelic(ITEM_INFERNAPE_RELIC), STARTER_LINE_CHIMCHAR);
+    EXPECT_EQ(StarterOwnership_GetLineForRelic(ITEM_TORTERRA_RELIC), STARTER_LINE_TURTWIG);
+    EXPECT_EQ(StarterOwnership_GetLineForRelic(ITEM_EMPOLEON_RELIC), STARTER_LINE_PIPLUP);
+    EXPECT_EQ(StarterOwnership_GetLineForRelic(ITEM_NONE), STARTER_LINE_NONE);
+    EXPECT_EQ(StarterOwnership_GetLineForRelic(ITEM_POTION), STARTER_LINE_NONE);
+    EXPECT_EQ(StarterOwnership_GetLineForRelic(ITEM_RELIC_COPPER), STARTER_LINE_NONE);
+}
+
+TEST("Starter ownership: each relic independently recognizes its line without a party")
+{
+    for (u32 i = 0; i < ARRAY_COUNT(sRelicItems); i++)
+    {
+        ResetStarterTestState();
+        EXPECT(AddBagItem(sRelicItems[i], 1));
+        EXPECT(CheckBagHasItem(sRelicItems[i], 1));
+
+        EXPECT_EQ(StarterOwnership_GetLineForRelic(sRelicItems[i]), sRelicLines[i]);
+        EXPECT(StarterOwnership_OwnsLine(sRelicLines[i]));
+        for (u32 species = 0; species < ARRAY_COUNT(sRelicLineSpecies[i]); species++)
+            EXPECT(StarterOwnership_IsOwnedSpecies(sRelicLineSpecies[i][species]));
+
+        for (u32 other = 0; other < ARRAY_COUNT(sRelicItems); other++)
+        {
+            if (other == i)
+                continue;
+
+            EXPECT(!StarterOwnership_OwnsLine(sRelicLines[other]));
+            EXPECT(!StarterOwnership_IsOwnedSpecies(sRelicLineSpecies[other][0]));
+            EXPECT(!StarterOwnership_IsOwnedSpecies(sRelicLineSpecies[other][3]));
+        }
+
+        EXPECT(!IsStarterInParty());
+    }
+}
+
+TEST("Starter ownership: multiple relics recognize multiple starter lines")
+{
+    ResetStarterTestState();
+    for (u32 i = 0; i < ARRAY_COUNT(sRelicItems); i++)
+        EXPECT(AddBagItem(sRelicItems[i], 1));
+
+    for (u32 i = 0; i < ARRAY_COUNT(sRelicItems); i++)
+    {
+        EXPECT(StarterOwnership_OwnsLine(sRelicLines[i]));
+        for (u32 species = 0; species < ARRAY_COUNT(sRelicLineSpecies[i]); species++)
+            EXPECT(StarterOwnership_IsOwnedSpecies(sRelicLineSpecies[i][species]));
+    }
+
+    EXPECT_EQ(StarterOwnership_GetSystem(), STARTER_SYSTEM_UNKNOWN);
+    EXPECT(!StarterOwnership_IsNewSystem());
+    EXPECT(!FlagGet(FLAG_SYSTEM_NEW_SINNOH));
+}
+
+TEST("Starter ownership: new-system save recognizes selected and relic lines without a party")
+{
+    SetNewSystemSave(0);
+    EXPECT(StarterOwnership_OwnsLine(STARTER_LINE_TURTWIG));
+    EXPECT(!StarterOwnership_OwnsLine(STARTER_LINE_CHIMCHAR));
+    EXPECT(!StarterOwnership_IsOwnedSpecies(SPECIES_INFERNAPE_ANCESTRAL));
+    EXPECT(!IsStarterInParty());
+
+    EXPECT(AddBagItem(ITEM_INFERNAPE_RELIC, 1));
+
+    EXPECT(StarterOwnership_OwnsLine(STARTER_LINE_TURTWIG));
+    EXPECT(StarterOwnership_OwnsLine(STARTER_LINE_CHIMCHAR));
+    EXPECT(!StarterOwnership_OwnsLine(STARTER_LINE_PIPLUP));
+    EXPECT(StarterOwnership_IsOwnedSpecies(SPECIES_TORTERRA_ANCESTRAL));
+    EXPECT(StarterOwnership_IsOwnedSpecies(SPECIES_INFERNAPE_ANCESTRAL));
+    EXPECT(!StarterOwnership_IsOwnedSpecies(SPECIES_EMPOLEON_ANCESTRAL));
+    EXPECT_EQ(StarterOwnership_GetOwnedLine(), STARTER_LINE_TURTWIG);
+    EXPECT_EQ(StarterOwnership_GetOwnedStarterSpecies(), SPECIES_TURTWIG);
+    EXPECT_EQ(StarterOwnership_GetBaseStarterSpecies(), SPECIES_TURTWIG);
+    EXPECT(!IsStarterInParty());
+}
+
+TEST("Starter ownership: relic-owned line is recognized for party ownership checks")
+{
+    SetNewSystemSave(0);
+    CreatePartySpecies(SPECIES_MONFERNO);
+    EXPECT(!IsStarterInParty());
+    EXPECT(!StarterOwnership_IsOwnedSpecies(SPECIES_MONFERNO));
+
+    EXPECT(AddBagItem(ITEM_INFERNAPE_RELIC, 1));
+
+    EXPECT(StarterOwnership_IsOwnedSpecies(SPECIES_MONFERNO));
+    EXPECT(StarterOwnership_IsOwnedSpecies(SPECIES_INFERNAPE_ANCESTRAL));
+    EXPECT(IsStarterInParty());
+}
+
+TEST("Starter ownership: no party and no relic does not claim another line")
+{
+    SetNewSystemSave(0);
+    EXPECT(StarterOwnership_OwnsLine(STARTER_LINE_TURTWIG));
+    EXPECT(!StarterOwnership_OwnsLine(STARTER_LINE_CHIMCHAR));
+    EXPECT(!StarterOwnership_OwnsLine(STARTER_LINE_PIPLUP));
+    EXPECT(!StarterOwnership_IsOwnedSpecies(SPECIES_CHIMCHAR));
+    EXPECT(!StarterOwnership_IsOwnedSpecies(SPECIES_INFERNAPE_ANCESTRAL));
+    EXPECT(!StarterOwnership_IsOwnedSpecies(SPECIES_EMPOLEON));
+
+    ResetStarterTestState();
+    EXPECT(!StarterOwnership_OwnsLine(STARTER_LINE_TURTWIG));
+    EXPECT(!StarterOwnership_OwnsLine(STARTER_LINE_CHIMCHAR));
+    EXPECT(!StarterOwnership_OwnsLine(STARTER_LINE_PIPLUP));
+}
+
+TEST("Starter ownership: legacy save keeps Hoenn classification when it has a relic")
+{
+    ResetStarterTestState();
+    FlagSet(FLAG_SYS_POKEMON_GET);
+    VarSet(VAR_STARTER_MON, 0);
+    CreatePartySpecies(SPECIES_TREECKO);
+    EXPECT(AddBagItem(ITEM_INFERNAPE_RELIC, 1));
+
+    EXPECT_EQ(StarterOwnership_GetSystem(), STARTER_SYSTEM_LEGACY_HOENN);
+    EXPECT(!StarterOwnership_IsNewSystem());
+    EXPECT(!FlagGet(FLAG_SYSTEM_NEW_SINNOH));
+    EXPECT_EQ(StarterOwnership_GetOwnedLine(), STARTER_LINE_NONE);
+    EXPECT_EQ(StarterOwnership_GetOwnedStarterSpecies(), SPECIES_NONE);
+    EXPECT_EQ(StarterOwnership_GetBaseStarterSpecies(), SPECIES_TREECKO);
+    EXPECT_EQ(StarterOwnership_GetLegacyStarterSpecies(), SPECIES_TREECKO);
+    EXPECT_EQ(StarterOwnership_GetLineForRelic(ITEM_INFERNAPE_RELIC), STARTER_LINE_CHIMCHAR);
+    EXPECT(StarterOwnership_OwnsLine(STARTER_LINE_CHIMCHAR));
+    EXPECT(!StarterOwnership_OwnsLine(STARTER_LINE_TURTWIG));
+    EXPECT(IsStarterInParty());
+
+    CreatePartySpecies(SPECIES_CHIMCHAR);
+    EXPECT(!IsStarterInParty());
+}
+
+TEST("Starter ownership: unknown save stays UNKNOWN with a relic and keeps the flag clear")
+{
+    ResetStarterTestState();
+    EXPECT(AddBagItem(ITEM_EMPOLEON_RELIC, 1));
+
+    EXPECT_EQ(StarterOwnership_GetSystem(), STARTER_SYSTEM_UNKNOWN);
+    EXPECT(!StarterOwnership_IsNewSystem());
+    EXPECT(!FlagGet(FLAG_SYSTEM_NEW_SINNOH));
+    EXPECT_EQ(StarterOwnership_GetOwnedLine(), STARTER_LINE_NONE);
+    EXPECT_EQ(StarterOwnership_GetOwnedStarterSpecies(), SPECIES_NONE);
+    EXPECT_EQ(StarterOwnership_GetBaseStarterSpecies(), SPECIES_NONE);
+    EXPECT_EQ(StarterOwnership_GetLineForRelic(ITEM_EMPOLEON_RELIC), STARTER_LINE_PIPLUP);
+    EXPECT(StarterOwnership_OwnsLine(STARTER_LINE_PIPLUP));
     EXPECT(!IsStarterInParty());
 }

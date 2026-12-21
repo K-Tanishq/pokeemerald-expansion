@@ -24,3 +24,13 @@
 **Symptom:** third-trainer tests read wrong party data for IDs 855–860 while the production build was correct.
 **Cause:** the test runner builds its own `gTrainers` from `test/battle/trainer_control.party`, not from `src/data/trainers.h`.
 **Rule:** when adding production trainer IDs that tests inspect, add matching fixture entries to `test/battle/trainer_control.party` (and `partner_control.party` for partners).
+
+### Do not fold relic ownership into the single-line starter getter
+**Symptom:** Making `StarterOwnership_GetOwnedLine()` consider relics would give rival and third-trainer counter-starter code ambiguous choices when the player owns multiple relics.
+**Cause:** `GetOwnedLine()` describes the one Sinnoh starter selected with `VAR_STARTER_MON`; relic ownership is a set of lines and can be simultaneous.
+**Rule:** query relic-aware ownership with `StarterOwnership_OwnsLine()` or `StarterOwnership_IsOwnedSpecies()`. Keep `GetOwnedLine()` for selected-starter consumers such as rival and third-trainer counter selection.
+
+### Building another version can truncate `src/data/heal_locations.json` under parallel `mapjson`
+**Symptom:** A full version build failed in `jsonproc` with `parse error at line 289 ... unexpected end of input`; `src/data/heal_locations.json` had shrunk by 66 lines.
+**Cause:** `map_data_rules.mk` invokes the multi-target `mapjson groups` recipe twice in parallel, and its `clean_heal_locations` read/write can truncate the source JSON.
+**Rule:** run `make MAP_VERSION=<version> -j1 generated` serially before parallel version builds, and restore a corrupted tracked `src/data/heal_locations.json` from Git.

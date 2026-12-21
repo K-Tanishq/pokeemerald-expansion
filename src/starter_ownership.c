@@ -1,10 +1,21 @@
 #include "global.h"
 #include "starter_ownership.h"
 #include "event_data.h"
+#include "item.h"
 #include "pokemon.h"
 #include "starter_choose.h"
 #include "constants/flags.h"
 #include "constants/vars.h"
+
+static const struct StarterRelicLine
+{
+    enum Item item;
+    enum StarterLine line;
+} sStarterRelics[] = {
+    { ITEM_INFERNAPE_RELIC, STARTER_LINE_CHIMCHAR },
+    { ITEM_TORTERRA_RELIC, STARTER_LINE_TURTWIG },
+    { ITEM_EMPOLEON_RELIC, STARTER_LINE_PIPLUP },
+};
 
 #if !IS_FRLG
 static enum Species GetHoennStarterSpecies(u16 starterMon)
@@ -89,6 +100,17 @@ enum StarterLine StarterOwnership_GetLineForSpecies(enum Species species)
     }
 }
 
+enum StarterLine StarterOwnership_GetLineForRelic(enum Item item)
+{
+    for (u32 i = 0; i < ARRAY_COUNT(sStarterRelics); i++)
+    {
+        if (sStarterRelics[i].item == item)
+            return sStarterRelics[i].line;
+    }
+
+    return STARTER_LINE_NONE;
+}
+
 enum StarterLine StarterOwnership_GetOwnedLine(void)
 {
     if (StarterOwnership_GetSystem() != STARTER_SYSTEM_NEW_SINNOH)
@@ -97,14 +119,28 @@ enum StarterLine StarterOwnership_GetOwnedLine(void)
     return StarterOwnership_GetLineForStarter(VarGet(VAR_STARTER_MON));
 }
 
-bool32 StarterOwnership_IsOwnedSpecies(enum Species species)
+bool32 StarterOwnership_OwnsLine(enum StarterLine line)
 {
-    enum StarterLine ownedLine = StarterOwnership_GetOwnedLine();
-
-    if (ownedLine == STARTER_LINE_NONE)
+    if (line == STARTER_LINE_NONE)
         return FALSE;
 
-    return StarterOwnership_GetLineForSpecies(species) == ownedLine;
+    if (StarterOwnership_GetOwnedLine() == line)
+        return TRUE;
+
+    for (u32 i = 0; i < ARRAY_COUNT(sStarterRelics); i++)
+    {
+        if (sStarterRelics[i].line == line && CheckBagHasItem(sStarterRelics[i].item, 1))
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
+bool32 StarterOwnership_IsOwnedSpecies(enum Species species)
+{
+    enum StarterLine line = StarterOwnership_GetLineForSpecies(species);
+
+    return line != STARTER_LINE_NONE && StarterOwnership_OwnsLine(line);
 }
 
 enum Species StarterOwnership_GetStarterSpecies(u16 starterMon)
