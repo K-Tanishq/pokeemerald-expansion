@@ -962,7 +962,9 @@ void GetPlayerBigGuyGirlString(void)
 
 void GetRivalSonDaughterString(void)
 {
-    if (gSaveBlock2Ptr->playerGender == MALE)
+    // New-system saves always have the male rival Blue, so his mother says "son".
+    // Legacy saves keep the original gender-dependent rival wording.
+    if (!StarterOwnership_IsNewSystem() && gSaveBlock2Ptr->playerGender == MALE)
         StringCopy(gStringVar1, sText_Daughter);
     else
         StringCopy(gStringVar1, sText_Son);

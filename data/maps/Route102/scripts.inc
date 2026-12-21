@@ -1,5 +1,10 @@
 Route102_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, Route102_OnTransition
 	.byte 0
+
+Route102_OnTransition:
+	call Common_EventScript_SetupThirdTrainerCameo
+	end
 
 Route102_EventScript_LittleBoy::
 	msgbox Route102_Text_ImNotVeryTall, MSGBOX_NPC
@@ -107,3 +112,15 @@ Route102_Text_RouteSignOldale:
 Route102_Text_RouteSignPetalburg:
 	.string "ROUTE 102\n"
 	.string "{LEFT_ARROW} PETALBURG CITY$"
+
+Route102_EventScript_ThirdTrainer::
+	msgbox Route102_Text_ThirdTrainer, MSGBOX_NPC
+	end
+
+Route102_Text_ThirdTrainer:
+	.string "Hey, {PLAYER}! Are you exploring\n"
+	.string "HOENN too?\p"
+	.string "My brother {RIVAL} is always rushing\n"
+	.string "from one challenge to the next.\p"
+	.string "I prefer to stop and enjoy the view.\n"
+	.string "Good luck out there!$"

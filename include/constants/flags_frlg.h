@@ -2695,5 +2695,13 @@
 #define FLAG_TEMP_HIDE_FOLLOWER                 FLAG_TEMP_E
 #define FLAG_TEMP_HIDE_MIRAGE_ISLAND_BERRY_TREE FLAG_TEMP_11
 
+// Emerald-only flags referenced by shared Emerald map scripts. They map to 0 in FRLG so
+// those scripts link; the associated maps and systems do not run in FRLG.
+#define FLAG_SYSTEM_NEW_SINNOH                  0
+#define FLAG_HIDE_LITTLEROOT_PROTOTYPE_MON     0
+#define FLAG_CINEMATIC_PROTOTYPE_DONE          0
+#define FLAG_HIDE_PETALBURG_WOODS_RIVAL        0
+#define FLAG_HIDE_THIRD_TRAINER_CAMEO          0
+#define FLAG_HIDE_THIRD_TRAINER_BATTLE         0
 
 #endif // GUARD_CONSTANTS_FLAGS_H

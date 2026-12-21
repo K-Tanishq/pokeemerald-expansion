@@ -4,6 +4,7 @@ OldaleTown_MapScripts::
 
 OldaleTown_OnTransition:
 	call Common_EventScript_SetupRivalGfxId
+	call Common_EventScript_SetupThirdTrainerCameo
 	setflag FLAG_VISITED_OLDALE_TOWN
 	call_if_unset FLAG_ADVENTURE_STARTED, OldaleTown_EventScript_BlockWestEntrance
 	call_if_unset FLAG_RECEIVED_POTION_OLDALE, OldaleTown_EventScript_MoveMartEmployee
@@ -394,4 +395,16 @@ OldaleTown_Text_BrendanLetsGoBack:
 OldaleTown_Text_TownSign:
 	.string "OLDALE TOWN\n"
 	.string "“Where things start off scarce.”$"
+
+OldaleTown_EventScript_ThirdTrainer::
+	msgbox OldaleTown_Text_ThirdTrainer, MSGBOX_NPC
+	end
+
+OldaleTown_Text_ThirdTrainer:
+	.string "Hi again, {PLAYER}!\n"
+	.string "It's nice to see a friendly face.\p"
+	.string "My brother {RIVAL} rushes ahead\n"
+	.string "without ever slowing down.\p"
+	.string "I like to take my time and enjoy\n"
+	.string "HOENN. See you around!$"
 

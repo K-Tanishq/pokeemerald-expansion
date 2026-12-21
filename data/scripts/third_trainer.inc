@@ -1,0 +1,7 @@
+Common_EventScript_SetupThirdTrainerCameo::
+	special ThirdTrainer_SetupCameo
+	return
+
+Common_EventScript_SetupThirdTrainerBattle::
+	special ThirdTrainer_SetupBattle
+	return

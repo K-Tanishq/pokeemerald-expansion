@@ -1207,6 +1207,7 @@ EventScript_BackupMrBrineyLocation::
 
 	.include "data/scripts/surf.inc"
 	.include "data/scripts/rival_graphics.inc"
+	.include "data/scripts/third_trainer.inc"
 	.include "data/scripts/set_gym_trainers.inc"
 
 EventScript_CancelMessageBox::

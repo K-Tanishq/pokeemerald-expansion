@@ -527,7 +527,9 @@ static u16 StorySystems_BeginEncounterFor(u16 trainerA, u16 trainerB)
     STORY_SAVE.activeEncounterId = encounterId;
 
     // Script mirror for branching; the save struct stays authoritative for C.
+#if !IS_FRLG
     VarSet(VAR_STORY_ACTIVE_ENCOUNTER, encounterId);
+#endif
 
     return encounterId;
 }
@@ -546,7 +548,9 @@ void StorySys_ClearActiveEncounter(void)
 {
     STORY_SAVE.activeEncounterId = EVIL_ENCOUNTER_ID_NONE;
 
+#if !IS_FRLG
     VarSet(VAR_STORY_ACTIVE_ENCOUNTER, EVIL_ENCOUNTER_ID_NONE);
+#endif
 }
 
 void StorySys_HandleBattleLoss(u16 trainerA, u16 trainerB)

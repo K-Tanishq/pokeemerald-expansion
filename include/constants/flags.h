@@ -55,8 +55,8 @@
 
 #define FLAG_HIDE_LITTLEROOT_PROTOTYPE_MON 0x20 // Hides the Littleroot cinematic prototype Pokemon until spawned
 #define FLAG_SYSTEM_NEW_SINNOH 0x21 // Marks a save created with the Sinnoh starter system
-#define FLAG_UNUSED_0x022    0x22 // Unused Flag
-#define FLAG_UNUSED_0x023    0x23 // Unused Flag
+#define FLAG_HIDE_THIRD_TRAINER_CAMEO   0x22 // Hides the third trainer cameo objects on legacy saves
+#define FLAG_HIDE_THIRD_TRAINER_BATTLE  0x23 // Hides the Lilycove third trainer on legacy saves and after defeat
 #define FLAG_UNUSED_0x024    0x24 // Unused Flag
 #define FLAG_UNUSED_0x025    0x25 // Unused Flag
 #define FLAG_UNUSED_0x026    0x26 // Unused Flag

@@ -21,6 +21,7 @@ LittlerootTown_ProfessorBirchsLab_MapScripts::
 
 LittlerootTown_ProfessorBirchsLab_OnTransition:
 	call Common_EventScript_SetupRivalGfxId
+	call Common_EventScript_SetupThirdTrainerCameo
 	call ProfBirch_EventScript_UpdateLocation
 	goto_if_ge VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 6, LittlerootTown_ProfessorBirchsLab_EventScript_SetAfterJohtoStarterLayout
 	goto_if_ge VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 4, LittlerootTown_ProfessorBirchsLab_EventScript_SetJohtoStarterLayout
@@ -992,3 +993,15 @@ LittlerootTown_ProfessorBirchsLab_Text_ScottAboardSSTidalCall:
 	.string "we meet. I'll be waiting!\p"
 	.string "… … … … … …\n"
 	.string "… … … … … Click!$"
+
+LittlerootTown_ProfessorBirchsLab_EventScript_ThirdTrainer::
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_ThirdTrainer, MSGBOX_NPC
+	end
+
+LittlerootTown_ProfessorBirchsLab_Text_ThirdTrainer:
+	.string "Oh, congrats on your new POKéMON!\n"
+	.string "I'm {RIVAL}'s sibling.\p"
+	.string "My brother {RIVAL} is already\n"
+	.string "bragging about being the best.\p"
+	.string "Don't mind him. I'm cheering for\n"
+	.string "you, {PLAYER}!$"

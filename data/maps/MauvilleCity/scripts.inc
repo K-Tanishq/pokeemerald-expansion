@@ -4,6 +4,7 @@ MauvilleCity_MapScripts::
 
 MauvilleCity_OnTransition:
 	setflag FLAG_VISITED_MAUVILLE_CITY
+	call Common_EventScript_SetupThirdTrainerCameo
 	clearflag FLAG_FORCE_MIRAGE_TOWER_VISIBLE
 	clearflag FLAG_HIDE_SLATEPORT_MUSEUM_POPULATION
 	setflag FLAG_SYS_TV_START
@@ -662,3 +663,15 @@ MauvilleCity_Text_ExplainTV:
 
 MauvilleCity_Text_BeenCheckingOutTV:
 	.string "Hi, have you been checking out TVs?$"
+
+MauvilleCity_EventScript_ThirdTrainer::
+	msgbox MauvilleCity_Text_ThirdTrainer, MSGBOX_NPC
+	end
+
+MauvilleCity_Text_ThirdTrainer:
+	.string "Hi, {PLAYER}! Isn't MAUVILLE CITY\n"
+	.string "a lively place?\p"
+	.string "My brother {RIVAL} is probably off\n"
+	.string "training somewhere again.\p"
+	.string "You look stronger than before.\n"
+	.string "Keep it up, {PLAYER}!$"

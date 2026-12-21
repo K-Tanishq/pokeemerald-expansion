@@ -9,6 +9,7 @@ LilycoveCity_OnTransition:
 	setflag FLAG_HIDE_LILYCOVE_CONTEST_HALL_REPORTER
 	call_if_set FLAG_SYS_WEATHER_CTRL, Common_EventScript_SetAbnormalWeather
 	call Common_EventScript_SetupRivalGfxId
+	call Common_EventScript_SetupThirdTrainerBattle
 	end
 
 LilycoveCity_OnLoad:
@@ -754,4 +755,69 @@ LilycoveCity_Text_HoneymoonVowToSeeRarePokemon:
 	.string "So we were delighted to see a rare\n"
 	.string "POKéMON as soon as we arrived.\p"
 	.string "I mean, we are totally happy!$"
+
+LilycoveCity_EventScript_ThirdTrainer::
+	lock
+	faceplayer
+	specialvar VAR_RESULT, ThirdTrainer_GetBattleTrainerId
+	goto_if_eq VAR_RESULT, TRAINER_THIRD_TRAINER_MALE_TURTWIG, LilycoveCity_EventScript_ThirdTrainerBattleMaleTurtwig
+	goto_if_eq VAR_RESULT, TRAINER_THIRD_TRAINER_MALE_CHIMCHAR, LilycoveCity_EventScript_ThirdTrainerBattleMaleChimchar
+	goto_if_eq VAR_RESULT, TRAINER_THIRD_TRAINER_MALE_PIPLUP, LilycoveCity_EventScript_ThirdTrainerBattleMalePiplup
+	goto_if_eq VAR_RESULT, TRAINER_THIRD_TRAINER_FEMALE_TURTWIG, LilycoveCity_EventScript_ThirdTrainerBattleFemaleTurtwig
+	goto_if_eq VAR_RESULT, TRAINER_THIRD_TRAINER_FEMALE_CHIMCHAR, LilycoveCity_EventScript_ThirdTrainerBattleFemaleChimchar
+	goto_if_eq VAR_RESULT, TRAINER_THIRD_TRAINER_FEMALE_PIPLUP, LilycoveCity_EventScript_ThirdTrainerBattleFemalePiplup
+	release
+	end
+
+LilycoveCity_EventScript_ThirdTrainerBattleMaleTurtwig::
+	trainerbattle_single TRAINER_THIRD_TRAINER_MALE_TURTWIG, LilycoveCity_Text_ThirdTrainerIntro, LilycoveCity_Text_ThirdTrainerDefeat, LilycoveCity_EventScript_ThirdTrainerPostBattle
+	release
+	end
+
+LilycoveCity_EventScript_ThirdTrainerBattleMaleChimchar::
+	trainerbattle_single TRAINER_THIRD_TRAINER_MALE_CHIMCHAR, LilycoveCity_Text_ThirdTrainerIntro, LilycoveCity_Text_ThirdTrainerDefeat, LilycoveCity_EventScript_ThirdTrainerPostBattle
+	release
+	end
+
+LilycoveCity_EventScript_ThirdTrainerBattleMalePiplup::
+	trainerbattle_single TRAINER_THIRD_TRAINER_MALE_PIPLUP, LilycoveCity_Text_ThirdTrainerIntro, LilycoveCity_Text_ThirdTrainerDefeat, LilycoveCity_EventScript_ThirdTrainerPostBattle
+	release
+	end
+
+LilycoveCity_EventScript_ThirdTrainerBattleFemaleTurtwig::
+	trainerbattle_single TRAINER_THIRD_TRAINER_FEMALE_TURTWIG, LilycoveCity_Text_ThirdTrainerIntro, LilycoveCity_Text_ThirdTrainerDefeat, LilycoveCity_EventScript_ThirdTrainerPostBattle
+	release
+	end
+
+LilycoveCity_EventScript_ThirdTrainerBattleFemaleChimchar::
+	trainerbattle_single TRAINER_THIRD_TRAINER_FEMALE_CHIMCHAR, LilycoveCity_Text_ThirdTrainerIntro, LilycoveCity_Text_ThirdTrainerDefeat, LilycoveCity_EventScript_ThirdTrainerPostBattle
+	release
+	end
+
+LilycoveCity_EventScript_ThirdTrainerBattleFemalePiplup::
+	trainerbattle_single TRAINER_THIRD_TRAINER_FEMALE_PIPLUP, LilycoveCity_Text_ThirdTrainerIntro, LilycoveCity_Text_ThirdTrainerDefeat, LilycoveCity_EventScript_ThirdTrainerPostBattle
+	release
+	end
+
+LilycoveCity_EventScript_ThirdTrainerPostBattle::
+	msgbox LilycoveCity_Text_ThirdTrainerPostBattle, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_HIDE_THIRD_TRAINER_BATTLE
+	removeobject LOCALID_LILYCOVE_THIRD_TRAINER
+	release
+	end
+
+LilycoveCity_Text_ThirdTrainerIntro:
+	.string "Hi, {PLAYER}! What a nice surprise.\p"
+	.string "I've been raising my POKéMON too.\n"
+	.string "Let's have a friendly battle!$"
+
+LilycoveCity_Text_ThirdTrainerDefeat:
+	.string "Wow, you're really strong!\p"
+	.string "Now I see why my brother {RIVAL}\n"
+	.string "is so serious about you.$"
+
+LilycoveCity_Text_ThirdTrainerPostBattle:
+	.string "That was fun! Let's meet again\n"
+	.string "somewhere in HOENN, {PLAYER}!$"
 

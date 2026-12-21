@@ -663,3 +663,6 @@ gSpecials::
 	def_special MegaStone_BufferCollectedItemName
 	def_special MegaStone_BlockerPromptResult
 	def_special MegaStone_ScriptDone
+	def_special ThirdTrainer_SetupCameo
+	def_special ThirdTrainer_SetupBattle
+	def_special ThirdTrainer_GetBattleTrainerId

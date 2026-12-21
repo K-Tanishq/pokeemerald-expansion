@@ -32,7 +32,13 @@ STATIC_ASSERT(sizeof(struct Pokedex) == 0x78, DnaSamplesPokedexSize);
 STATIC_ASSERT(offsetof(struct Pokedex, dnaSamples) == 0x10, DnaSamplesPokedexOffset);
 STATIC_ASSERT(offsetof(struct SaveBlock2, pokedex) == 0x18, DnaSamplesSaveBlock2PokedexOffset);
 STATIC_ASSERT(offsetof(struct SaveBlock1, story) == 0x988, DnaSamplesStoryBlockOffset);
+#if IS_FRLG
+// FRLG SaveBlock1 adds rivalName, the Route 5 Daycare mon and, when FREE_TRAINER_TOWER is
+// FALSE, the Trainer Tower fields. SaveBlock2 is the same size as in Emerald.
+STATIC_ASSERT(sizeof(struct SaveBlock1) == 0x3D8C, DnaSamplesSaveBlock1Size);
+#else
 STATIC_ASSERT(sizeof(struct SaveBlock1) == 0x3CD0, DnaSamplesSaveBlock1Size);
+#endif
 STATIC_ASSERT(sizeof(struct SaveBlock2) == 0xF2C, DnaSamplesSaveBlock2Size);
 
 static struct DnaSamplesSave *DnaSamples_GetSave(void)

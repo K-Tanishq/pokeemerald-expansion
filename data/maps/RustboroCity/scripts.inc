@@ -6,6 +6,7 @@ RustboroCity_MapScripts::
 RustboroCity_OnTransition:
 	setflag FLAG_VISITED_RUSTBORO_CITY
 	call Common_EventScript_SetupRivalGfxId
+	call Common_EventScript_SetupThirdTrainerCameo
 	call_if_eq VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_HideMapNamePopup
 	getplayerxy VAR_TEMP_0, VAR_TEMP_1
 	goto_if_eq VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_PositionScientistForExit
@@ -1290,3 +1291,15 @@ RustboroCity_Text_YouCanHave2On2Battle:
 	.string "they'll both challenge you.\p"
 	.string "Don't you think it'd be cool if you\n"
 	.string "could beat two TRAINERS by yourself?$"
+
+RustboroCity_EventScript_ThirdTrainer::
+	msgbox RustboroCity_Text_ThirdTrainer, MSGBOX_NPC
+	end
+
+RustboroCity_Text_ThirdTrainer:
+	.string "Oh, hello, {PLAYER}!\n"
+	.string "RUSTBORO CITY sure is busy.\p"
+	.string "My brother {RIVAL} says he will be\n"
+	.string "the CHAMPION someday.\p"
+	.string "I just want to see new places with\n"
+	.string "my POKéMON. Take care!$"
