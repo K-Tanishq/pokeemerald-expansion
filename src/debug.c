@@ -428,6 +428,56 @@ extern const u8 Debug_EventScript_PrintTimeOfDay[];
 extern const u8 Debug_EventScript_TellTheTime[];
 extern const u8 Debug_EventScript_FakeRTCNotEnabled[];
 
+#if !IS_FRLG
+extern const u8 Debug_EventScript_PhaseE_SetupFailed[];
+extern const u8 Debug_EventScript_PhaseE_Leaf_Lab[];
+extern const u8 Debug_EventScript_PhaseE_Leaf_Route102[];
+extern const u8 Debug_EventScript_PhaseE_Leaf_Rustboro[];
+extern const u8 Debug_EventScript_PhaseE_Leaf_Mauville[];
+extern const u8 Debug_EventScript_PhaseE_Leaf_Lilycove[];
+extern const u8 Debug_EventScript_PhaseE_Leaf_LilycoveBattle[];
+extern const u8 Debug_EventScript_PhaseE_Red_Lab[];
+extern const u8 Debug_EventScript_PhaseE_Red_Route102[];
+extern const u8 Debug_EventScript_PhaseE_Red_Rustboro[];
+extern const u8 Debug_EventScript_PhaseE_Red_Mauville[];
+extern const u8 Debug_EventScript_PhaseE_Red_Lilycove[];
+extern const u8 Debug_EventScript_PhaseE_Red_LilycoveBattle[];
+extern const u8 Debug_EventScript_PhaseE_MaleTurtwigBattle[];
+extern const u8 Debug_EventScript_PhaseE_MaleChimcharBattle[];
+extern const u8 Debug_EventScript_PhaseE_MalePiplupBattle[];
+extern const u8 Debug_EventScript_PhaseE_FemaleTurtwigBattle[];
+extern const u8 Debug_EventScript_PhaseE_FemaleChimcharBattle[];
+extern const u8 Debug_EventScript_PhaseE_FemalePiplupBattle[];
+extern const u8 Debug_EventScript_PhaseE_RivalRoute103[];
+extern const u8 Debug_EventScript_PhaseE_RivalRustboro[];
+extern const u8 Debug_EventScript_PhaseE_RivalRoute110[];
+extern const u8 Debug_EventScript_PhaseE_RivalRoute119[];
+extern const u8 Debug_EventScript_PhaseE_RivalLilycove[];
+extern const u8 Debug_EventScript_PhaseE_MotherNewSystem[];
+extern const u8 Debug_EventScript_PhaseE_LegacyMale[];
+extern const u8 Debug_EventScript_PhaseE_LegacyFemale[];
+
+extern const u8 Debug_EventScript_PhaseG_A1[];
+extern const u8 Debug_EventScript_PhaseG_A2[];
+extern const u8 Debug_EventScript_PhaseG_A3[];
+extern const u8 Debug_EventScript_PhaseG_A4[];
+extern const u8 Debug_EventScript_PhaseG_B1[];
+extern const u8 Debug_EventScript_PhaseG_B2[];
+extern const u8 Debug_EventScript_PhaseG_B3[];
+extern const u8 Debug_EventScript_PhaseG_C1[];
+extern const u8 Debug_EventScript_PhaseG_C2[];
+extern const u8 Debug_EventScript_PhaseG_D1[];
+extern const u8 Debug_EventScript_PhaseG_D2[];
+extern const u8 Debug_EventScript_PhaseG_D3[];
+extern const u8 Debug_EventScript_PhaseG_E1[];
+extern const u8 Debug_EventScript_PhaseG_F1[];
+extern const u8 Debug_EventScript_PhaseG_F2[];
+extern const u8 Debug_EventScript_PhaseG_F3[];
+extern const u8 Debug_EventScript_PhaseG_G1[];
+extern const u8 Debug_EventScript_PhaseG_H1[];
+extern const u8 Debug_EventScript_PhaseG_H2[];
+#endif
+
 extern const u8 Debug_BerryPestsDisabled[];
 extern const u8 Debug_BerryWeedsDisabled[];
 
@@ -814,6 +864,131 @@ static const u8 *const sDebugMenu_Actions_BagUse_Options[] =
     COMPOUND_STRING("No Bag: {STR_VAR_1}Invalid value"),
 };
 
+#if !IS_FRLG
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseE_A[] =
+{
+    { COMPOUND_STRING("1. Birch's Lab"),      DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Leaf_Lab },
+    { COMPOUND_STRING("2. Route 102"),        DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Leaf_Route102 },
+    { COMPOUND_STRING("3. Rustboro City"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Leaf_Rustboro },
+    { COMPOUND_STRING("4. Mauville City"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Leaf_Mauville },
+    { COMPOUND_STRING("5. Lilycove City"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Leaf_Lilycove },
+    { COMPOUND_STRING("6. Lilycove battle"),  DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Leaf_LilycoveBattle },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseE_B[] =
+{
+    { COMPOUND_STRING("1. Birch's Lab"),      DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Red_Lab },
+    { COMPOUND_STRING("2. Route 102"),        DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Red_Route102 },
+    { COMPOUND_STRING("3. Rustboro City"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Red_Rustboro },
+    { COMPOUND_STRING("4. Mauville City"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Red_Mauville },
+    { COMPOUND_STRING("5. Lilycove City"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Red_Lilycove },
+    { COMPOUND_STRING("6. Lilycove battle"),  DebugAction_ExecuteScript, Debug_EventScript_PhaseE_Red_LilycoveBattle },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseE_C[] =
+{
+    { COMPOUND_STRING("Male + Turtwig"),      DebugAction_ExecuteScript, Debug_EventScript_PhaseE_MaleTurtwigBattle },
+    { COMPOUND_STRING("Male + Chimchar"),     DebugAction_ExecuteScript, Debug_EventScript_PhaseE_MaleChimcharBattle },
+    { COMPOUND_STRING("Male + Piplup"),       DebugAction_ExecuteScript, Debug_EventScript_PhaseE_MalePiplupBattle },
+    { COMPOUND_STRING("Female + Turtwig"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_FemaleTurtwigBattle },
+    { COMPOUND_STRING("Female + Chimchar"),   DebugAction_ExecuteScript, Debug_EventScript_PhaseE_FemaleChimcharBattle },
+    { COMPOUND_STRING("Female + Piplup"),     DebugAction_ExecuteScript, Debug_EventScript_PhaseE_FemalePiplupBattle },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseE_D[] =
+{
+    { COMPOUND_STRING("1. Route 103"),        DebugAction_ExecuteScript, Debug_EventScript_PhaseE_RivalRoute103 },
+    { COMPOUND_STRING("2. Rustboro / R104"),  DebugAction_ExecuteScript, Debug_EventScript_PhaseE_RivalRustboro },
+    { COMPOUND_STRING("3. Route 110"),        DebugAction_ExecuteScript, Debug_EventScript_PhaseE_RivalRoute110 },
+    { COMPOUND_STRING("4. Route 119"),        DebugAction_ExecuteScript, Debug_EventScript_PhaseE_RivalRoute119 },
+    { COMPOUND_STRING("5. Lilycove City"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_RivalLilycove },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseE_F[] =
+{
+    { COMPOUND_STRING("1. Legacy Male"),      DebugAction_ExecuteScript, Debug_EventScript_PhaseE_LegacyMale },
+    { COMPOUND_STRING("2. Legacy Female"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_LegacyFemale },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseE[] =
+{
+    { COMPOUND_STRING("PHASE E - THIRD TRAINER"), NULL },
+    { COMPOUND_STRING("A. New Male (Leaf)…"), DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseE_A },
+    { COMPOUND_STRING("B. New Female (Red)…"), DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseE_B },
+    { COMPOUND_STRING("C. Starter Lilycove…"), DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseE_C },
+    { COMPOUND_STRING("D. Blue Rival…"),     DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseE_D },
+    { COMPOUND_STRING("E. Blue's Mother"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_MotherNewSystem },
+    { COMPOUND_STRING("F. Legacy Hoenn…"),   DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseE_F },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseG_A[] =
+{
+    { COMPOUND_STRING("1. Infernape Relic"), DebugAction_ExecuteScript, Debug_EventScript_PhaseG_A1 },
+    { COMPOUND_STRING("2. Torterra Relic"),  DebugAction_ExecuteScript, Debug_EventScript_PhaseG_A2 },
+    { COMPOUND_STRING("3. Empoleon Relic"),  DebugAction_ExecuteScript, Debug_EventScript_PhaseG_A3 },
+    { COMPOUND_STRING("4. Ordinary item"),   DebugAction_ExecuteScript, Debug_EventScript_PhaseG_A4 },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseG_B[] =
+{
+    { COMPOUND_STRING("1. Infernape / Piplup"),   DebugAction_ExecuteScript, Debug_EventScript_PhaseG_B1 },
+    { COMPOUND_STRING("2. Torterra / Chimchar"),   DebugAction_ExecuteScript, Debug_EventScript_PhaseG_B2 },
+    { COMPOUND_STRING("3. Empoleon / Turtwig"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseG_B3 },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseG_C[] =
+{
+    { COMPOUND_STRING("1. Infernape + Torterra"), DebugAction_ExecuteScript, Debug_EventScript_PhaseG_C1 },
+    { COMPOUND_STRING("2. All three Relics"),      DebugAction_ExecuteScript, Debug_EventScript_PhaseG_C2 },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseG_D[] =
+{
+    { COMPOUND_STRING("1. Infernape forms"), DebugAction_ExecuteScript, Debug_EventScript_PhaseG_D1 },
+    { COMPOUND_STRING("2. Torterra forms"),  DebugAction_ExecuteScript, Debug_EventScript_PhaseG_D2 },
+    { COMPOUND_STRING("3. Empoleon forms"),  DebugAction_ExecuteScript, Debug_EventScript_PhaseG_D3 },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseG_F[] =
+{
+    { COMPOUND_STRING("1. Legacy + Infernape"), DebugAction_ExecuteScript, Debug_EventScript_PhaseG_F1 },
+    { COMPOUND_STRING("2. Legacy + Torterra"),  DebugAction_ExecuteScript, Debug_EventScript_PhaseG_F2 },
+    { COMPOUND_STRING("3. Legacy + Empoleon"),  DebugAction_ExecuteScript, Debug_EventScript_PhaseG_F3 },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseG_H[] =
+{
+    { COMPOUND_STRING("1. Held Infernape Relic"), DebugAction_ExecuteScript, Debug_EventScript_PhaseG_H1 },
+    { COMPOUND_STRING("2. PC Torterra Relic"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseG_H2 },
+    { NULL }
+};
+
+static const struct DebugMenuOption sDebugMenu_Actions_PhaseG[] =
+{
+    { COMPOUND_STRING("PHASE G - RELIC OWNERSHIP"), NULL },
+    { COMPOUND_STRING("A. Relic mapping…"),    DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseG_A },
+    { COMPOUND_STRING("B. Relic + starter…"),  DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseG_B },
+    { COMPOUND_STRING("C. Multiple Relics…"),  DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseG_C },
+    { COMPOUND_STRING("D. Evolution forms…"),  DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseG_D },
+    { COMPOUND_STRING("E. No Relic on Chimchar"), DebugAction_ExecuteScript, Debug_EventScript_PhaseG_E1 },
+    { COMPOUND_STRING("F. Legacy Hoenn…"),     DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseG_F },
+    { COMPOUND_STRING("G. Unknown + Infernape"), DebugAction_ExecuteScript, Debug_EventScript_PhaseG_G1 },
+    { COMPOUND_STRING("H. Bag storage…"),      DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseG_H },
+    { NULL }
+};
+#endif
+
 static const struct DebugMenuOption sDebugMenu_Actions_Main[] =
 {
     { COMPOUND_STRING("Utilities…"),    DebugAction_OpenSubMenu, sDebugMenu_Actions_Utilities, },
@@ -827,6 +1002,10 @@ static const struct DebugMenuOption sDebugMenu_Actions_Main[] =
     { COMPOUND_STRING("Flags & Vars…"), DebugAction_OpenSubMenuFlagsVars, sDebugMenu_Actions_Flags, },
     { COMPOUND_STRING("Sound…"),        DebugAction_OpenSubMenu, sDebugMenu_Actions_Sound, },
     { COMPOUND_STRING("ROM Info…"),     DebugAction_OpenSubMenu, sDebugMenu_Actions_ROMInfo2, },
+#if !IS_FRLG
+    { COMPOUND_STRING("Phase E Tests…"), DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseE, },
+    { COMPOUND_STRING("Phase G Tests…"), DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseG, },
+#endif
     { COMPOUND_STRING("Cancel"),        DebugAction_Cancel, },
     { NULL }
 };
@@ -2119,6 +2298,8 @@ void DebugNative_StoryShowState(struct ScriptContext *ctx)
     end = ConvertIntToDecimalStringN(end, Renown_Get(), STR_CONV_MODE_LEFT_ALIGN, 8);
     end = StringCopy(end, COMPOUND_STRING("\nDiscovered: "));
     end = ConvertIntToDecimalStringN(end, DnaSamples_GetDiscoveredCount(), STR_CONV_MODE_LEFT_ALIGN, 3);
+    end = StringCopy(end, COMPOUND_STRING("/105\nDefeated: "));
+    end = ConvertIntToDecimalStringN(end, DnaSamples_GetDefeatedCount(), STR_CONV_MODE_LEFT_ALIGN, 3);
     StringCopy(end, COMPOUND_STRING("/105"));
 
     end = StringCopy(gStringVar2, COMPOUND_STRING("Encounter 1: "));
@@ -2171,6 +2352,11 @@ void DebugNative_SpecialEncounterState(struct ScriptContext *ctx)
         end = StringCopy(end, COMPOUND_STRING("-"));
     else
         end = StringCopy(end, DnaSamples_IsDiscovered((u8)index) ? COMPOUND_STRING("yes") : COMPOUND_STRING("no"));
+    end = StringCopy(end, COMPOUND_STRING("\nDefeated: "));
+    if (index < 0)
+        end = StringCopy(end, COMPOUND_STRING("-"));
+    else
+        end = StringCopy(end, DnaSamples_IsDefeated((u8)index) ? COMPOUND_STRING("yes") : COMPOUND_STRING("no"));
     end = StringCopy(end, COMPOUND_STRING("\nReward: "));
     if (index < 0)
         StringCopy(end, COMPOUND_STRING("0"));

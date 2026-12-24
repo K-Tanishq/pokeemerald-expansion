@@ -24,6 +24,7 @@ LittlerootTown_MaysHouse_1F_EventScript_ShowRunningShoesManual::
 	return
 
 LittlerootTown_MaysHouse_1F_OnTransition:
+	call Common_EventScript_SetupThirdTrainerHouseChild
 	call_if_eq VAR_LITTLEROOT_INTRO_STATE, 3, LittlerootTown_MaysHouse_1F_EventScript_MoveMomToDoor
 	call_if_eq VAR_LITTLEROOT_INTRO_STATE, 5, LittlerootTown_MaysHouse_1F_EventScript_MoveMomToStairs
 	call_if_eq VAR_LITTLEROOT_INTRO_STATE, 6, LittlerootTown_MaysHouse_1F_EventScript_MoveMomToTV
@@ -95,6 +96,10 @@ LittlerootTown_MaysHouse_1F_EventScript_YoureNewNeighbor::
 	waitmovement 0
 	special GetRivalSonDaughterString
 	msgbox RivalsHouse_1F_Text_OhYoureTheNewNeighbor, MSGBOX_DEFAULT
+	special ThirdTrainer_GetHouseSceneMode
+	goto_if_eq VAR_RESULT, FALSE, LittlerootTown_MaysHouse_1F_EventScript_YoureNewNeighborDone
+	msgbox RivalsHouse_1F_Text_AnotherSonBlue, MSGBOX_DEFAULT
+LittlerootTown_MaysHouse_1F_EventScript_YoureNewNeighborDone:
 	setflag FLAG_MET_RIVAL_MOM
 	setvar VAR_LITTLEROOT_HOUSES_STATE_BRENDAN, 2
 	releaseall
@@ -185,7 +190,7 @@ LittlerootTown_MaysHouse_1F_EventScript_MeetRival::
 	call_if_eq VAR_0x8008, 0, LittlerootTown_MaysHouse_1F_EventScript_MayApproachPlayer0
 	call_if_eq VAR_0x8008, 1, LittlerootTown_MaysHouse_1F_EventScript_MayApproachPlayer1
 	call_if_eq VAR_0x8008, 2, LittlerootTown_MaysHouse_1F_EventScript_MayApproachPlayer2
-	msgbox RivalsHouse_1F_Text_MayWhoAreYou, MSGBOX_DEFAULT
+	call RivalsHouse_1F_EventScript_SayMayWhoAreYou
 	closemessage
 	call_if_eq VAR_0x8008, 0, LittlerootTown_MaysHouse_1F_EventScript_MayGoUpstairs0
 	call_if_eq VAR_0x8008, 1, LittlerootTown_MaysHouse_1F_EventScript_MayGoUpstairs1
@@ -327,6 +332,23 @@ RivalsHouse_1F_Text_OhYoureTheNewNeighbor:
 	.string "Our {STR_VAR_1} was excited about making\n"
 	.string "a new friend.\p"
 	.string "Our {STR_VAR_1} is upstairs, I think.$"
+
+RivalsHouse_1F_EventScript_SayMayWhoAreYou::
+	special ThirdTrainer_GetHouseSceneMode
+	goto_if_eq VAR_RESULT, TRUE, RivalsHouse_2F_EventScript_SayThirdTrainerWhoAreYou
+	msgbox RivalsHouse_1F_Text_MayWhoAreYou, MSGBOX_DEFAULT
+	return
+
+RivalsHouse_1F_EventScript_SayBrendanWhoAreYou::
+	special ThirdTrainer_GetHouseSceneMode
+	goto_if_eq VAR_RESULT, TRUE, RivalsHouse_2F_EventScript_SayThirdTrainerWhoAreYou
+	msgbox RivalsHouse_1F_Text_BrendanWhoAreYou, MSGBOX_DEFAULT
+	return
+
+RivalsHouse_1F_Text_AnotherSonBlue::
+	.string "I have another son about your age.\n"
+	.string "He's quite different from his sibling—\l"
+	.string "much more spirited and competitive!$"
 
 RivalsHouse_1F_Text_LikeChildLikeFather:
 	.string "Like child, like father.\p"

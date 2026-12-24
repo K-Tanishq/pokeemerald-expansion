@@ -5368,6 +5368,9 @@ static void FreeResetData_ReturnToOvOrDoEvolutions(void)
         // victories leave a pending snapshot for another encounter untouched.
         EnemySnapshot_CaptureAfterBattle(TRAINER_BATTLE_PARAM.opponentA,
                                          TRAINER_BATTLE_PARAM.opponentB, gBattleOutcome);
+        // DNA Samples defeat registration also needs the enemy party and final outcome.
+        // It only fires for a battle created by SpecialEncounters_TrySpawnWildMon().
+        SpecialEncounters_RegisterDefeatAfterBattle(gBattleOutcome);
 
         memset(&gBattleMons, 0, sizeof(struct BattlePokemon) * MAX_BATTLERS_COUNT);
         gIsFishingEncounter = FALSE;

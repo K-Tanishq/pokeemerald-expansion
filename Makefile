@@ -1,24 +1,9 @@
-GAME_VERSION ?= EMERALD
-TITLE        ?= POKEMON EMER
-GAME_CODE    ?= BPEE
-BUILD_NAME   ?= emerald
-MAP_VERSION  ?= emerald
-
-ifeq (firered, $(or $(BUILD), $(MAKECMDGOALS)))
-    GAME_VERSION    := FIRERED
-    TITLE           := POKEMON FIRE
-    GAME_CODE       := BPRE
-    BUILD_NAME      := firered
-    MAP_VERSION     := firered
-else
-ifeq (leafgreen, $(or $(BUILD), $(MAKECMDGOALS)))
-    GAME_VERSION    := LEAFGREEN
-    TITLE           := POKEMON LEAF
-    GAME_CODE       := BPGE
-    BUILD_NAME      := leafgreen
-    MAP_VERSION     := firered
-endif
-endif
+# Pokémon Emerald Expansion is the only supported target.
+GAME_VERSION := EMERALD
+TITLE        := POKEMON EMER
+GAME_CODE    := BPEE
+BUILD_NAME   := emerald
+MAP_VERSION  := emerald
 
 # GBA rom header
 MAKER_CODE  := 01
@@ -612,8 +597,6 @@ $(ROM): $(ELF)
 	$(FIX) $@ -p --silent
 
 emerald: all
-firered: all
-leafgreen: all
 # Symbol file (`make syms`)
 $(SYM): $(ELF)
 	$(OBJDUMP) -t $< | sort -u | grep -E "^0[2389]" | $(PERL) -p -e 's/^(\w{8}) (\w).{6} \S+\t(\w{8}) (\S+)$$/\1 \2 \3 \4/g' > $@

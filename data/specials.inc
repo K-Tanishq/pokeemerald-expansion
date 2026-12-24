@@ -665,4 +665,6 @@ gSpecials::
 	def_special MegaStone_ScriptDone
 	def_special ThirdTrainer_SetupCameo
 	def_special ThirdTrainer_SetupBattle
+	def_special ThirdTrainer_SetupHouseChild
+	def_special ThirdTrainer_GetHouseSceneMode
 	def_special ThirdTrainer_GetBattleTrainerId

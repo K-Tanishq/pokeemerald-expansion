@@ -45,6 +45,8 @@
 #include "constants/lilycove_lady.h"
 #include "constants/map_scripts.h"
 #include "constants/maps.h"
+#include "constants/phase_e_test_suite.h"
+#include "constants/phase_g_test_suite.h"
 #include "constants/mass_outbreak.h"
 #include "constants/mauville_old_man.h"
 #include "constants/metatile_labels.h"

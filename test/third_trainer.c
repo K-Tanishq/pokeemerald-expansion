@@ -15,6 +15,7 @@
 #include "string_util.h"
 #include "test/test.h"
 #include "third_trainer.h"
+#include "constants/characters.h"
 #include "constants/event_objects.h"
 #include "constants/flags.h"
 #include "constants/opponents.h"
@@ -26,18 +27,22 @@
 extern void GetRivalSonDaughterString(void);
 
 extern const struct MapEvents LittlerootTown_ProfessorBirchsLab_MapEvents;
-extern const struct MapEvents OldaleTown_MapEvents;
+extern const struct MapEvents LittlerootTown_MaysHouse_1F_MapEvents;
+extern const struct MapEvents LittlerootTown_MaysHouse_2F_MapEvents;
+extern const struct MapEvents LittlerootTown_BrendansHouse_1F_MapEvents;
+extern const struct MapEvents LittlerootTown_BrendansHouse_2F_MapEvents;
 extern const struct MapEvents Route102_MapEvents;
 extern const struct MapEvents RustboroCity_MapEvents;
 extern const struct MapEvents MauvilleCity_MapEvents;
 extern const struct MapEvents LilycoveCity_MapEvents;
 
 extern const u8 LittlerootTown_ProfessorBirchsLab_EventScript_ThirdTrainer[];
-extern const u8 OldaleTown_EventScript_ThirdTrainer[];
 extern const u8 Route102_EventScript_ThirdTrainer[];
 extern const u8 RustboroCity_EventScript_ThirdTrainer[];
 extern const u8 MauvilleCity_EventScript_ThirdTrainer[];
 extern const u8 LilycoveCity_EventScript_ThirdTrainer[];
+extern const u8 RivalsHouse_1F_Text_AnotherSonBlue[];
+extern const u8 OldaleTown_Text_BlueIntroduction[];
 
 static const u8 sSonText[] = _("son");
 static const u8 sDaughterText[] = _("daughter");
@@ -224,16 +229,15 @@ TEST("Third trainer: appearances follow the Sinnoh marker and player gender")
     EXPECT_EQ(ThirdTrainer_GetBattleTrainerId(), TRAINER_NONE);
 }
 
-TEST("Third trainer: five cameo objects use the planned maps and coordinates")
+TEST("Third trainer: four cameo objects use the planned maps and coordinates")
 {
     static const struct {
         const struct MapEvents *events;
         const u8 *script;
         s16 x;
         s16 y;
-    } sCameos[5] = {
+    } sCameos[4] = {
         { &LittlerootTown_ProfessorBirchsLab_MapEvents, LittlerootTown_ProfessorBirchsLab_EventScript_ThirdTrainer, 9, 5 },
-        { &OldaleTown_MapEvents, OldaleTown_EventScript_ThirdTrainer, 12, 10 },
         { &Route102_MapEvents, Route102_EventScript_ThirdTrainer, 20, 11 },
         { &RustboroCity_MapEvents, RustboroCity_EventScript_ThirdTrainer, 20, 39 },
         { &MauvilleCity_MapEvents, MauvilleCity_EventScript_ThirdTrainer, 21, 8 },
@@ -260,7 +264,7 @@ TEST("Third trainer: five cameo objects use the planned maps and coordinates")
 TEST("Third trainer: Lilycove optional battle object and no repeat after defeat")
 {
     const struct MapEvents *events = &LilycoveCity_MapEvents;
-    const struct ObjectEventTemplate *object = FindThirdTrainerObject(events, 22, 36,
+    const struct ObjectEventTemplate *object = FindThirdTrainerObject(events, 17, 34,
                                                                        LilycoveCity_EventScript_ThirdTrainer);
     EXPECT(object != NULL);
     if (object != NULL)
@@ -268,10 +272,10 @@ TEST("Third trainer: Lilycove optional battle object and no repeat after defeat"
         EXPECT_EQ(object->graphicsId, OBJ_EVENT_GFX_VAR_1);
         EXPECT_EQ(object->flagId, FLAG_HIDE_THIRD_TRAINER_BATTLE);
         EXPECT_EQ(object->trainerType, TRAINER_TYPE_NONE);
-        EXPECT_EQ(object->elevation, 1);
+        EXPECT_EQ(object->elevation, 3);
     }
-    EXPECT_EQ(CountObjectsAt(events, 22, 36), 1);
-    ExpectNoBlockingEventAt(events, 22, 36);
+    EXPECT_EQ(CountObjectsAt(events, 17, 34), 1);
+    ExpectNoBlockingEventAt(events, 17, 34);
 
     EXPECT_EQ(TRAINER_THIRD_TRAINER_MALE_TURTWIG, 855);
     EXPECT_EQ(TRAINER_THIRD_TRAINER_FEMALE_PIPLUP, 860);
@@ -297,11 +301,11 @@ TEST("Third trainer: Lilycove optional battle object and no repeat after defeat"
     }
 }
 
-TEST("Third trainer: Blue's mother says son on new-system saves")
+TEST("Third trainer: rival mother describes Leaf or Red for both systems")
 {
     ResetThirdTrainerState(MALE, 0);
     GetRivalSonDaughterString();
-    EXPECT_EQ(StringCompare(gStringVar1, sSonText), 0);
+    EXPECT_EQ(StringCompare(gStringVar1, sDaughterText), 0);
 
     ResetThirdTrainerState(FEMALE, 0);
     GetRivalSonDaughterString();
@@ -317,4 +321,135 @@ TEST("Third trainer: Blue's mother says son on new-system saves")
     FlagClear(FLAG_SYSTEM_NEW_SINNOH);
     GetRivalSonDaughterString();
     EXPECT_EQ(StringCompare(gStringVar1, sSonText), 0);
+}
+
+TEST("Third trainer: rival name placeholder selects Blue for new-system saves")
+{
+    static const u8 sBlueText[] = _("BLUE");
+    static const u8 sMayText[] = _("MAY");
+    static const u8 sBrendanText[] = _("BRENDAN");
+
+    ResetThirdTrainerState(MALE, 0);
+    EXPECT_EQ(StringCompare(GetExpandedPlaceholder(PLACEHOLDER_ID_RIVAL), sBlueText), 0);
+
+    ResetThirdTrainerState(FEMALE, 0);
+    EXPECT_EQ(StringCompare(GetExpandedPlaceholder(PLACEHOLDER_ID_RIVAL), sBlueText), 0);
+
+    ResetThirdTrainerState(MALE, 0);
+    FlagClear(FLAG_SYSTEM_NEW_SINNOH);
+    EXPECT_EQ(StringCompare(GetExpandedPlaceholder(PLACEHOLDER_ID_RIVAL), sMayText), 0);
+
+    ResetThirdTrainerState(FEMALE, 0);
+    FlagClear(FLAG_SYSTEM_NEW_SINNOH);
+    EXPECT_EQ(StringCompare(GetExpandedPlaceholder(PLACEHOLDER_ID_RIVAL), sBrendanText), 0);
+}
+
+TEST("Third trainer: house child objects use dynamic graphics and never Blue")
+{
+    static const struct {
+        const struct MapEvents *events;
+        s16 x;
+        s16 y;
+        u16 flagId;
+    } sHouseObjects[4] = {
+        { &LittlerootTown_MaysHouse_1F_MapEvents, 2, 8, FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MAY },
+        { &LittlerootTown_BrendansHouse_1F_MapEvents, 8, 8, FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_BRENDAN },
+        { &LittlerootTown_MaysHouse_2F_MapEvents, 1, 1, FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM },
+        { &LittlerootTown_BrendansHouse_2F_MapEvents, 7, 1, FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM },
+    };
+
+    for (u16 i = 0; i < ARRAY_COUNT(sHouseObjects); i++)
+    {
+        bool32 found = FALSE;
+
+        for (u16 j = 0; j < sHouseObjects[i].events->objectEventCount; j++)
+        {
+            const struct ObjectEventTemplate *object = &sHouseObjects[i].events->objectEvents[j];
+
+            EXPECT_NE(object->graphicsId, OBJ_EVENT_GFX_BLUE);
+            if (object->x == sHouseObjects[i].x && object->y == sHouseObjects[i].y
+             && object->flagId == sHouseObjects[i].flagId)
+            {
+                EXPECT_EQ(object->graphicsId, OBJ_EVENT_GFX_VAR_F);
+                found = TRUE;
+            }
+        }
+        EXPECT(found);
+    }
+}
+
+TEST("Third trainer: mother's added Blue line and Oldale introduction text")
+{
+    static const u8 sExpectedMotherLine[] = _(
+        "I have another son about your age.\n"
+        "He's quite different from his sibling—\l"
+        "much more spirited and competitive!");
+    static const u8 sExpectedBlueIntro[] = _(
+        "{RIVAL}: Hey, {PLAYER}!\p"
+        "I'm {RIVAL}. I'm the rival that\n"
+        "PROF. BIRCH wants you to meet.\p"
+        "My sibling is friendly, but I'm much\n"
+        "more spirited and competitive.\p"
+        "I'm tougher than my sibling, and I\n"
+        "won't lose to you!\p"
+        "Come to ROUTE 103. I'll show you what\n"
+        "a real rival can do!");
+
+    EXPECT_EQ(StringCompare(RivalsHouse_1F_Text_AnotherSonBlue, sExpectedMotherLine), 0);
+    EXPECT_EQ(StringCompare(OldaleTown_Text_BlueIntroduction, sExpectedBlueIntro), 0);
+}
+
+TEST("Third trainer: house child graphics select Leaf or Red only on new-system saves")
+{
+    ResetThirdTrainerState(MALE, 0);
+    EXPECT_EQ(ThirdTrainer_GetHouseChildGfxId(), OBJ_EVENT_GFX_LEAF);
+    ThirdTrainer_SetupHouseChild();
+    EXPECT_EQ(VarGet(VAR_OBJ_GFX_ID_F), OBJ_EVENT_GFX_LEAF);
+
+    ResetThirdTrainerState(FEMALE, 0);
+    EXPECT_EQ(ThirdTrainer_GetHouseChildGfxId(), OBJ_EVENT_GFX_RED);
+    ThirdTrainer_SetupHouseChild();
+    EXPECT_EQ(VarGet(VAR_OBJ_GFX_ID_F), OBJ_EVENT_GFX_RED);
+
+    ResetThirdTrainerState(MALE, 0);
+    FlagClear(FLAG_SYSTEM_NEW_SINNOH);
+    FlagSet(FLAG_SYS_POKEMON_GET);
+    EXPECT_EQ(ThirdTrainer_GetHouseChildGfxId(), OBJ_EVENT_GFX_MAY_NORMAL);
+    ThirdTrainer_SetupHouseChild();
+    EXPECT_EQ(VarGet(VAR_OBJ_GFX_ID_F), OBJ_EVENT_GFX_MAY_NORMAL);
+
+    ResetThirdTrainerState(FEMALE, 0);
+    FlagClear(FLAG_SYSTEM_NEW_SINNOH);
+    FlagSet(FLAG_SYS_POKEMON_GET);
+    EXPECT_EQ(ThirdTrainer_GetHouseChildGfxId(), OBJ_EVENT_GFX_BRENDAN_NORMAL);
+    ThirdTrainer_SetupHouseChild();
+    EXPECT_EQ(VarGet(VAR_OBJ_GFX_ID_F), OBJ_EVENT_GFX_BRENDAN_NORMAL);
+}
+
+TEST("Third trainer: normal new-game house intro selects Leaf or Red before starter")
+{
+    for (u16 g = 0; g < ARRAY_COUNT(sPlayerGenders); g++)
+    {
+        enum Gender gender = sPlayerGenders[g];
+
+        ResetThirdTrainerState(gender, 0);
+        FlagClear(FLAG_SYSTEM_NEW_SINNOH);
+        FlagClear(FLAG_SYS_POKEMON_GET);
+
+        EXPECT(ThirdTrainer_IsHouseSceneNewSystem());
+        ThirdTrainer_GetHouseSceneMode();
+        EXPECT_EQ(gSpecialVar_Result, TRUE);
+        EXPECT_EQ(ThirdTrainer_GetHouseChildGfxId(),
+                  (gender == MALE) ? OBJ_EVENT_GFX_LEAF : OBJ_EVENT_GFX_RED);
+        ThirdTrainer_SetupHouseChild();
+        EXPECT_EQ(VarGet(VAR_OBJ_GFX_ID_F),
+                  (gender == MALE) ? OBJ_EVENT_GFX_LEAF : OBJ_EVENT_GFX_RED);
+
+        FlagSet(FLAG_SYS_POKEMON_GET);
+        EXPECT(!ThirdTrainer_IsHouseSceneNewSystem());
+        ThirdTrainer_GetHouseSceneMode();
+        EXPECT_EQ(gSpecialVar_Result, FALSE);
+        EXPECT_EQ(ThirdTrainer_GetHouseChildGfxId(),
+                  (gender == MALE) ? OBJ_EVENT_GFX_MAY_NORMAL : OBJ_EVENT_GFX_BRENDAN_NORMAL);
+    }
 }

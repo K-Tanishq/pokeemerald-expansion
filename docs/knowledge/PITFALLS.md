@@ -33,4 +33,23 @@
 ### Building another version can truncate `src/data/heal_locations.json` under parallel `mapjson`
 **Symptom:** A full version build failed in `jsonproc` with `parse error at line 289 ... unexpected end of input`; `src/data/heal_locations.json` had shrunk by 66 lines.
 **Cause:** `map_data_rules.mk` invokes the multi-target `mapjson groups` recipe twice in parallel, and its `clean_heal_locations` read/write can truncate the source JSON.
-**Rule:** run `make MAP_VERSION=<version> -j1 generated` serially before parallel version builds, and restore a corrupted tracked `src/data/heal_locations.json` from Git.
+**Rule:** FireRed and LeafGreen build targets are removed; build only Emerald with `make`. If another version build is ever reintroduced, run `make MAP_VERSION=<version> -j1 generated` serially before parallel version builds, and restore a corrupted tracked `src/data/heal_locations.json` from Git.
+
+### Test links discard `.data` from `src/*.o` objects
+**Symptom:** `pokeemerald-test.elf` link failed with `.data referenced in section .text of src/phase_e_test_suite.o: defined in discarded section .data`.
+**Cause:** `ld_script_test.ld` includes `src/*.o(.rodata*)` but not plain `.data`; one mutable `static u8` in the source file created a one-byte `.data` section.
+**Rule:** in shared source files linked into the test ROM, use `EWRAM_DATA` for mutable statics or derive transient state from existing variables; keep constants `const` so they go to `.rodata`.
+
+## Map transitions
+
+### A stale debug warp onto water starts the map while surfing
+**Symptom:** Entering Lilycove from a Phase E debug warp looked wrong: the player stopped surfing after a few tiles and appeared to walk on water.
+**Cause:** The Phase E debug warps still used the old water coordinate `(22,37)`. Warping onto ocean water starts the map with the surfing avatar, and vanilla Lilycove's east shallow-water beach (`MB_SHALLOW_WATER`, elevation 3) makes the engine dismount when the elevation no longer matches the surfing elevation 1.
+**Rule:** Put debug warps on the same walkable elevation and tile type as the intended approach, next to the target NPC, and verify coordinates against `map.json` and the layout metatile behaviours. Do not treat a vanilla elevation mismatch as a regression from your changes.
+
+## Scripts
+
+### The new-game house intro runs before the new-system marker exists
+**Symptom:** The Phase E mother debug test showed the new-system line, but normal new-game play still showed the legacy house scene.
+**Cause:** `LittlerootTown_*House_*` runs before Route 101 sets `FLAG_SYSTEM_NEW_SINNOH`; the debug setup set the marker manually, so no production path selected the new-system scene before the starter.
+**Rule:** For Littleroot house scenes use `ThirdTrainer_IsHouseSceneNewSystem()` (marker set, or no `FLAG_SYS_POKEMON_GET` and empty party before a starter) and branch scripts through `ThirdTrainer_GetHouseSceneMode`; do not gate normal pre-starter dialogue only on the starter-selection marker.

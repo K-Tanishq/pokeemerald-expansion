@@ -37,6 +37,8 @@ Only tested on x86_64 based systems.
 [Chrome OS instructions](docs/install/chromeos/CHROME_OS.md)
 
 # Building pokeemerald-expansion
+This project is configured for Pokémon Emerald Expansion only. `make` builds `pokeemerald.gba`; FireRed and LeafGreen targets are not supported.
+
 Follow these steps to build `pokeemerald-expansion`.
 1. Navigate to the directory you want to keep the project in, be aware of any system specific limitations.
 2. Download `pokeemerald-expansion` with `git`

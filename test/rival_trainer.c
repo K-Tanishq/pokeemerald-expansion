@@ -255,8 +255,8 @@ TEST("Rival trainer: all five encounter groups use Blue Sinnoh parties for new-s
             EXPECT_EQ((u32)trainer->gender, TRAINER_GENDER_MALE);
             EXPECT_EQ((u32)trainer->encounterMusic, TRAINER_ENCOUNTER_MUSIC_MALE);
             EXPECT_EQ(trainer->trainerPic, sGroupPics[group]);
-            EXPECT(StringCompare(trainer->trainerName, sBlueName) != 0);
-            EXPECT(StringCompare(trainer->trainerName, sBrendanName) == 0);
+            EXPECT(StringCompare(trainer->trainerName, sBlueName) == 0);
+            EXPECT(StringCompare(trainer->trainerName, sBrendanName) != 0);
             EXPECT_EQ(GetTrainerEncounterMusicId(trainerId), TRAINER_ENCOUNTER_MUSIC_MALE);
             EXPECT_EQ((u32)trainer->partySize, count);
 
@@ -387,7 +387,7 @@ TEST("Rival trainer: PARTNER_RIVAL uses male Sinnoh configuration in new-system 
         EXPECT_EQ(partner->party[2].lvl, 15);
         EXPECT_EQ(GetPartnerClass(partnerId), TRAINER_CLASS_RIVAL);
         GetInGamePartnerName(partnerName, partnerId);
-        EXPECT(StringCompare(partnerName, sRivalName) == 0);
+        EXPECT(StringCompare(partnerName, sBlueName) == 0);
 
         FillPartnerParty(partnerId);
 

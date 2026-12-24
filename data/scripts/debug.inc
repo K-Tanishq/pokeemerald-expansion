@@ -932,8 +932,9 @@ Debug_EventScript_StoryShowState::
 
 @ Temporary test helper for the special encounter system. Force a species from the Debug
 @ menu (Story Systems > Force special encounter), then walk in grass or water: the next
-@ suitable wild encounter is that species. Use this screen before and after to check the
-@ class, the level rule, capture prevention and the one-time reward.
+@ suitable wild encounter is that species. Use this screen before and after the battle to
+@ check the class, the level rule, capture prevention, the one-time reward and the
+@ discovered/defeated state.
 Debug_EventScript_SpecialEncounterState::
 	callnative DebugNative_SpecialEncounterState
 	msgbox Debug_EventScript_SpecialEncounterState_Text_Species, MSGBOX_DEFAULT
@@ -1065,3 +1066,330 @@ Debug_EventScript_MegaStonePetalburgNoCutTest::
 	waitstate
 	release
 	end
+
+.if !IS_FRLG
+Debug_EventScript_PhaseE_SetupFailed::
+	msgbox gStringVar1, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Leaf_Lab::
+	setvar VAR_0x8004, PHASE_E_TEST_LEAF_BIRCHS_LAB
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, 9, 6
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Leaf_Route102::
+	setvar VAR_0x8004, PHASE_E_TEST_LEAF_ROUTE102
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_ROUTE102, 20, 12
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Leaf_Rustboro::
+	setvar VAR_0x8004, PHASE_E_TEST_LEAF_RUSTBORO
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_RUSTBORO_CITY, 20, 40
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Leaf_Mauville::
+	setvar VAR_0x8004, PHASE_E_TEST_LEAF_MAUVILLE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_MAUVILLE_CITY, 21, 9
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Leaf_Lilycove::
+	setvar VAR_0x8004, PHASE_E_TEST_LEAF_LILYCOVE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LILYCOVE_CITY, 17, 35
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Leaf_LilycoveBattle::
+	setvar VAR_0x8004, PHASE_E_TEST_LEAF_LILYCOVE_BATTLE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LILYCOVE_CITY, 17, 35
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Red_Lab::
+	setvar VAR_0x8004, PHASE_E_TEST_RED_BIRCHS_LAB
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, 9, 6
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Red_Route102::
+	setvar VAR_0x8004, PHASE_E_TEST_RED_ROUTE102
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_ROUTE102, 20, 12
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Red_Rustboro::
+	setvar VAR_0x8004, PHASE_E_TEST_RED_RUSTBORO
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_RUSTBORO_CITY, 20, 40
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Red_Mauville::
+	setvar VAR_0x8004, PHASE_E_TEST_RED_MAUVILLE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_MAUVILLE_CITY, 21, 9
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Red_Lilycove::
+	setvar VAR_0x8004, PHASE_E_TEST_RED_LILYCOVE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LILYCOVE_CITY, 17, 35
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_Red_LilycoveBattle::
+	setvar VAR_0x8004, PHASE_E_TEST_RED_LILYCOVE_BATTLE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LILYCOVE_CITY, 17, 35
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_MaleTurtwigBattle::
+	setvar VAR_0x8004, PHASE_E_TEST_MALE_TURTWIG_BATTLE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LILYCOVE_CITY, 17, 35
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_MaleChimcharBattle::
+	setvar VAR_0x8004, PHASE_E_TEST_MALE_CHIMCHAR_BATTLE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LILYCOVE_CITY, 17, 35
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_MalePiplupBattle::
+	setvar VAR_0x8004, PHASE_E_TEST_MALE_PIPLUP_BATTLE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LILYCOVE_CITY, 17, 35
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_FemaleTurtwigBattle::
+	setvar VAR_0x8004, PHASE_E_TEST_FEMALE_TURTWIG_BATTLE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LILYCOVE_CITY, 17, 35
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_FemaleChimcharBattle::
+	setvar VAR_0x8004, PHASE_E_TEST_FEMALE_CHIMCHAR_BATTLE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LILYCOVE_CITY, 17, 35
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_FemalePiplupBattle::
+	setvar VAR_0x8004, PHASE_E_TEST_FEMALE_PIPLUP_BATTLE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LILYCOVE_CITY, 17, 35
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_RivalRoute103::
+	setvar VAR_0x8004, PHASE_E_TEST_RIVAL_ROUTE103
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_ROUTE103, 10, 4
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_RivalRustboro::
+	setvar VAR_0x8004, PHASE_E_TEST_RIVAL_RUSTBORO
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_RUSTBORO_CITY, 16, 54
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_RivalRoute110::
+	setvar VAR_0x8004, PHASE_E_TEST_RIVAL_ROUTE110
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_ROUTE110, 34, 57
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_RivalRoute119::
+	setvar VAR_0x8004, PHASE_E_TEST_RIVAL_ROUTE119
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_ROUTE119, 25, 30
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_RivalLilycove::
+	setvar VAR_0x8004, PHASE_E_TEST_RIVAL_LILYCOVE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LILYCOVE_CITY, 27, 8
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_MotherNewSystem::
+	setvar VAR_0x8004, PHASE_E_TEST_MOTHER_NEW_SYSTEM
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, 2, 8
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_LegacyMale::
+	setvar VAR_0x8004, PHASE_E_TEST_LEGACY_MALE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, 2, 8
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseE_LegacyFemale::
+	setvar VAR_0x8004, PHASE_E_TEST_LEGACY_FEMALE
+	callnative PhaseETestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	warp MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F, 8, 8
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_PhaseG_Report::
+	callnative PhaseGTestSuite_ApplyFromScript
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
+	msgbox gStringVar1, MSGBOX_DEFAULT
+	msgbox gStringVar2, MSGBOX_DEFAULT
+	msgbox gStringVar3, MSGBOX_DEFAULT
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_PhaseG_A1::
+	setvar VAR_0x8004, PHASE_G_TEST_RELIC_INFERNAPE_MAP
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_A2::
+	setvar VAR_0x8004, PHASE_G_TEST_RELIC_TORTERRA_MAP
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_A3::
+	setvar VAR_0x8004, PHASE_G_TEST_RELIC_EMPOLEON_MAP
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_A4::
+	setvar VAR_0x8004, PHASE_G_TEST_ORDINARY_ITEM_MAP
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_B1::
+	setvar VAR_0x8004, PHASE_G_TEST_RELIC_INFERNAPE_OTHER_STARTER
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_B2::
+	setvar VAR_0x8004, PHASE_G_TEST_RELIC_TORTERRA_OTHER_STARTER
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_B3::
+	setvar VAR_0x8004, PHASE_G_TEST_RELIC_EMPOLEON_OTHER_STARTER
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_C1::
+	setvar VAR_0x8004, PHASE_G_TEST_TWO_RELICS
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_C2::
+	setvar VAR_0x8004, PHASE_G_TEST_ALL_RELICS
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_D1::
+	setvar VAR_0x8004, PHASE_G_TEST_EVOLUTION_INFERNAPE
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_D2::
+	setvar VAR_0x8004, PHASE_G_TEST_EVOLUTION_TORTERRA
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_D3::
+	setvar VAR_0x8004, PHASE_G_TEST_EVOLUTION_EMPOLEON
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_E1::
+	setvar VAR_0x8004, PHASE_G_TEST_NO_RELIC_OTHER_LINE
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_F1::
+	setvar VAR_0x8004, PHASE_G_TEST_LEGACY_INFERNAPE
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_F2::
+	setvar VAR_0x8004, PHASE_G_TEST_LEGACY_TORTERRA
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_F3::
+	setvar VAR_0x8004, PHASE_G_TEST_LEGACY_EMPOLEON
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_G1::
+	setvar VAR_0x8004, PHASE_G_TEST_UNKNOWN_INFERNAPE
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_H1::
+	setvar VAR_0x8004, PHASE_G_TEST_HELD_ITEM_ONLY
+	goto Debug_EventScript_PhaseG_Report
+
+Debug_EventScript_PhaseG_H2::
+	setvar VAR_0x8004, PHASE_G_TEST_PC_ITEM_ONLY
+	goto Debug_EventScript_PhaseG_Report
+.endif

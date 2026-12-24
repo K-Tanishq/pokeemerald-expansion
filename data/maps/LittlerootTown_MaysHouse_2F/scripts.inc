@@ -4,6 +4,7 @@ LittlerootTown_MaysHouse_2F_MapScripts::
 	.byte 0
 
 LittlerootTown_MaysHouse_2F_OnTransition:
+	call Common_EventScript_SetupThirdTrainerHouseChild
 	call_if_lt VAR_LITTLEROOT_RIVAL_STATE, 2, LittlerootTown_MaysHouse_2F_EventScript_CheckSetReadyToMeetMay
 	call_if_ge VAR_LITTLEROOT_RIVAL_STATE, 3, LittlerootTown_MaysHouse_2F_EventScript_CheckShouldUpdateMayPos
 	call_if_eq VAR_LITTLEROOT_INTRO_STATE, 4, PlayersHouse_2F_EventScript_BlockStairsUntilClockIsSet
@@ -82,7 +83,7 @@ LittlerootTown_MaysHouse_2F_EventScript_MeetMayNorth::
 	waitmovement 0
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
-	msgbox RivalsHouse_2F_Text_MayWhoAreYou, MSGBOX_DEFAULT
+	call RivalsHouse_2F_EventScript_SayMayWhoAreYou
 	closemessage
 	applymovement LOCALID_PLAYER, LittlerootTown_MaysHouse_2F_Movement_PlayerWatchMayNorth
 	applymovement LOCALID_RIVALS_HOUSE_2F_RIVAL, LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCNorth
@@ -94,7 +95,7 @@ LittlerootTown_MaysHouse_2F_EventScript_MeetMaySouth::
 	waitmovement 0
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
-	msgbox RivalsHouse_2F_Text_MayWhoAreYou, MSGBOX_DEFAULT
+	call RivalsHouse_2F_EventScript_SayMayWhoAreYou
 	closemessage
 	applymovement LOCALID_PLAYER, LittlerootTown_MaysHouse_2F_Movement_PlayerWatchMaySouth
 	applymovement LOCALID_RIVALS_HOUSE_2F_RIVAL, LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCSouth
@@ -106,7 +107,7 @@ LittlerootTown_MaysHouse_2F_EventScript_MeetMayWest::
 	waitmovement 0
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
 	waitmovement 0
-	msgbox RivalsHouse_2F_Text_MayWhoAreYou, MSGBOX_DEFAULT
+	call RivalsHouse_2F_EventScript_SayMayWhoAreYou
 	closemessage
 	applymovement LOCALID_RIVALS_HOUSE_2F_RIVAL, LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCWest
 	waitmovement 0
@@ -117,7 +118,7 @@ LittlerootTown_MaysHouse_2F_EventScript_MeetMayEast::
 	waitmovement 0
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
-	msgbox RivalsHouse_2F_Text_MayWhoAreYou, MSGBOX_DEFAULT
+	call RivalsHouse_2F_EventScript_SayMayWhoAreYou
 	closemessage
 	applymovement LOCALID_PLAYER, LittlerootTown_MaysHouse_2F_Movement_PlayerWatchMayEast
 	applymovement LOCALID_RIVALS_HOUSE_2F_RIVAL, LittlerootTown_MaysHouse_2F_Movement_MayWalkToPCEast
@@ -236,6 +237,8 @@ LittlerootTown_MaysHouse_2F_Movement_PlayerWatchMayEast:
 RivalsHouse_2F_EventScript_Rival::
 	lockall
 	goto_if_set FLAG_MET_RIVAL_LILYCOVE, RivalsHouse_2F_EventScript_RivalPostLilycove
+	special ThirdTrainer_GetHouseSceneMode
+	goto_if_eq VAR_RESULT, TRUE, RivalsHouse_2F_EventScript_ThirdTrainer
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, RivalsHouse_2F_EventScript_May
 	goto_if_eq VAR_RESULT, FEMALE, RivalsHouse_2F_EventScript_Brendan
@@ -254,9 +257,51 @@ RivalsHouse_2F_EventScript_Brendan::
 RivalsHouse_2F_EventScript_RivalPostLilycove::
 	applymovement VAR_LAST_TALKED, Common_Movement_FacePlayer
 	waitmovement 0
+	special ThirdTrainer_GetHouseSceneMode
+	goto_if_eq VAR_RESULT, TRUE, RivalsHouse_2F_EventScript_ThirdTrainerPostLilycove
 	checkplayergender
 	call_if_eq VAR_RESULT, MALE, RivalsHouse_2F_EventScript_MayPostLilycove
 	call_if_eq VAR_RESULT, FEMALE, RivalsHouse_2F_EventScript_BrendanPostLilycove
+	setflag FLAG_MET_RIVAL_IN_HOUSE_AFTER_LILYCOVE
+	releaseall
+	end
+
+RivalsHouse_2F_EventScript_SayMayWhoAreYou::
+	special ThirdTrainer_GetHouseSceneMode
+	goto_if_eq VAR_RESULT, TRUE, RivalsHouse_2F_EventScript_SayThirdTrainerWhoAreYou
+	msgbox RivalsHouse_2F_Text_MayWhoAreYou, MSGBOX_DEFAULT
+	return
+
+RivalsHouse_2F_EventScript_SayBrendanWhoAreYou::
+	special ThirdTrainer_GetHouseSceneMode
+	goto_if_eq VAR_RESULT, TRUE, RivalsHouse_2F_EventScript_SayThirdTrainerWhoAreYou
+	msgbox RivalsHouse_2F_Text_BrendanWhoAreYou, MSGBOX_DEFAULT
+	return
+
+RivalsHouse_2F_EventScript_SayThirdTrainerWhoAreYou::
+	checkplayergender
+	goto_if_eq VAR_RESULT, MALE, RivalsHouse_2F_EventScript_SayLeafWhoAreYou
+	msgbox RivalsHouse_2F_Text_RedWhoAreYou, MSGBOX_DEFAULT
+	return
+
+RivalsHouse_2F_EventScript_SayLeafWhoAreYou::
+	msgbox RivalsHouse_2F_Text_LeafWhoAreYou, MSGBOX_DEFAULT
+	return
+
+RivalsHouse_2F_EventScript_ThirdTrainer::
+	msgbox RivalsHouse_2F_Text_ThirdTrainerGettingReady, MSGBOX_DEFAULT
+	releaseall
+	end
+
+RivalsHouse_2F_EventScript_ThirdTrainerPostLilycove::
+	goto_if_set FLAG_MET_RIVAL_IN_HOUSE_AFTER_LILYCOVE, RivalsHouse_2F_EventScript_ThirdTrainerWhereShouldIGoNext
+	msgbox RivalsHouse_2F_Text_ThirdTrainerJustCheckingMyPokedex, MSGBOX_DEFAULT
+	goto RivalsHouse_2F_EventScript_FinishThirdTrainerPostLilycove
+
+RivalsHouse_2F_EventScript_ThirdTrainerWhereShouldIGoNext::
+	msgbox RivalsHouse_2F_Text_ThirdTrainerWhereShouldIGoNext, MSGBOX_DEFAULT
+
+RivalsHouse_2F_EventScript_FinishThirdTrainerPostLilycove::
 	setflag FLAG_MET_RIVAL_IN_HOUSE_AFTER_LILYCOVE
 	releaseall
 	end
@@ -331,6 +376,46 @@ RivalsHouse_2F_Text_MayWhoAreYou:
 	.string "some wild POKéMON!\p"
 	.string "{PLAYER}{KUN}, I'll catch you later!$"
 
+RivalsHouse_2F_Text_LeafWhoAreYou:
+	.string "Hi! You're {PLAYER}, right?\p"
+	.string "I'm LEAF. I live here with my mom.\p"
+	.string "My brother BLUE is always bragging\n"
+	.string "about being the best TRAINER.\p"
+	.string "I'm not like him. I'd rather make\n"
+	.string "friends with POKéMON and travel.\p"
+	.string "I'm going to help my dad, PROF. BIRCH,\n"
+	.string "catch some wild POKéMON!\p"
+	.string "See you around, {PLAYER}!$"
+
+RivalsHouse_2F_Text_RedWhoAreYou:
+	.string "Hi! You're {PLAYER}, right?\p"
+	.string "I'm RED. I live here with my mom.\p"
+	.string "My brother BLUE is always bragging\n"
+	.string "about being the best TRAINER.\p"
+	.string "I'm not like him. I'd rather make\n"
+	.string "friends with POKéMON and travel.\p"
+	.string "I'm going to help my dad, PROF. BIRCH,\n"
+	.string "catch some wild POKéMON!\p"
+	.string "See you around, {PLAYER}!$"
+
+RivalsHouse_2F_Text_ThirdTrainerGettingReady:
+	.string "POKéMON fully restored!\n"
+	.string "Items ready, and…$"
+
+RivalsHouse_2F_Text_ThirdTrainerJustCheckingMyPokedex:
+	.string "Hi, {PLAYER}!\p"
+	.string "I was just checking my POKéDEX.\p"
+	.string "There are still many POKéMON that\n"
+	.string "I want to catch. Blue is always\l"
+	.string "rushing ahead, but I like to take\l"
+	.string "my time and enjoy the trip.$"
+
+RivalsHouse_2F_Text_ThirdTrainerWhereShouldIGoNext:
+	.string "I wonder where I should catch\n"
+	.string "some POKéMON next?\p"
+	.string "Hey, {PLAYER}, if we meet on the road,\n"
+	.string "let's travel together for a while!$"
+
 RivalsHouse_2F_Text_MayGettingReady:
 	.string "POKéMON fully restored!\n"
 	.string "Items ready, and…$"
@@ -364,7 +449,7 @@ RivalsHouse_2F_Text_ItsRivalsPokeBall:
 	.string "Better leave it right where it is.$"
 
 RivalsHouse_2F_Text_MayJustCheckingMyPokedex:
-	.string "MAY: {PLAYER}{KUN}!\p"
+	.string "{RIVAL}: {PLAYER}{KUN}!\p"
 	.string "I was just checking my POKéDEX.\p"
 	.string "There's still a lot of POKéMON that\n"
 	.string "I've seen but haven't caught.\p"
@@ -374,13 +459,13 @@ RivalsHouse_2F_Text_MayJustCheckingMyPokedex:
 	.string "some POKéMON next?$"
 
 RivalsHouse_2F_Text_MayWhereShouldIGoNext:
-	.string "MAY: I wonder where I should go catch\n"
+	.string "{RIVAL}: I wonder where I should go catch\n"
 	.string "some POKéMON next?\p"
 	.string "Wouldn't it be funny if we ran into each\n"
 	.string "other, {PLAYER}{KUN}?$"
 
 RivalsHouse_2F_Text_BrendanJustCheckingMyPokedex:
-	.string "BRENDAN: Hey, it's {PLAYER}.\p"
+	.string "{RIVAL}: Hey, it's {PLAYER}.\p"
 	.string "I was just checking out my POKéDEX.\p"
 	.string "There are still many POKéMON that\n"
 	.string "I need to catch, I know, but this\l"
@@ -389,7 +474,7 @@ RivalsHouse_2F_Text_BrendanJustCheckingMyPokedex:
 	.string "the urge to hit the road again.$"
 
 RivalsHouse_2F_Text_BrendanWhereShouldIGoNext:
-	.string "BRENDAN: I'm having a hard time deciding\n"
+	.string "{RIVAL}: I'm having a hard time deciding\n"
 	.string "where I should catch POKéMON next.\p"
 	.string "Hey, {PLAYER}, if I see you while I'm out\n"
 	.string "catching POKéMON, I can pitch you a\l"

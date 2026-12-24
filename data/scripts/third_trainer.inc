@@ -5,3 +5,7 @@ Common_EventScript_SetupThirdTrainerCameo::
 Common_EventScript_SetupThirdTrainerBattle::
 	special ThirdTrainer_SetupBattle
 	return
+
+Common_EventScript_SetupThirdTrainerHouseChild::
+	special ThirdTrainer_SetupHouseChild
+	return

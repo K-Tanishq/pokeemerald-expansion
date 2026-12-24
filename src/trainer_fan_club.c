@@ -3,6 +3,7 @@
 #include "event_data.h"
 #include "event_scripts.h"
 #include "random.h"
+#include "starter_ownership.h"
 #include "string_util.h"
 #include "strings.h"
 #include "constants/characters.h"
@@ -288,7 +289,9 @@ static void BufferFanClubTrainerName(struct LinkBattleRecords *linkRecords, u8 w
 #if IS_FRLG
             StringCopy(gStringVar1, gSaveBlock1Ptr->rivalName);
 #else
-            if (gSaveBlock2Ptr->playerGender == MALE)
+            if (StarterOwnership_IsNewSystem())
+                StringCopy(gStringVar1, gText_ExpandedPlaceholder_Blue);
+            else if (gSaveBlock2Ptr->playerGender == MALE)
                 StringCopy(gStringVar1, gText_ExpandedPlaceholder_May);
             else
                 StringCopy(gStringVar1, gText_ExpandedPlaceholder_Brendan);
@@ -304,7 +307,9 @@ static void BufferFanClubTrainerName(struct LinkBattleRecords *linkRecords, u8 w
 #if IS_FRLG
                 StringCopy(gStringVar1, gSaveBlock1Ptr->rivalName);
 #else
-            if (gSaveBlock2Ptr->playerGender == MALE)
+            if (StarterOwnership_IsNewSystem())
+                StringCopy(gStringVar1, gText_ExpandedPlaceholder_Blue);
+            else if (gSaveBlock2Ptr->playerGender == MALE)
                 StringCopy(gStringVar1, gText_ExpandedPlaceholder_May);
             else
                 StringCopy(gStringVar1, gText_ExpandedPlaceholder_Brendan);

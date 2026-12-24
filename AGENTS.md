@@ -44,6 +44,8 @@ Git Bash over the UNC path cannot use the Linux toolchain. Run builds inside WSL
 wsl.exe -d FedoraLinux-45 -- bash -lc 'cd /home/KTanishq/Pokemon-Project/pokeemerald-expansion && make -j8'
 ```
 
+- This project targets Pokémon Emerald Expansion only. `make` builds `pokeemerald.gba`. FireRed and LeafGreen build targets are removed; do not add or use `make firered` or `make leafgreen`.
+
 Focused test run (do not run the full suite unless asked):
 
 ```

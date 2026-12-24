@@ -120,6 +120,19 @@ static void StartEncounter(u16 trainerId)
     StorySys_BeginEncounter();
 }
 
+// Creates a real DNA Samples encounter through the production wild-encounter hook.
+// Clearing any stale battle marker first keeps each test independent.
+static void StartDnaSamplesEncounter(enum Species species)
+{
+    ClearParty(B_TRAINER_OPPONENT_A);
+    ClearParty(B_TRAINER_OPPONENT_B);
+    gBattleTypeFlags = 0;
+    gMapHeader.mapLayoutId = 0;
+    SpecialEncounters_RegisterDefeatAfterBattle(0);
+    SpecialEncounters_Debug_ForceSpecies(species);
+    SpecialEncounters_TrySpawnWildMon();
+}
+
 // --- Phase 1/4.5/5: save layout ---------------------------------------------
 
 TEST("Story systems: save layout sizes and offsets")
@@ -1278,6 +1291,238 @@ TEST("Story systems: scripted special encounter shares level 100 and the one-tim
     EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_EXTREMELY_RARE + STORY_RENOWN_DISCOVERY_COMMON);
 
     ClearParty(B_TRAINER_OPPONENT_A);
+}
+
+// --- Phase 9: DNA Samples defeat registration -------------------------------
+
+TEST("Story systems: DNA Samples Legendary defeated registers defeat")
+{
+    ResetRenownStorage();
+
+    StartDnaSamplesEncounter(SPECIES_ARTICUNO);
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_ARTICUNO));
+    EXPECT(!DnaSamples_IsSpeciesDefeated(SPECIES_ARTICUNO));
+
+    EXPECT(SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT(DnaSamples_IsSpeciesDefeated(SPECIES_ARTICUNO));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 1);
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 1);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_COMMON);
+}
+
+TEST("Story systems: DNA Samples Mythical defeated registers defeat")
+{
+    ResetRenownStorage();
+
+    StartDnaSamplesEncounter(SPECIES_CELEBI);
+    EXPECT(SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT(DnaSamples_IsSpeciesDefeated(SPECIES_CELEBI));
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_CELEBI));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 1);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_RARE);
+}
+
+TEST("Story systems: DNA Samples Ultra Beast defeated registers defeat")
+{
+    ResetRenownStorage();
+
+    StartDnaSamplesEncounter(SPECIES_NIHILEGO);
+    EXPECT(SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT(DnaSamples_IsSpeciesDefeated(SPECIES_NIHILEGO));
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_NIHILEGO));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 1);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_COMMON);
+}
+
+TEST("Story systems: running away leaves the species discovered but not defeated")
+{
+    static const u32 sNoDefeatOutcomes[] =
+    {
+        B_OUTCOME_RAN, B_OUTCOME_PLAYER_TELEPORTED, B_OUTCOME_MON_FLED, B_OUTCOME_FORFEITED,
+    };
+    u32 i;
+
+    ResetRenownStorage();
+
+    for (i = 0; i < ARRAY_COUNT(sNoDefeatOutcomes); i++)
+    {
+        StartDnaSamplesEncounter(SPECIES_MEWTWO);
+        EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(sNoDefeatOutcomes[i]));
+        EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_MEWTWO));
+        EXPECT(!DnaSamples_IsSpeciesDefeated(SPECIES_MEWTWO));
+        EXPECT_EQ(DnaSamples_GetDefeatedCount(), 0);
+    }
+
+    // Repeated encounters still pay the discovery reward only once.
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_EXTREMELY_RARE);
+}
+
+TEST("Story systems: losing a DNA Samples battle does not register defeat")
+{
+    ResetRenownStorage();
+
+    StartDnaSamplesEncounter(SPECIES_CELEBI);
+    EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_LOST));
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_CELEBI));
+    EXPECT(!DnaSamples_IsSpeciesDefeated(SPECIES_CELEBI));
+
+    StartDnaSamplesEncounter(SPECIES_CELEBI);
+    EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_DREW));
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_CELEBI));
+    EXPECT(!DnaSamples_IsSpeciesDefeated(SPECIES_CELEBI));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 0);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_RARE);
+}
+
+TEST("Story systems: ordinary and trainer battles register no DNA defeat")
+{
+    ResetRenownStorage();
+    ClearParty(B_TRAINER_OPPONENT_A);
+    ClearParty(B_TRAINER_OPPONENT_B);
+    gBattleTypeFlags = 0;
+    SpecialEncounters_RegisterDefeatAfterBattle(0);
+
+    // An ordinary wild battle is never a DNA Samples encounter.
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_POOCHYENA, 5);
+    EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 0);
+
+    // A roster species in an ordinary battle without DNA generation is not marked.
+    ClearParty(B_TRAINER_OPPONENT_A);
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_ARTICUNO, 5);
+    EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT(!DnaSamples_IsSpeciesDefeated(SPECIES_ARTICUNO));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 0);
+
+    // A trainer battle never marks a defeat even if a DNA marker were still armed.
+    StartDnaSamplesEncounter(SPECIES_ARTICUNO);
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER;
+    EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT(!DnaSamples_IsSpeciesDefeated(SPECIES_ARTICUNO));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 0);
+
+    gBattleTypeFlags = 0;
+    ClearParty(B_TRAINER_OPPONENT_A);
+}
+
+TEST("Story systems: static Legendary battle registers discovery but no defeat")
+{
+    ResetRenownStorage();
+    ClearParty(B_TRAINER_OPPONENT_A);
+    ClearParty(B_TRAINER_OPPONENT_B);
+    gBattleTypeFlags = 0;
+    SpecialEncounters_RegisterDefeatAfterBattle(0);
+
+    // This is the production scripted-wild path used by static Legendary encounters.
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_LUGIA, 40);
+    BattleSetup_RegisterScriptedEncounterDiscovery(FALSE);
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_LUGIA));
+    EXPECT(SpecialEncounters_IsCurrentBattleSpecial());
+
+    EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_LUGIA));
+    EXPECT(!DnaSamples_IsSpeciesDefeated(SPECIES_LUGIA));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 0);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_EXTREMELY_RARE);
+
+    ClearParty(B_TRAINER_OPPONENT_A);
+}
+
+TEST("Story systems: repeated defeat registration is safe and pays nothing")
+{
+    ResetRenownStorage();
+
+    StartDnaSamplesEncounter(SPECIES_ARTICUNO);
+    EXPECT(SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT(DnaSamples_IsSpeciesDefeated(SPECIES_ARTICUNO));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 1);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_COMMON);
+
+    EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT(!DnaSamples_MarkDefeated((u8)DnaSamples_GetIndex(SPECIES_ARTICUNO)));
+    EXPECT(DnaSamples_IsSpeciesDefeated(SPECIES_ARTICUNO));
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_ARTICUNO));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 1);
+    EXPECT_EQ(DnaSamples_GetDiscoveredCount(), 1);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_COMMON);
+    EXPECT_EQ(DnaSamples_DebugValidate(), 0);
+}
+
+TEST("Story systems: defeated status persists in the save block")
+{
+    struct DnaSamplesSave saved;
+    s16 index;
+
+    ResetRenownStorage();
+
+    StartDnaSamplesEncounter(SPECIES_CELEBI);
+    EXPECT(SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT(DnaSamples_IsSpeciesDefeated(SPECIES_CELEBI));
+    index = DnaSamples_GetIndex(SPECIES_CELEBI);
+    EXPECT(index >= 0);
+
+    // The defeated bit is stored in the save struct, not in session state.
+    saved = gSaveBlock2Ptr->pokedex.dnaSamples;
+    EXPECT_EQ(saved.magic, DNA_SAMPLES_MAGIC);
+    EXPECT((saved.defeated[index >> 3] >> (index & 7)) & 1);
+
+    // Simulate a reload: RAM is replaced by the stored block, then the load init runs.
+    memset(&gSaveBlock2Ptr->pokedex.dnaSamples, 0, sizeof(struct DnaSamplesSave));
+    gSaveBlock2Ptr->pokedex.dnaSamples = saved;
+    DnaSamples_EnsureInit();
+    StorySystems_OnSaveLoad();
+
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_CELEBI));
+    EXPECT(DnaSamples_IsSpeciesDefeated(SPECIES_CELEBI));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 1);
+    EXPECT_EQ(Renown_Get(), STORY_RENOWN_DISCOVERY_RARE);
+
+    // The per-battle marker is gone after a reload, so no stale defeat is recorded.
+    EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 1);
+}
+
+TEST("Story systems: undiscovered or invalid species defeat handling is safe")
+{
+    s16 mewtwoIndex = DnaSamples_GetIndex(SPECIES_MEWTWO);
+
+    ResetRenownStorage();
+    ClearParty(B_TRAINER_OPPONENT_A);
+    ClearParty(B_TRAINER_OPPONENT_B);
+    gBattleTypeFlags = 0;
+    SpecialEncounters_RegisterDefeatAfterBattle(0);
+
+    // No DNA encounter is active: a completed battle registers nothing.
+    EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 0);
+
+    // Out-of-range indexes and species are rejected by the existing APIs.
+    EXPECT(!DnaSamples_MarkDefeated(DNA_SAMPLE_COUNT));
+    EXPECT(!DnaSamples_IsDefeated(DNA_SAMPLE_COUNT));
+    EXPECT(!DnaSamples_IsSpeciesDefeated(NUM_SPECIES));
+    EXPECT(!DnaSamples_IsSpeciesDefeated(SPECIES_NONE));
+    EXPECT_EQ(DnaSamples_RegisterDiscovery(NUM_SPECIES), DNA_DISCOVERY_RESULT_INVALID);
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 0);
+
+    // A DNA encounter with no enemy Pokémon ends without a defeat.
+    StartDnaSamplesEncounter(SPECIES_MEWTWO);
+    EXPECT(mewtwoIndex >= 0);
+    ClearParty(B_TRAINER_OPPONENT_A);
+    EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT(DnaSamples_IsSpeciesDiscovered(SPECIES_MEWTWO));
+    EXPECT(!DnaSamples_IsSpeciesDefeated(SPECIES_MEWTWO));
+
+    // The actual opponent must still match the DNA encounter that was created.
+    StartDnaSamplesEncounter(SPECIES_MEWTWO);
+    ClearParty(B_TRAINER_OPPONENT_A);
+    MakeMon(B_TRAINER_OPPONENT_A, 0, SPECIES_POOCHYENA, 5);
+    EXPECT(!SpecialEncounters_RegisterDefeatAfterBattle(B_OUTCOME_WON));
+    EXPECT(!DnaSamples_IsSpeciesDefeated(SPECIES_MEWTWO));
+    EXPECT_EQ(DnaSamples_GetDefeatedCount(), 0);
+
+    ClearParty(B_TRAINER_OPPONENT_A);
+    ClearParty(B_TRAINER_OPPONENT_B);
+    gBattleTypeFlags = 0;
 }
 
 // --- Phase 8.5: DNA Samples collection read-only helpers ---------------------

@@ -1,6 +1,7 @@
 #include "global.h"
 #include "special_encounters.h"
 
+#include "battle.h"
 #include "dna_samples.h"
 #include "global.fieldmap.h"
 #include "pokemon.h"
@@ -8,6 +9,7 @@
 #include "wild_encounter.h"
 
 #include "config/story_systems.h"
+#include "constants/battle.h"
 #include "constants/layouts.h"
 #include "constants/species.h"
 
@@ -32,6 +34,12 @@ static EWRAM_DATA enum Species sLastSpecialSpecies = SPECIES_NONE;
 // session flag, not save data: it lets capture and run-away checks work even when the
 // species view in the battle structures is not yet populated or has changed form.
 static EWRAM_DATA bool32 sCurrentBattleIsSpecial = FALSE;
+
+// Species of the current battle when it was created by SpecialEncounters_TrySpawnWildMon().
+// SPECIES_NONE for every other battle: static Legendary encounters (scripted wild battles),
+// ordinary wild encounters and trainer battles. This is the marker used for defeat
+// registration; sCurrentBattleIsSpecial above also covers scripted Legendary battles.
+static EWRAM_DATA enum Species sCurrentBattleDnaSpecies = SPECIES_NONE;
 
 // The Battle Pike and the Battle Pyramid create their own encounter from a generated
 // species, so a special encounter there would be overwritten and its discovery paid for a
@@ -194,8 +202,36 @@ enum Species SpecialEncounters_TrySpawnWildMon(void)
 
     sLastSpecialSpecies = species;
     sCurrentBattleIsSpecial = TRUE;
+    sCurrentBattleDnaSpecies = species;
 
     return species;
+}
+
+bool32 SpecialEncounters_RegisterDefeatAfterBattle(u32 battleOutcome)
+{
+    enum Species trackedSpecies = sCurrentBattleDnaSpecies;
+    enum Species actualSpecies;
+    s16 trackedIndex;
+    s16 actualIndex;
+
+    sCurrentBattleDnaSpecies = SPECIES_NONE;
+
+    if (trackedSpecies == SPECIES_NONE)
+        return FALSE;
+    if (battleOutcome != B_OUTCOME_WON)
+        return FALSE;
+    if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+        return FALSE;
+    if (!GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SANITY_HAS_SPECIES))
+        return FALSE;
+
+    actualSpecies = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES);
+    trackedIndex = DnaSamples_GetIndex(trackedSpecies);
+    actualIndex = DnaSamples_GetIndex(actualSpecies);
+    if (trackedIndex < 0 || actualIndex < 0 || trackedIndex != actualIndex)
+        return FALSE;
+
+    return DnaSamples_MarkDefeated((u8)actualIndex);
 }
 
 bool32 SpecialEncounters_Debug_ForceSpecies(u32 species)

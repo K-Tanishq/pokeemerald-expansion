@@ -21,7 +21,7 @@
 
 #define BLUE_TRAINER(pic, ai, partyArray) \
     { \
-        .trainerName = _("BRENDAN"), \
+        .trainerName = _("BLUE"), \
         .trainerClass = TRAINER_CLASS_RIVAL, \
         .trainerPic = (pic), \
         .gender = TRAINER_GENDER_MALE, \
@@ -35,7 +35,7 @@
 
 #define BLUE_PARTNER_TRAINER(partyArray) \
     { \
-        .trainerName = _("RIVAL"), \
+        .trainerName = _("BLUE"), \
         .trainerClass = TRAINER_CLASS_RIVAL, \
         .trainerPic = TRAINER_PIC_BRENDAN, \
         .gender = TRAINER_GENDER_MALE, \

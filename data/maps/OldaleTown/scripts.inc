@@ -4,7 +4,13 @@ OldaleTown_MapScripts::
 
 OldaleTown_OnTransition:
 	call Common_EventScript_SetupRivalGfxId
-	call Common_EventScript_SetupThirdTrainerCameo
+	goto_if_unset FLAG_SYSTEM_NEW_SINNOH, OldaleTown_OnTransitionContinue
+	goto_if_ne VAR_BIRCH_LAB_STATE, 3, OldaleTown_OnTransitionContinue
+	goto_if_set FLAG_DEFEATED_RIVAL_ROUTE103, OldaleTown_OnTransitionContinue
+	goto_if_ne VAR_OLDALE_RIVAL_STATE, 0, OldaleTown_OnTransitionContinue
+	setvar VAR_OLDALE_RIVAL_STATE, 1
+	clearflag FLAG_HIDE_OLDALE_TOWN_RIVAL
+OldaleTown_OnTransitionContinue:
 	setflag FLAG_VISITED_OLDALE_TOWN
 	call_if_unset FLAG_ADVENTURE_STARTED, OldaleTown_EventScript_BlockWestEntrance
 	call_if_unset FLAG_RECEIVED_POTION_OLDALE, OldaleTown_EventScript_MoveMartEmployee
@@ -255,9 +261,15 @@ OldaleTown_EventScript_RivalTrigger3::
 	end
 
 OldaleTown_EventScript_ShowRivalMessage::
+	goto_if_set FLAG_SYSTEM_NEW_SINNOH, OldaleTown_EventScript_ShowBlueMessage
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, OldaleTown_EventScript_ShowMayMessage
 	goto_if_eq VAR_RESULT, FEMALE, OldaleTown_EventScript_ShowBrendanMessage
+	end
+
+OldaleTown_EventScript_ShowBlueMessage::
+	msgbox OldaleTown_Text_BlueIntroduction, MSGBOX_DEFAULT
+	goto OldaleTown_EventScript_RivalFinish
 	end
 
 OldaleTown_EventScript_ShowMayMessage::
@@ -382,29 +394,28 @@ OldaleTown_Text_FinishedSketchingFootprints:
 	.string "But it turns out they were only my\n"
 	.string "own footprints…$"
 
+OldaleTown_Text_BlueIntroduction::
+	.string "{RIVAL}: Hey, {PLAYER}!\p"
+	.string "I'm {RIVAL}. I'm the rival that\n"
+	.string "PROF. BIRCH wants you to meet.\p"
+	.string "My sibling is friendly, but I'm much\n"
+	.string "more spirited and competitive.\p"
+	.string "I'm tougher than my sibling, and I\n"
+	.string "won't lose to you!\p"
+	.string "Come to ROUTE 103. I'll show you what\n"
+	.string "a real rival can do!$"
+
 OldaleTown_Text_MayLetsGoBack:
-	.string "MAY: {PLAYER}{KUN}!\n"
+	.string "{RIVAL}: {PLAYER}{KUN}!\n"
 	.string "Over here!\l"
 	.string "Let's hurry home!$"
 
 OldaleTown_Text_BrendanLetsGoBack:
-	.string "BRENDAN: I'm heading back to my dad's\n"
+	.string "{RIVAL}: I'm heading back to my dad's\n"
 	.string "LAB now.\l"
 	.string "{PLAYER}, you should hustle back, too.$"
 
 OldaleTown_Text_TownSign:
 	.string "OLDALE TOWN\n"
 	.string "“Where things start off scarce.”$"
-
-OldaleTown_EventScript_ThirdTrainer::
-	msgbox OldaleTown_Text_ThirdTrainer, MSGBOX_NPC
-	end
-
-OldaleTown_Text_ThirdTrainer:
-	.string "Hi again, {PLAYER}!\n"
-	.string "It's nice to see a friendly face.\p"
-	.string "My brother {RIVAL} rushes ahead\n"
-	.string "without ever slowing down.\p"
-	.string "I like to take my time and enjoy\n"
-	.string "HOENN. See you around!$"
 

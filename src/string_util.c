@@ -2,6 +2,7 @@
 #include "string_util.h"
 #include "text.h"
 #include "strings.h"
+#include "starter_ownership.h"
 #include "union_room_chat.h"
 
 EWRAM_DATA u8 gStringVar1[0x100] = {0};
@@ -472,6 +473,9 @@ static const u8 *ExpandPlaceholder_RivalName(void)
 #if IS_FRLG
     if (gSaveBlock1Ptr->rivalName[0] != EOS)
         return gSaveBlock1Ptr->rivalName;
+#else
+    if (StarterOwnership_IsNewSystem())
+        return gText_ExpandedPlaceholder_Blue;
 #endif
 
     if (gSaveBlock2Ptr->playerGender == MALE)

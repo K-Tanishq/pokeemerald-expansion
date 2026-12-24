@@ -42,6 +42,13 @@ void SpecialEncounters_EnforceLevel(struct Pokemon *mon);
 // generation point only, never from a trainer or scripted battle.
 enum Species SpecialEncounters_TrySpawnWildMon(void);
 
+// Called once with the final battle outcome before the enemy party is cleared. Only a
+// battle created by SpecialEncounters_TrySpawnWildMon() and won by the player registers
+// its actual opponent species as defeated. Running away, losing, or any other outcome
+// leaves it discovered but not defeated. Returns TRUE only when the defeat bit was newly
+// set. Safe to call more than once: the per-battle marker is consumed on the first call.
+bool32 SpecialEncounters_RegisterDefeatAfterBattle(u32 battleOutcome);
+
 // Debug only: the next suitable wild encounter becomes this species. Returns FALSE and
 // clears the request when the species is not in the roster.
 bool32 SpecialEncounters_Debug_ForceSpecies(u32 species);
