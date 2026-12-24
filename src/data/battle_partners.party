@@ -80,3 +80,117 @@ EVs: 6 HP / 252 SpA / 252 Spe
 - Double Team
 - Growl
 - Teleport
+
+=== PARTNER_BLUE_STORY ===
+Name: BLUE
+Class: Rival
+Pic: Brendan
+Gender: Male
+Music: Male
+AI: Basic Trainer
+
+Infernape
+Adamant Nature
+Level: 48
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+EVs: 6 HP / 252 Atk / 252 Spe
+- Flare Blitz
+- Close Combat
+- Thunder Punch
+- U-turn
+
+Swellow
+Jolly Nature
+Level: 45
+IVs: 25 HP / 25 Atk / 25 Def / 25 SpA / 25 SpD / 25 Spe
+EVs: 6 HP / 252 Atk / 252 Spe
+- Facade
+- Aerial Ace
+- Quick Attack
+- U-turn
+
+Pelipper
+Modest Nature
+Level: 45
+IVs: 25 HP / 25 Atk / 25 Def / 25 SpA / 25 SpD / 25 Spe
+EVs: 252 HP / 6 SpA / 252 SpD
+- Surf
+- Hurricane
+- Tailwind
+- Protect
+
+=== PARTNER_LEAF_STORY ===
+Name: LEAF
+Class: Rival
+Pic: Leaf
+Gender: Female
+Music: Female
+AI: Basic Trainer
+
+Infernape
+Adamant Nature
+Level: 48
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+EVs: 6 HP / 252 Atk / 252 Spe
+- Flare Blitz
+- Close Combat
+- Thunder Punch
+- U-turn
+
+Swellow
+Jolly Nature
+Level: 45
+IVs: 25 HP / 25 Atk / 25 Def / 25 SpA / 25 SpD / 25 Spe
+EVs: 6 HP / 252 Atk / 252 Spe
+- Facade
+- Aerial Ace
+- Quick Attack
+- U-turn
+
+Linoone
+Adamant Nature
+Level: 45
+IVs: 25 HP / 25 Atk / 25 Def / 25 SpA / 25 SpD / 25 Spe
+EVs: 6 HP / 252 Atk / 252 Spe
+- Return
+- Shadow Claw
+- Dig
+- Protect
+
+=== PARTNER_RED_STORY ===
+Name: RED
+Class: Rival
+Pic: Red
+Gender: Male
+Music: Male
+AI: Basic Trainer
+
+Infernape
+Adamant Nature
+Level: 48
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+EVs: 6 HP / 252 Atk / 252 Spe
+- Flare Blitz
+- Close Combat
+- Thunder Punch
+- U-turn
+
+Swellow
+Jolly Nature
+Level: 45
+IVs: 25 HP / 25 Atk / 25 Def / 25 SpA / 25 SpD / 25 Spe
+EVs: 6 HP / 252 Atk / 252 Spe
+- Facade
+- Aerial Ace
+- Quick Attack
+- U-turn
+
+Linoone
+Adamant Nature
+Level: 45
+IVs: 25 HP / 25 Atk / 25 Def / 25 SpA / 25 SpD / 25 Spe
+EVs: 6 HP / 252 Atk / 252 Spe
+- Return
+- Shadow Claw
+- Dig
+- Protect

@@ -901,6 +901,87 @@ Debug_EventScript_StoryResetCinematic::
 	releaseall
 	end
 
+@ Infernape Story 1 test helpers. Reset the story flags/vars, the Rillaboom
+@ trainer flag and the relic, and hide the cutscene actors again.
+Debug_EventScript_StoryResetInfernapeState::
+	clearflag FLAG_INFERNAPE_STORY_DONE
+	clearflag FLAG_INFERNAPE_RELIC_KEPT_BY_NPC
+	setvar VAR_INFERNAPE_STORY_STATE, 0
+	setvar VAR_TEMP_0, 0
+	setflag FLAG_HIDE_ANCIENT_FOREST_BLUE
+	setflag FLAG_HIDE_ANCIENT_FOREST_THIRD
+	setflag FLAG_HIDE_ANCIENT_FOREST_OWNER_MON
+	setflag FLAG_HIDE_ANCIENT_FOREST_RILLABOOM
+	setflag FLAG_HIDE_ANCIENT_FOREST_INFERNAPE
+	setvar VAR_0x8004, TRAINER_RILLABOOM
+	cleartrainerflag VAR_0x8004
+	checkitem ITEM_INFERNAPE_RELIC, 1
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_StoryResetInfernapeStateDone
+	removeitem ITEM_INFERNAPE_RELIC, 1
+Debug_EventScript_StoryResetInfernapeStateDone:
+	return
+
+Debug_EventScript_StoryResetInfernape::
+	call Debug_EventScript_StoryResetInfernapeState
+	msgbox Debug_EventScript_StoryResetInfernape_Text, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_StoryInfernapeTurtwig::
+	setflag FLAG_SYSTEM_NEW_SINNOH
+	setvar VAR_STARTER_MON, 0
+	call Debug_EventScript_StoryResetInfernapeState
+	setflag FLAG_BADGE06_GET
+	special HealPlayerParty
+	msgbox Debug_EventScript_StoryInfernapeTurtwig_Text, MSGBOX_DEFAULT
+	closemessage
+	fadescreen FADE_TO_BLACK
+	warp MAP_ROUTE121, 20, 7
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_StoryInfernapeChimchar::
+	setflag FLAG_SYSTEM_NEW_SINNOH
+	setvar VAR_STARTER_MON, 1
+	call Debug_EventScript_StoryResetInfernapeState
+	setflag FLAG_BADGE06_GET
+	special HealPlayerParty
+	msgbox Debug_EventScript_StoryInfernapeChimchar_Text, MSGBOX_DEFAULT
+	closemessage
+	fadescreen FADE_TO_BLACK
+	warp MAP_ROUTE121, 20, 7
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_StoryInfernapePiplup::
+	setflag FLAG_SYSTEM_NEW_SINNOH
+	setvar VAR_STARTER_MON, 2
+	call Debug_EventScript_StoryResetInfernapeState
+	setflag FLAG_BADGE06_GET
+	special HealPlayerParty
+	msgbox Debug_EventScript_StoryInfernapePiplup_Text, MSGBOX_DEFAULT
+	closemessage
+	fadescreen FADE_TO_BLACK
+	warp MAP_ROUTE121, 20, 7
+	waitstate
+	releaseall
+	end
+
+Debug_EventScript_StoryInfernapeNoBadge::
+	setflag FLAG_SYSTEM_NEW_SINNOH
+	setvar VAR_STARTER_MON, 1
+	call Debug_EventScript_StoryResetInfernapeState
+	clearflag FLAG_BADGE06_GET
+	msgbox Debug_EventScript_StoryInfernapeNoBadge_Text, MSGBOX_DEFAULT
+	closemessage
+	fadescreen FADE_TO_BLACK
+	warp MAP_ROUTE121, 20, 7
+	waitstate
+	releaseall
+	end
+
 @ Story-system test helpers. Friendship is save data, not a flag or var, so the debug
 @ menu sets the rival's value directly; the Petalburg Woods scene reads it at battle time.
 Debug_EventScript_StoryRivalFriendship60::
@@ -957,6 +1038,21 @@ Debug_EventScript_StoryResetPetalburg_Text:
 
 Debug_EventScript_StoryResetCinematic_Text:
 	.string "Cinematic prototype flag reset.\nTalk to the Researcher in Littleroot\lTown to replay the sequence.$"
+
+Debug_EventScript_StoryResetInfernape_Text:
+	.string "Infernape story reset.\nFlags, state var and relic are clear.$"
+
+Debug_EventScript_StoryInfernapeTurtwig_Text:
+	.string "Turtwig save: BLUE owns CHIMCHAR.\nWarped to ROUTE 121. Walk up onto\lthe forest entrance tile.$"
+
+Debug_EventScript_StoryInfernapeChimchar_Text:
+	.string "Chimchar save: GREEN owns CHIMCHAR.\nWarped to ROUTE 121. Walk up onto\lthe forest entrance tile.$"
+
+Debug_EventScript_StoryInfernapePiplup_Text:
+	.string "Piplup save: LEAF/RED owns CHIMCHAR.\nWarped to ROUTE 121. Walk up onto\lthe forest entrance tile.$"
+
+Debug_EventScript_StoryInfernapeNoBadge_Text:
+	.string "No 6th BADGE test setup.\nWarped to ROUTE 121. The forest\lseal must block entry.$"
 
 Debug_EventScript_StoryFriendship60_Text:
 	.string "Rival friendship set to 60.\nThe rival-help path is armed.$"

@@ -9336,6 +9336,19 @@
       "border_filepath": "data/layouts/PetalburgWoods_Cell/border.bin",
       "blockdata_filepath": "data/layouts/PetalburgWoods_Cell/map.bin",
       "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_ANCIENT_FOREST",
+      "name": "AncientForest_Layout",
+      "width": 24,
+      "height": 20,
+      "border_width": 2,
+      "border_height": 2,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_Rustboro",
+      "border_filepath": "data/layouts/AncientForest/border.bin",
+      "blockdata_filepath": "data/layouts/AncientForest/map.bin",
+      "layout_version": "emerald"
     }
   ]
 }

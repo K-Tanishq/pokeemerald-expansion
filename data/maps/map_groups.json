@@ -471,7 +471,8 @@
     "TerraCave_End",
     "AlteringCave",
     "MeteorFalls_StevensCave",
-    "PetalburgWoods_Cell"
+    "PetalburgWoods_Cell",
+    "AncientForest"
   ],
   "gMapGroup_IndoorDynamic": [
     "SecretBase_RedCave1",

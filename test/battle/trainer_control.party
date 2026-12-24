@@ -655,3 +655,15 @@ IVs: 18 HP / 18 Atk / 18 Def / 18 SpA / 18 SpD / 18 Spe
 Monferno
 Level: 32
 IVs: 18 HP / 18 Atk / 18 Def / 18 SpA / 18 SpD / 18 Spe
+
+=== TRAINER_RILLABOOM ===
+Name: RILLABOOM
+Class: Rival
+Pic: Red
+Gender: Male
+Music: Intense
+Double Battle: No
+AI: Basic Trainer
+
+Rillaboom
+Level: 48

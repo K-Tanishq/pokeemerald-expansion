@@ -392,6 +392,11 @@ extern const u8 Debug_EventScript_StoryShowState[];
 extern const u8 Debug_EventScript_SpecialEncounterState[];
 extern const u8 Debug_EventScript_StoryResetPetalburg[];
 extern const u8 Debug_EventScript_StoryResetCinematic[];
+extern const u8 Debug_EventScript_StoryResetInfernape[];
+extern const u8 Debug_EventScript_StoryInfernapeTurtwig[];
+extern const u8 Debug_EventScript_StoryInfernapeChimchar[];
+extern const u8 Debug_EventScript_StoryInfernapePiplup[];
+extern const u8 Debug_EventScript_StoryInfernapeNoBadge[];
 extern const u8 Debug_EventScript_MegaStoneBlockerTest[];
 extern const u8 Debug_EventScript_MegaStoneBlockerTestNoCut[];
 extern const u8 Debug_EventScript_MegaStonePetalburgTest[];
@@ -665,6 +670,11 @@ static const struct DebugMenuOption sDebugMenu_Actions_StorySystems[] =
     { COMPOUND_STRING("Rival friendship 50"), DebugAction_ExecuteScript, Debug_EventScript_StoryRivalFriendship50 },
     { COMPOUND_STRING("Reset Petalburg encounter"), DebugAction_ExecuteScript, Debug_EventScript_StoryResetPetalburg },
     { COMPOUND_STRING("Reset cinematic prototype"), DebugAction_ExecuteScript, Debug_EventScript_StoryResetCinematic },
+    { COMPOUND_STRING("Infernape Story: Turtwig (Blue owns)"), DebugAction_ExecuteScript, Debug_EventScript_StoryInfernapeTurtwig },
+    { COMPOUND_STRING("Infernape Story: Chimchar (Green owns)"), DebugAction_ExecuteScript, Debug_EventScript_StoryInfernapeChimchar },
+    { COMPOUND_STRING("Infernape Story: Piplup (Leaf/Red owns)"), DebugAction_ExecuteScript, Debug_EventScript_StoryInfernapePiplup },
+    { COMPOUND_STRING("Infernape Story: No 6th Badge"), DebugAction_ExecuteScript, Debug_EventScript_StoryInfernapeNoBadge },
+    { COMPOUND_STRING("Reset Infernape story"), DebugAction_ExecuteScript, Debug_EventScript_StoryResetInfernape },
     { COMPOUND_STRING("Show story state"),     DebugAction_ExecuteScript, Debug_EventScript_StoryShowState },
     { COMPOUND_STRING("Force special encounter…"), DebugAction_Selection_Init, &sForceSpecialEncounterSelection },
     { COMPOUND_STRING("Inspect special encounter"), DebugAction_ExecuteScript, Debug_EventScript_SpecialEncounterState },

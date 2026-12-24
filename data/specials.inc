@@ -668,3 +668,5 @@ gSpecials::
 	def_special ThirdTrainer_SetupHouseChild
 	def_special ThirdTrainer_GetHouseSceneMode
 	def_special ThirdTrainer_GetBattleTrainerId
+	def_special InfernapeStory_GetOwnerSpecial
+	def_special InfernapeStory_AwardRelicSpecial

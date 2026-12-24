@@ -57,13 +57,13 @@
 #define FLAG_SYSTEM_NEW_SINNOH 0x21 // Marks a save created with the Sinnoh starter system
 #define FLAG_HIDE_THIRD_TRAINER_CAMEO   0x22 // Hides the third trainer cameo objects on legacy saves
 #define FLAG_HIDE_THIRD_TRAINER_BATTLE  0x23 // Hides the Lilycove third trainer on legacy saves and after defeat
-#define FLAG_UNUSED_0x024    0x24 // Unused Flag
-#define FLAG_UNUSED_0x025    0x25 // Unused Flag
-#define FLAG_UNUSED_0x026    0x26 // Unused Flag
-#define FLAG_UNUSED_0x027    0x27 // Unused Flag
-#define FLAG_UNUSED_0x028    0x28 // Unused Flag
-#define FLAG_UNUSED_0x029    0x29 // Unused Flag
-#define FLAG_UNUSED_0x02A    0x2A // Unused Flag
+#define FLAG_INFERNAPE_STORY_DONE           0x24 // Infernape Story 1 complete
+#define FLAG_INFERNAPE_RELIC_KEPT_BY_NPC    0x25 // Chimchar-line NPC owner keeps the relic
+#define FLAG_HIDE_ANCIENT_FOREST_BLUE       0x26 // Blue cutscene actor hidden
+#define FLAG_HIDE_ANCIENT_FOREST_THIRD      0x27 // Leaf/Red cutscene actor hidden
+#define FLAG_HIDE_ANCIENT_FOREST_OWNER_MON  0x28 // Owner Infernape cutscene actor hidden
+#define FLAG_HIDE_ANCIENT_FOREST_RILLABOOM  0x29 // Reigning Rillaboom hidden
+#define FLAG_HIDE_ANCIENT_FOREST_INFERNAPE  0x2A // Reigning Infernape hidden
 #define FLAG_UNUSED_0x02B    0x2B // Unused Flag
 #define FLAG_UNUSED_0x02C    0x2C // Unused Flag
 #define FLAG_UNUSED_0x02D    0x2D // Unused Flag

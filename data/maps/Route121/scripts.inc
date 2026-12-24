@@ -13,6 +13,33 @@ Route121_EventScript_SafariZoneSign::
 	msgbox Route121_Text_SafariZoneSign, MSGBOX_SIGN
 	end
 
+Route121_EventScript_AncientForestSign::
+	msgbox Route121_Text_AncientForestSign, MSGBOX_SIGN
+	end
+
+@ Phase B: 6th Badge and new-system gate. Legacy Hoenn saves stay out.
+Route121_EventScript_AncientForestEntrance::
+	lockall
+	goto_if_unset FLAG_SYSTEM_NEW_SINNOH, Route121_EventScript_AncientForestSealed
+	goto_if_unset FLAG_BADGE06_GET, Route121_EventScript_AncientForestSealed
+	fadescreen FADE_TO_BLACK
+	warp MAP_ANCIENT_FOREST, 11, 18
+	waitstate
+	releaseall
+	end
+
+Route121_EventScript_AncientForestSealed::
+	msgbox Route121_Text_AncientForestSealed, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_PLAYER, Route121_Movement_StepDown1
+	waitmovement 0
+	releaseall
+	end
+
+Route121_Movement_StepDown1:
+	walk_down
+	step_end
+
 Route121_EventScript_AquaGruntsMoveOut::
 	lockall
 	playbgm MUS_ENCOUNTER_AQUA, FALSE
@@ -185,4 +212,14 @@ Route121_Text_MtPyrePierSign:
 Route121_Text_SafariZoneSign:
 	.string "“Filled with rare POKéMON!”\n"
 	.string "SAFARI ZONE$"
+
+Route121_Text_AncientForestSign:
+	.string "ANCIENT FOREST\p"
+	.string "An old path winds between the trees.\n"
+	.string "Something stirs deep inside…$"
+
+Route121_Text_AncientForestSealed:
+	.string "A strange seal bars the way.\n"
+	.string "Only a trainer with six BADGES who\n"
+	.string "walks the SINNOH path may enter.$"
 

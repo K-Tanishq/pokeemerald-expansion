@@ -53,8 +53,15 @@ enum TrainerPicID GetPartnerTrainerPic(u16 trainerId)
 {
     // Blue has no back picture yet. Use a safe male back portrait for the
     // rival rescue partner until a real Blue back picture is available.
-    if (trainerId == TRAINER_PARTNER(PARTNER_RIVAL))
+    if (trainerId == TRAINER_PARTNER(PARTNER_RIVAL)
+     || trainerId == TRAINER_PARTNER(PARTNER_BLUE_STORY))
         return TRAINER_PIC_BRENDAN;
+
+    if (trainerId == TRAINER_PARTNER(PARTNER_LEAF_STORY))
+        return TRAINER_PIC_LEAF;
+
+    if (trainerId == TRAINER_PARTNER(PARTNER_RED_STORY))
+        return TRAINER_PIC_RED;
 
     return GetTrainerPicFromId(trainerId);
 }
