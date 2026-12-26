@@ -156,61 +156,126 @@ music staying on `MUS_MT_PYRE_EXTERIOR` after the fade-in. Report the step that 
 
 ### I. Infernape Story 1 — Ancestral Rivalry
 
-Automated: `make check TESTS="Infernape story"` (8 tests) proves owner mapping for all three
-starters, legacy blocking, player-only Bag award, NPC relic flag, badge 6 gate, completion
-gate, script persistence, the Rillaboom trainer ID and partner pictures. It cannot prove map
-visuals, movement, the battle or the cinematic.
+Automated: `make check TESTS="Infernape story"` proves starter-to-owner mapping, unmarked
+and unknown-save blocking, Red/Leaf/Blue identity mapping, player-only Bag award, NPC
+relic flag, badge 6 + new-system gate, completion persistence, player-Infernape slot
+lookup, the Rillaboom duel flag helper, Chimchar debug setup, script persistence, the
+single Rillaboom trainer party and that the three story partner IDs are gone. It cannot
+prove map visuals, movement, camera framing, the actual battle runtime or the
+cinematics.
 
-Hand play: hold **R** + **START** -> **Utilities...** -> **Story Systems...**. Each setup warps
-to Route 121 at (20,7). Walk up onto (20,6) to try the forest entrance. `FLAG_BADGE06_GET` is
-flag `0x86C` in **Flags & Vars...**.
+Hand play in mGBA 0.10.5: hold **R** + **START** -> **Utilities...** -> **Story Systems...**.
+Check these options are visible with these labels:
+- **Infernape Story: Turtwig (Blue owns)**
+- **Infernape Story: Chimchar (Player owns)**
+- **Infernape Story: Piplup (Third trainer owns)**
+- **Infernape Story: No 6th Badge**
+- **Infernape Story: Reset**
 
-A. Gate
+Each setup warps to Route 121 at (20,7). The warden is at (20,4) facing down; the
+signpost is at (21,4), read from (21,5). `FLAG_BADGE06_GET` is flag `0x86C` in
+**Flags & Vars...**. Use **Player... -> Toggle gender** to test a male player (Red) or a
+female player (Leaf); Blue is always the rival and the third trainer is Leaf for Red or
+Red for Leaf. There is no `Legacy Hoenn save` option and the warden has no legacy path.
 
-1. Run **Infernape Story: No 6th Badge**, walk up onto (20,6). Pass: seal message, player is
-   moved back down one tile, forest does not open.
-2. Run **Infernape Story: Chimchar (Green owns)** (this sets the badge) and walk up again.
-   Pass: fade to the Ancient Forest at the south path.
+A. Entrance appearance, collision and restrictions
 
-B. Opening and territories
+1. Run **Infernape Story: No 6th Badge**. Talk to the warden. Pass: he refuses; the
+   forest does not open and the player can walk away freely.
+2. Run **Infernape Story: Reset**. Pass: story flags/vars, warden-met flag, Rillaboom
+   trainer flag and relic are clear; the warden gives the full warning again.
+3. Run **Infernape Story: Turtwig (Blue owns)** (sets the 6th Badge). Inspect the gateway
+   at row y=4, x=20. Pass: the fence left run ends with a right cap at (19,4); (20,4) is
+   open ground where the warden stands in the gap; the signpost tile is at (21,4); the
+   fence right run starts with a left cap at (22,4). The tree band behind the gap is
+   intact at y=0..3. No broken tree tiles, no exposed berry-plot tiles, no missing fence
+   caps and no seam appear. The open approach clearing is x=18..22, y=5..8.
+4. Walk to the warden from the south (for example from (20,7) to (20,5)) and try to walk
+   around him. Pass: (19,4), (21,4) and (22,4) are blocked by fence/sign, the tree band
+   behind is blocked, and there are no invisible collision tiles or unintended walkable
+   gaps. The warden does not obstruct the signpost.
+5. Read the sign from (21,5) facing up. Pass: it identifies **ANCIENT FOREST** and can be
+   read normally while the warden stands at (20,4).
+6. First warden talk: pass: concise warning covers two territories (Infernape west,
+   Rillaboom east), one reigning champion per lineage, titles passed through generations,
+   repeated trespass by the Infernape champion, hostility spreading to baby Chimchar and
+   Grookey, and the forest being dangerous; then a YES/NO prompt. Choose NO: pass: stay
+   outside, no story starts, no warp.
+7. Talk again. Pass: short reminder (not the full warning), then YES/NO. Choose YES. Pass:
+   fade to Ancient Forest at (12,18), facing up, on the interior path with no actor on top
+   of the player.
+8. Walk down to (12,19) or (13,19). Pass: return to Route 121 at (20,5). Talk to the
+   warden again: pass: short reminder and entry still works.
+9. Forest map check: pass: outer tree walls, the 2x2 tree border, the central 2x2 tree
+   divider with its gap, the west clearing (5,8), the east arena and the arrival path look
+   clean, with consistent collisions and no invisible walls.
 
-1. On first entry, Blue is at (11,17), the third trainer at (12,17), and the owner's
-   Infernape is at (11,16). Dialogue runs: Birch sent Green, Blue and Leaf/Red together;
-   two rival lineages; inherited champions; Infernape trespasses into Rillaboom territory;
-   baby Chimchar/Grookeys inherit the hostility.
-2. Pass: the west side is Infernape territory and the east side is Rillaboom territory,
-   divided by the tree wall, with the arena open in the east.
+B. Opening gathering and camera framing
 
-C. Burst-out and follow
+1. On first interior entry, Blue spawns at (12,17), the third trainer at (13,17), and the
+   owner's Infernape bursts out at (12,16) without being called (Ball sound, flash, cry).
+   Opening dialogue only names Birch's survey task and the warden's warning; it must not
+   recite the detailed history.
+2. Pass: before the burst the camera pans up two tiles. All four characters stay fully
+   on screen: Blue, the third trainer and the player at the bottom, and the owner's
+   Infernape. No character is cropped. The camera moves before the Infernape runs.
+3. Pass: the owner's Infernape runs east (right 5) and up (up 3) to (17,13) without
+   leaving the frame. Blue and the third trainer follow to (15,14) and (16,14); the player
+   follows to (12,15). All remain visible during the follow movement and Blue's reaction.
+   The camera then returns to the player before gameplay resumes.
+4. Check all three setups and both players (Turtwig -> Blue's Infernape; Chimchar ->
+   player's Infernape; Piplup -> Leaf's Infernape for a Red player, Red's Infernape for a
+   Leaf player). Dialogue and relic handover must use the matching name, and positions and
+   framing must stay the same.
 
-1. Owner Infernape leaves its Ball without a call, plays its cry, and runs east to (17,10).
-   All three trainers react and follow into Rillaboom territory.
-2. Pass: the owner's Infernape is the one that runs. Check Blue and third-trainer ownership
-   with the Turtwig and Piplup setups.
+C. Rillaboom confrontation, victory method and framing
 
-D. Battle
+1. Walk to the approach tile directly in front of the reigning Rillaboom. Rillaboom is at
+   (18,10) facing down, so the only trigger tile is (18,11). Pass: the event starts only
+   when the player steps onto (18,11); adjacent tiles such as (17,11) or (19,11) and all
+   tiles on the old y=13 line do not start it. The player is placed on (18,11) facing up
+   toward Rillaboom. The camera pans up two tiles before the actors spawn. Blue is at
+   (15,12), the third trainer at (16,12), the trainer-owned Infernape at (17,11) and
+   Rillaboom at (18,10). The player, Blue, the third trainer, the trainer-owned Infernape
+   and Rillaboom are all fully visible, and no one is cropped during the dialogue.
+2. Chimchar/player-owned run (**Infernape Story: Chimchar (Player owns)**): pass: a real
+   single battle against Lv. 48 Rillaboom starts with **only the player's Infernape**
+   active. Try the PKMN menu: switching is refused; other party members (Staraptor,
+   Floatzel) never enter or replace Infernape. If Infernape faints, the battle is lost and
+   the arena can be retried. If Infernape is fainted before the trigger, the "not able to
+   fight" message appears instead of a battle. Test this with both Red and Leaf players
+   and confirm the debug setup gives the player an Infernape for the duel.
+3. Turtwig (Blue owns) and Piplup (third trainer owns, both Red and Leaf players): pass:
+   **no battle begins**. A short overworld exchange plays with the actors still fully
+   visible: the trainer-owned Infernape moves from (17,11) to (17,10), attacks with
+   fire/double-slap sounds, flash and camera shake, Rillaboom recoils at (18,10), text
+   says it sinks to one knee, and the owner's Infernape returns to (17,11), standing
+   victorious with the correct trainer name.
+4. Pass: both Infernape actors stay distinct. The trainer-owned Infernape is the attacker
+   above; the reigning Infernape is still hidden until after the relic reveal.
 
-1. Step onto the arena line at y=11, x=15..20. The reigning Rillaboom confronts the group.
-2. When Green owns Chimchar: normal solo battle vs Lv. 48 Rillaboom.
-   When Blue or Leaf/Red owns Chimchar: 2-vs-1 multi battle with that owner as AI partner.
-3. Pass: it is a real battle; losing returns you to the arena edge without completing the
-   story; winning continues automatically. The Rillaboom cannot be caught.
+D. Relic, reconciliation, ownership and persistence
 
-E. Relic, handshake and ownership
+1. After the victory, watch in this order and confirm everything stays on screen:
+   Rillaboom falls at (18,10); the relic sparkle appears at (16,11); the relic is revealed;
+   text says the relic was the source of the centuries-old hostility; only then the
+   reigning Infernape spawns at (15,10) and walks to (17,10) while the trainer-owned
+   Infernape remains visible at (17,11). Rillaboom rises at (18,10), the reigning Infernape
+   and Rillaboom face each other, sparkle/flash/shake and cries play at (18,10), and the
+   handshake text appears. No actor is cropped at any point.
+2. Pass: the trainer-owned Infernape (17,11) and reigning champion (17,10) are both
+   visible during the reconciliation; the reigning champion is not the attacker. Test this
+   framing in all three owner setups and with Red and Leaf players.
+3. Check the Bag: only the Chimchar run adds `ITEM_INFERNAPE_RELIC` to the Bag. Turtwig
+   (Blue) and Piplup (third trainer) runs leave the Bag without it; the NPC keeps it via
+   `FLAG_INFERNAPE_RELIC_KEPT_BY_NPC`.
+4. Return to the warden after completion: pass: he acknowledges that the rivalry has ended
+   and asks whether to visit again (YES enters, NO stays outside).
+5. Save, close mGBA, reload inside or outside the forest: pass: completion persists; the
+   story does not replay; re-entering shows the peaceful Rillaboom (18,10) and reigning
+   Infernape (5,8), with no leftover Blue, third-trainer or owner-Infernape actors.
 
-1. After the win, watch in this order: relic appears, dialogue says it is the source of the
-   centuries-long hostility, reigning Infernape walks to the defeated Rillaboom, lifts it
-   up, and they shake hands.
-2. Check the Bag: only the Chimchar/Green run adds `ITEM_INFERNAPE_RELIC` to the Bag.
-   Turtwig (Blue) and Piplup (Leaf/Red) runs must leave the Bag without it; the NPC keeps
-   it via the save flag.
-3. Save, close mGBA, reload. Re-enter the forest: the full story must not replay, the
-   champions remain in the clearing, and no cinematic actors are left behind.
-
-F. Legacy save
-
-1. On a legacy Hoenn save (new-system flag clear), walk onto (20,6). Pass: seal message;
-   the Ancient Forest never opens.
+## 4. If something fails
 
 ## 4. If something fails
 

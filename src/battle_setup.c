@@ -42,6 +42,7 @@
 #include "sound.h"
 #include "starter_choose.h"
 #include "starter_ownership.h"
+#include "infernape_story.h"
 #include "story_systems.h"
 #include "strings.h"
 #include "string_util.h"
@@ -1550,6 +1551,9 @@ void BattleSetup_StartTrainerBattle(void)
 
     if (TRAINER_BATTLE_PARAM.earlyRival && GetRivalBattleFlags() & RIVAL_BATTLE_TUTORIAL)
         gBattleTypeFlags |= BATTLE_TYPE_FIRST_BATTLE;
+
+    if (InfernapeStory_ConsumeDuelBattleFlag(TRAINER_BATTLE_PARAM.opponentA))
+        gBattleTypeFlags |= BATTLE_TYPE_INFERNAPE_DUEL;
 
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)
     {

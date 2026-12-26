@@ -4011,6 +4011,7 @@ static void HandleTurnActionSelectionState(void)
                 case B_ACTION_SWITCH:
                     gBattleStruct->battlerPartyIndexes[battler] = gBattlerPartyIndexes[battler];
                     if (HasAnyBattleFlags(BATTLE_TYPE_ARENA)
+                        || HasAnyBattleFlags(BATTLE_TYPE_INFERNAPE_DUEL)
                         || gBattleStruct->battlerState[battler].commanderSpecies != SPECIES_NONE
                         || (!CanBattlerEscape(battler) && GetBattlerHoldEffect(battler) != HOLD_EFFECT_SHED_SHELL))
                     {

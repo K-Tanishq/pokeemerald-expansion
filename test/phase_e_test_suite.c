@@ -93,11 +93,6 @@ static const u16 sNewStarterSpecies[3][3] =
     { SPECIES_PIPLUP, SPECIES_PRINPLUP, SPECIES_EMPOLEON },
 };
 
-static const u16 sLegacyStarterSpecies[3] =
-{
-    SPECIES_TREECKO, SPECIES_GROVYLE, SPECIES_SCEPTILE,
-};
-
 static void ResetPhaseETestState(void)
 {
     InitEventData();
@@ -133,35 +128,10 @@ static void ExpectNewCommon(const struct PhaseETestConfig *config)
     }
 }
 
-static void ExpectLegacyCommon(const struct PhaseETestConfig *config)
-{
-    EXPECT(!FlagGet(FLAG_SYSTEM_NEW_SINNOH));
-    EXPECT(FlagGet(FLAG_SYS_POKEMON_GET));
-    EXPECT(FlagGet(FLAG_HIDE_THIRD_TRAINER_CAMEO));
-    EXPECT(FlagGet(FLAG_HIDE_THIRD_TRAINER_BATTLE));
-    EXPECT_EQ(gSaveBlock2Ptr->playerGender, config->gender);
-    EXPECT_EQ(VarGet(VAR_STARTER_MON), 0);
-    EXPECT_EQ(StarterOwnership_GetSystem(), STARTER_SYSTEM_LEGACY_HOENN);
-    EXPECT_EQ(StarterOwnership_GetBaseStarterSpecies(), SPECIES_TREECKO);
-    EXPECT_EQ(StarterOwnership_GetLegacyStarterSpecies(), SPECIES_TREECKO);
-    EXPECT_EQ(CalculatePlayerPartyCount(), 3);
-
-    for (u32 i = 0; i < 3; i++)
-    {
-        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES),
-                  sLegacyStarterSpecies[i]);
-        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_LEVEL),
-                  PHASE_E_TEST_PARTY_LEVEL);
-    }
-
-    EXPECT_EQ(ThirdTrainer_GetCounterStarterSpecies(), SPECIES_NONE);
-    EXPECT_EQ(ThirdTrainer_GetBattleTrainerId(), TRAINER_NONE);
-}
-
-TEST("Phase E test suite: all 26 entries have valid configuration")
+TEST("Phase E test suite: all 24 entries have valid configuration")
 {
     EXPECT_EQ(PhaseETestSuite_GetCount(), PHASE_E_TEST_COUNT);
-    EXPECT_EQ(PHASE_E_TEST_COUNT, 26);
+    EXPECT_EQ(PHASE_E_TEST_COUNT, 24);
     EXPECT(PhaseETestSuite_GetConfig(PHASE_E_TEST_COUNT) == NULL);
 
     for (u32 i = 0; i < PHASE_E_TEST_COUNT; i++)
@@ -175,7 +145,6 @@ TEST("Phase E test suite: all 26 entries have valid configuration")
         EXPECT(config->starter < 3);
         EXPECT(config->gender == MALE || config->gender == FEMALE);
         EXPECT(config->facing == DIR_NORTH || config->facing == DIR_SOUTH);
-        EXPECT_EQ(config->newSystem, (i != PHASE_E_TEST_LEGACY_MALE && i != PHASE_E_TEST_LEGACY_FEMALE));
     }
 }
 
@@ -291,32 +260,9 @@ TEST("Phase E test suite: entries use the planned maps, coordinates and identiti
         EXPECT_EQ(mother->kind, PHASE_E_KIND_MOTHER);
         EXPECT_EQ(mother->gender, MALE);
         EXPECT_EQ(mother->starter, 0);
-        EXPECT(mother->newSystem);
         EXPECT_EQ(mother->map, MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F);
         EXPECT_EQ(mother->x, 2);
         EXPECT_EQ(mother->y, 8);
-    }
-
-    const struct PhaseETestConfig *legacyMale = PhaseETestSuite_GetConfig(PHASE_E_TEST_LEGACY_MALE);
-    const struct PhaseETestConfig *legacyFemale = PhaseETestSuite_GetConfig(PHASE_E_TEST_LEGACY_FEMALE);
-    EXPECT(legacyMale != NULL);
-    EXPECT(legacyFemale != NULL);
-    if (legacyMale != NULL && legacyFemale != NULL)
-    {
-        EXPECT_EQ(legacyMale->kind, PHASE_E_KIND_LEGACY);
-        EXPECT_EQ(legacyFemale->kind, PHASE_E_KIND_LEGACY);
-        EXPECT_EQ(legacyMale->gender, MALE);
-        EXPECT_EQ(legacyFemale->gender, FEMALE);
-        EXPECT_EQ(legacyMale->starter, 0);
-        EXPECT_EQ(legacyFemale->starter, 0);
-        EXPECT(!legacyMale->newSystem);
-        EXPECT(!legacyFemale->newSystem);
-        EXPECT_EQ(legacyMale->map, MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F);
-        EXPECT_EQ(legacyMale->x, 2);
-        EXPECT_EQ(legacyMale->y, 8);
-        EXPECT_EQ(legacyFemale->map, MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F);
-        EXPECT_EQ(legacyFemale->x, 8);
-        EXPECT_EQ(legacyFemale->y, 8);
     }
 }
 
@@ -524,69 +470,6 @@ TEST("Phase E test suite: Blue's mother test configures the new-system scene")
 
     GetRivalSonDaughterString();
     EXPECT_EQ(StringCompare(gStringVar1, sDaughterText), 0);
-}
-
-TEST("Phase E test suite: legacy Hoenn tests keep Hoenn starters and hide third-trainer cameos")
-{
-    static const u32 sLegacyIds[2] = { PHASE_E_TEST_LEGACY_MALE, PHASE_E_TEST_LEGACY_FEMALE };
-
-    for (u32 i = 0; i < ARRAY_COUNT(sLegacyIds); i++)
-    {
-        u32 testId = sLegacyIds[i];
-        const struct PhaseETestConfig *config = PhaseETestSuite_GetConfig(testId);
-
-        ResetPhaseETestState();
-        FlagSet(FLAG_SYSTEM_NEW_SINNOH);
-        FlagClear(FLAG_HIDE_THIRD_TRAINER_CAMEO);
-        FlagClear(FLAG_HIDE_THIRD_TRAINER_BATTLE);
-        FlagSet(FLAG_HIDE_ROUTE_103_RIVAL);
-        FlagSet(FLAG_DEFEATED_RIVAL_ROUTE103);
-        for (u32 j = 0; j < 6; j++)
-            SetTrainerFlag(sRivalIds[0][j]);
-        VarSet(VAR_STARTER_MON, 2);
-        gSaveBlock2Ptr->playerGender = (config->gender == MALE) ? FEMALE : MALE;
-
-        EXPECT(PhaseETestSuite_Apply(testId));
-        ExpectNoError();
-        ExpectLegacyCommon(config);
-
-        EXPECT(FlagGet(FLAG_RESCUED_BIRCH));
-        EXPECT_EQ(VarGet(VAR_ROUTE101_STATE), 3);
-        EXPECT_EQ(VarGet(VAR_BIRCH_LAB_STATE), 3);
-        EXPECT_EQ(VarGet(VAR_LITTLEROOT_TOWN_STATE), 4);
-        EXPECT_EQ(VarGet(VAR_LITTLEROOT_INTRO_STATE), 7);
-        EXPECT_EQ(VarGet(VAR_LITTLEROOT_RIVAL_STATE), 4);
-        EXPECT_EQ(VarGet(VAR_OLDALE_RIVAL_STATE), 0);
-        EXPECT(FlagGet(FLAG_HIDE_OLDALE_TOWN_RIVAL));
-        EXPECT(!FlagGet(FLAG_MET_RIVAL_MOM));
-        EXPECT(!FlagGet(FLAG_HIDE_ROUTE_103_RIVAL));
-        EXPECT(!FlagGet(FLAG_DEFEATED_RIVAL_ROUTE103));
-        for (u32 j = 0; j < 6; j++)
-            EXPECT(!HasTrainerBeenFought(sRivalIds[0][j]));
-
-        ThirdTrainer_SetupCameo();
-        ThirdTrainer_SetupBattle();
-        EXPECT(FlagGet(FLAG_HIDE_THIRD_TRAINER_CAMEO));
-        EXPECT(FlagGet(FLAG_HIDE_THIRD_TRAINER_BATTLE));
-
-        GetRivalSonDaughterString();
-        if (config->gender == MALE)
-        {
-            EXPECT_EQ(VarGet(VAR_LITTLEROOT_HOUSES_STATE_BRENDAN), 1);
-            EXPECT_EQ(VarGet(VAR_LITTLEROOT_HOUSES_STATE_MAY), 2);
-            EXPECT(!FlagGet(FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_MOM));
-            EXPECT(FlagGet(FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MOM));
-            EXPECT_EQ(StringCompare(gStringVar1, sDaughterText), 0);
-        }
-        else
-        {
-            EXPECT_EQ(VarGet(VAR_LITTLEROOT_HOUSES_STATE_MAY), 1);
-            EXPECT_EQ(VarGet(VAR_LITTLEROOT_HOUSES_STATE_BRENDAN), 2);
-            EXPECT(!FlagGet(FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_MOM));
-            EXPECT(FlagGet(FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_MOM));
-            EXPECT_EQ(StringCompare(gStringVar1, sSonText), 0);
-        }
-    }
 }
 
 TEST("Phase E test suite: existing party is preserved and healed")

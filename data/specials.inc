@@ -670,3 +670,6 @@ gSpecials::
 	def_special ThirdTrainer_GetBattleTrainerId
 	def_special InfernapeStory_GetOwnerSpecial
 	def_special InfernapeStory_AwardRelicSpecial
+	def_special InfernapeStory_HasPlayerInfernapeSpecial
+	def_special InfernapeStory_ArmDuelBattleSpecial
+	def_special InfernapeStory_ClearPlayerPartySpecial

@@ -32,11 +32,6 @@ static const u16 sNewStarterParty[3][3] =
     { SPECIES_PIPLUP, SPECIES_PRINPLUP, SPECIES_EMPOLEON },
 };
 
-static const u16 sLegacyStarterParty[3] =
-{
-    SPECIES_TREECKO, SPECIES_GROVYLE, SPECIES_SCEPTILE,
-};
-
 static const u16 sThirdTrainerIds[] =
 {
     TRAINER_THIRD_TRAINER_MALE_TURTWIG,
@@ -101,133 +96,123 @@ static const struct PhaseETestConfig sPhaseETests[PHASE_E_TEST_COUNT] =
 {
     [PHASE_E_TEST_LEAF_BIRCHS_LAB] = {
         .kind = PHASE_E_KIND_CAMEO, .area = PHASE_E_AREA_BIRCHS_LAB,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, .x = 9, .y = 6, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_LEAF_ROUTE102] = {
         .kind = PHASE_E_KIND_CAMEO, .area = PHASE_E_AREA_ROUTE102,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_ROUTE102, .x = 20, .y = 12, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_LEAF_RUSTBORO] = {
         .kind = PHASE_E_KIND_CAMEO, .area = PHASE_E_AREA_RUSTBORO,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_RUSTBORO_CITY, .x = 20, .y = 40, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_LEAF_MAUVILLE] = {
         .kind = PHASE_E_KIND_CAMEO, .area = PHASE_E_AREA_MAUVILLE,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_MAUVILLE_CITY, .x = 21, .y = 9, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_LEAF_LILYCOVE] = {
         .kind = PHASE_E_KIND_CAMEO, .area = PHASE_E_AREA_LILYCOVE,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_LILYCOVE_CITY, .x = 17, .y = 35, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_LEAF_LILYCOVE_BATTLE] = {
         .kind = PHASE_E_KIND_THIRD_BATTLE, .area = PHASE_E_AREA_LILYCOVE,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_LILYCOVE_CITY, .x = 17, .y = 35, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_RED_BIRCHS_LAB] = {
         .kind = PHASE_E_KIND_CAMEO, .area = PHASE_E_AREA_BIRCHS_LAB,
-        .gender = FEMALE, .starter = 0, .newSystem = TRUE,
+        .gender = FEMALE, .starter = 0,
         .map = MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, .x = 9, .y = 6, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_RED_ROUTE102] = {
         .kind = PHASE_E_KIND_CAMEO, .area = PHASE_E_AREA_ROUTE102,
-        .gender = FEMALE, .starter = 0, .newSystem = TRUE,
+        .gender = FEMALE, .starter = 0,
         .map = MAP_ROUTE102, .x = 20, .y = 12, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_RED_RUSTBORO] = {
         .kind = PHASE_E_KIND_CAMEO, .area = PHASE_E_AREA_RUSTBORO,
-        .gender = FEMALE, .starter = 0, .newSystem = TRUE,
+        .gender = FEMALE, .starter = 0,
         .map = MAP_RUSTBORO_CITY, .x = 20, .y = 40, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_RED_MAUVILLE] = {
         .kind = PHASE_E_KIND_CAMEO, .area = PHASE_E_AREA_MAUVILLE,
-        .gender = FEMALE, .starter = 0, .newSystem = TRUE,
+        .gender = FEMALE, .starter = 0,
         .map = MAP_MAUVILLE_CITY, .x = 21, .y = 9, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_RED_LILYCOVE] = {
         .kind = PHASE_E_KIND_CAMEO, .area = PHASE_E_AREA_LILYCOVE,
-        .gender = FEMALE, .starter = 0, .newSystem = TRUE,
+        .gender = FEMALE, .starter = 0,
         .map = MAP_LILYCOVE_CITY, .x = 17, .y = 35, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_RED_LILYCOVE_BATTLE] = {
         .kind = PHASE_E_KIND_THIRD_BATTLE, .area = PHASE_E_AREA_LILYCOVE,
-        .gender = FEMALE, .starter = 0, .newSystem = TRUE,
+        .gender = FEMALE, .starter = 0,
         .map = MAP_LILYCOVE_CITY, .x = 17, .y = 35, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_MALE_TURTWIG_BATTLE] = {
         .kind = PHASE_E_KIND_THIRD_BATTLE, .area = PHASE_E_AREA_LILYCOVE,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_LILYCOVE_CITY, .x = 17, .y = 35, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_MALE_CHIMCHAR_BATTLE] = {
         .kind = PHASE_E_KIND_THIRD_BATTLE, .area = PHASE_E_AREA_LILYCOVE,
-        .gender = MALE, .starter = 1, .newSystem = TRUE,
+        .gender = MALE, .starter = 1,
         .map = MAP_LILYCOVE_CITY, .x = 17, .y = 35, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_MALE_PIPLUP_BATTLE] = {
         .kind = PHASE_E_KIND_THIRD_BATTLE, .area = PHASE_E_AREA_LILYCOVE,
-        .gender = MALE, .starter = 2, .newSystem = TRUE,
+        .gender = MALE, .starter = 2,
         .map = MAP_LILYCOVE_CITY, .x = 17, .y = 35, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_FEMALE_TURTWIG_BATTLE] = {
         .kind = PHASE_E_KIND_THIRD_BATTLE, .area = PHASE_E_AREA_LILYCOVE,
-        .gender = FEMALE, .starter = 0, .newSystem = TRUE,
+        .gender = FEMALE, .starter = 0,
         .map = MAP_LILYCOVE_CITY, .x = 17, .y = 35, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_FEMALE_CHIMCHAR_BATTLE] = {
         .kind = PHASE_E_KIND_THIRD_BATTLE, .area = PHASE_E_AREA_LILYCOVE,
-        .gender = FEMALE, .starter = 1, .newSystem = TRUE,
+        .gender = FEMALE, .starter = 1,
         .map = MAP_LILYCOVE_CITY, .x = 17, .y = 35, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_FEMALE_PIPLUP_BATTLE] = {
         .kind = PHASE_E_KIND_THIRD_BATTLE, .area = PHASE_E_AREA_LILYCOVE,
-        .gender = FEMALE, .starter = 2, .newSystem = TRUE,
+        .gender = FEMALE, .starter = 2,
         .map = MAP_LILYCOVE_CITY, .x = 17, .y = 35, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_RIVAL_ROUTE103] = {
         .kind = PHASE_E_KIND_RIVAL, .area = PHASE_E_AREA_ROUTE103,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_ROUTE103, .x = 10, .y = 4, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_RIVAL_RUSTBORO] = {
         .kind = PHASE_E_KIND_RIVAL, .area = PHASE_E_AREA_RUSTBORO,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_RUSTBORO_CITY, .x = 16, .y = 54, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_RIVAL_ROUTE110] = {
         .kind = PHASE_E_KIND_RIVAL, .area = PHASE_E_AREA_ROUTE110,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_ROUTE110, .x = 34, .y = 57, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_RIVAL_ROUTE119] = {
         .kind = PHASE_E_KIND_RIVAL, .area = PHASE_E_AREA_ROUTE119,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_ROUTE119, .x = 25, .y = 30, .facing = DIR_SOUTH,
     },
     [PHASE_E_TEST_RIVAL_LILYCOVE] = {
         .kind = PHASE_E_KIND_RIVAL, .area = PHASE_E_AREA_LILYCOVE,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_LILYCOVE_CITY, .x = 27, .y = 8, .facing = DIR_NORTH,
     },
     [PHASE_E_TEST_MOTHER_NEW_SYSTEM] = {
         .kind = PHASE_E_KIND_MOTHER, .area = PHASE_E_AREA_MAYS_HOUSE,
-        .gender = MALE, .starter = 0, .newSystem = TRUE,
+        .gender = MALE, .starter = 0,
         .map = MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, .x = 2, .y = 8, .facing = DIR_NORTH,
-    },
-    [PHASE_E_TEST_LEGACY_MALE] = {
-        .kind = PHASE_E_KIND_LEGACY, .area = PHASE_E_AREA_MAYS_HOUSE,
-        .gender = MALE, .starter = 0, .newSystem = FALSE,
-        .map = MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, .x = 2, .y = 8, .facing = DIR_NORTH,
-    },
-    [PHASE_E_TEST_LEGACY_FEMALE] = {
-        .kind = PHASE_E_KIND_LEGACY, .area = PHASE_E_AREA_BRENDANS_HOUSE,
-        .gender = FEMALE, .starter = 0, .newSystem = FALSE,
-        .map = MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F, .x = 8, .y = 8, .facing = DIR_NORTH,
     },
 };
 
@@ -235,7 +220,6 @@ static const u8 sErrorUnknownTest[] = _("Phase E setup failed:\nunknown test ID.
 static const u8 sErrorInvalidConfig[] = _("Phase E setup failed:\ninvalid test configuration.");
 static const u8 sErrorParty[] = _("Phase E setup failed:\ncould not prepare the player party.");
 static const u8 sErrorNewSystem[] = _("Phase E setup failed:\nnew-system state did not apply.");
-static const u8 sErrorLegacy[] = _("Phase E setup failed:\nlegacy state did not apply.");
 static const u8 sErrorBattle[] = _("Phase E setup failed:\nbattle state did not reset.");
 static const u8 sErrorRival[] = _("Phase E setup failed:\nrival encounter state did not apply.");
 static const u8 sErrorMother[] = _("Phase E setup failed:\nmother scene state did not apply.");
@@ -260,47 +244,6 @@ static bool32 ApplyNewSystemBase(const struct PhaseETestConfig *config)
     FlagSet(FLAG_SYSTEM_NEW_SINNOH);
     FlagSet(FLAG_SYS_POKEMON_GET);
     FlagClear(FLAG_HIDE_THIRD_TRAINER_CAMEO);
-    return TRUE;
-}
-
-static bool32 ApplyLegacyBase(const struct PhaseETestConfig *config)
-{
-    gSaveBlock2Ptr->playerGender = config->gender;
-    VarSet(VAR_STARTER_MON, 0);
-    FlagClear(FLAG_SYSTEM_NEW_SINNOH);
-    FlagSet(FLAG_SYS_POKEMON_GET);
-    FlagSet(FLAG_HIDE_THIRD_TRAINER_CAMEO);
-    FlagSet(FLAG_HIDE_THIRD_TRAINER_BATTLE);
-
-    // Let the player leave the house and reach the lab, Oldale and Route 103
-    // without triggering unrelated early-game scenes.
-    FlagSet(FLAG_RESCUED_BIRCH);
-    VarSet(VAR_ROUTE101_STATE, 3);
-    VarSet(VAR_BIRCH_LAB_STATE, 3);
-    VarSet(VAR_LITTLEROOT_TOWN_STATE, 4);
-    VarSet(VAR_LITTLEROOT_INTRO_STATE, 7);
-    VarSet(VAR_LITTLEROOT_RIVAL_STATE, 4);
-    VarSet(VAR_OLDALE_RIVAL_STATE, 0);
-    FlagSet(FLAG_HIDE_OLDALE_TOWN_RIVAL);
-    FlagClear(FLAG_MET_RIVAL_MOM);
-    FlagClear(FLAG_HIDE_ROUTE_103_RIVAL);
-    FlagClear(FLAG_DEFEATED_RIVAL_ROUTE103);
-    ClearTrainerFlags(sRivalRoute103Ids, ARRAY_COUNT(sRivalRoute103Ids));
-
-    if (config->gender == MALE)
-    {
-        VarSet(VAR_LITTLEROOT_HOUSES_STATE_BRENDAN, 1);
-        VarSet(VAR_LITTLEROOT_HOUSES_STATE_MAY, 2);
-        FlagClear(FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_MOM);
-        FlagSet(FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MOM);
-    }
-    else
-    {
-        VarSet(VAR_LITTLEROOT_HOUSES_STATE_MAY, 1);
-        VarSet(VAR_LITTLEROOT_HOUSES_STATE_BRENDAN, 2);
-        FlagClear(FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_MOM);
-        FlagSet(FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_MOM);
-    }
     return TRUE;
 }
 
@@ -393,9 +336,7 @@ static bool32 GiveStarterPartyIfEmpty(const struct PhaseETestConfig *config)
 
     for (i = 0; i < 3; i++)
     {
-        u16 species = config->newSystem
-            ? sNewStarterParty[config->starter][i]
-            : sLegacyStarterParty[i];
+        u16 species = sNewStarterParty[config->starter][i];
 
         if (ScriptGiveMon(species, PHASE_E_TEST_PARTY_LEVEL, ITEM_NONE) != MON_GIVEN_TO_PARTY)
             return FALSE;
@@ -422,26 +363,12 @@ static bool32 ValidateState(const struct PhaseETestConfig *config)
      || CalculatePlayerPartyCount() == 0)
         return FALSE;
 
-    if (config->newSystem)
+    if (!FlagGet(FLAG_SYSTEM_NEW_SINNOH)
+     || StarterOwnership_GetSystem() != STARTER_SYSTEM_NEW_SINNOH
+     || FlagGet(FLAG_HIDE_THIRD_TRAINER_CAMEO))
     {
-        if (!FlagGet(FLAG_SYSTEM_NEW_SINNOH)
-         || StarterOwnership_GetSystem() != STARTER_SYSTEM_NEW_SINNOH
-         || FlagGet(FLAG_HIDE_THIRD_TRAINER_CAMEO))
-        {
-            SetPhaseEError(sErrorNewSystem);
-            return FALSE;
-        }
-    }
-    else
-    {
-        if (FlagGet(FLAG_SYSTEM_NEW_SINNOH)
-         || StarterOwnership_GetSystem() != STARTER_SYSTEM_LEGACY_HOENN
-         || !FlagGet(FLAG_HIDE_THIRD_TRAINER_CAMEO)
-         || !FlagGet(FLAG_HIDE_THIRD_TRAINER_BATTLE))
-        {
-            SetPhaseEError(sErrorLegacy);
-            return FALSE;
-        }
+        SetPhaseEError(sErrorNewSystem);
+        return FALSE;
     }
 
     switch (config->kind)
@@ -523,30 +450,6 @@ static bool32 ValidateState(const struct PhaseETestConfig *config)
                 goto MotherFailed;
         }
         break;
-    case PHASE_E_KIND_LEGACY:
-        if (FlagGet(FLAG_HIDE_ROUTE_103_RIVAL)
-         || FlagGet(FLAG_DEFEATED_RIVAL_ROUTE103)
-         || !ValidateTrainerFlagsCleared(sRivalRoute103Ids, ARRAY_COUNT(sRivalRoute103Ids)))
-            goto RivalFailed;
-        if (config->gender == MALE)
-        {
-            if (VarGet(VAR_LITTLEROOT_HOUSES_STATE_BRENDAN) != 1
-             || FlagGet(FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_MOM))
-            {
-                SetPhaseEError(sErrorMother);
-                return FALSE;
-            }
-        }
-        else
-        {
-            if (VarGet(VAR_LITTLEROOT_HOUSES_STATE_MAY) != 1
-             || FlagGet(FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_MOM))
-            {
-                SetPhaseEError(sErrorMother);
-                return FALSE;
-            }
-        }
-        break;
     default:
         SetPhaseEError(sErrorInvalidConfig);
         return FALSE;
@@ -613,10 +516,7 @@ bool32 PhaseETestSuite_Apply(u32 testId)
         return FALSE;
     }
 
-    if (config->newSystem)
-        ApplyNewSystemBase(config);
-    else
-        ApplyLegacyBase(config);
+    ApplyNewSystemBase(config);
 
     switch (config->kind)
     {
@@ -631,9 +531,6 @@ bool32 PhaseETestSuite_Apply(u32 testId)
         break;
     case PHASE_E_KIND_MOTHER:
         ok = ApplyMotherState(config);
-        break;
-    case PHASE_E_KIND_LEGACY:
-        ok = TRUE;
         break;
     default:
         SetPhaseEError(sErrorInvalidConfig);

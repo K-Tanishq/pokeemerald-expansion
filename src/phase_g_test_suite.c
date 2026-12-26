@@ -28,11 +28,6 @@ static const u16 sStarterLineSpecies[4][4] =
     [STARTER_LINE_PIPLUP]   = { SPECIES_PIPLUP, SPECIES_PRINPLUP, SPECIES_EMPOLEON, SPECIES_EMPOLEON_ANCESTRAL },
 };
 
-static const u16 sLegacyPartySpecies[3] =
-{
-    SPECIES_TREECKO, SPECIES_GROVYLE, SPECIES_SCEPTILE,
-};
-
 static const enum Item sRelicItems[3] =
 {
     ITEM_INFERNAPE_RELIC,
@@ -161,33 +156,6 @@ static const struct PhaseGTestConfig sPhaseGTests[PHASE_G_TEST_COUNT] =
         .expectedOwnedLine = STARTER_LINE_TURTWIG, .expectedMapping = STARTER_LINE_CHIMCHAR,
         .expectedSpeciesOwned = FALSE, .expectedMarker = TRUE, .expectedIsStarterInParty = TRUE,
     },
-    [PHASE_G_TEST_LEGACY_INFERNAPE] = {
-        .code = COMPOUND_STRING("F1"), .label = COMPOUND_STRING("Legacy save: Infernape Relic"),
-        .purpose = COMPOUND_STRING("Checks that a legacy Hoenn save\nkeeps its legacy starter getters\nand treats only the Infernape\nRelic line as owned."),
-        .system = PHASE_G_SYSTEM_LEGACY_HOENN, .starter = 0, .speciesLine = STARTER_LINE_CHIMCHAR,
-        .item = ITEM_INFERNAPE_RELIC, .bagRelicMask = PHASE_G_RELIC_BAG_INFERNAPE,
-        .expectedOwnedMask = PHASE_G_OWNS_CHIMCHAR,
-        .expectedOwnedLine = STARTER_LINE_NONE, .expectedMapping = STARTER_LINE_CHIMCHAR,
-        .expectedSpeciesOwned = TRUE, .expectedMarker = FALSE, .expectedIsStarterInParty = TRUE,
-    },
-    [PHASE_G_TEST_LEGACY_TORTERRA] = {
-        .code = COMPOUND_STRING("F2"), .label = COMPOUND_STRING("Legacy save: Torterra Relic"),
-        .purpose = COMPOUND_STRING("Checks that a legacy Hoenn save\nkeeps its legacy starter getters\nand treats only the Torterra\nRelic line as owned."),
-        .system = PHASE_G_SYSTEM_LEGACY_HOENN, .starter = 0, .speciesLine = STARTER_LINE_TURTWIG,
-        .item = ITEM_TORTERRA_RELIC, .bagRelicMask = PHASE_G_RELIC_BAG_TORTERRA,
-        .expectedOwnedMask = PHASE_G_OWNS_TURTWIG,
-        .expectedOwnedLine = STARTER_LINE_NONE, .expectedMapping = STARTER_LINE_TURTWIG,
-        .expectedSpeciesOwned = TRUE, .expectedMarker = FALSE, .expectedIsStarterInParty = TRUE,
-    },
-    [PHASE_G_TEST_LEGACY_EMPOLEON] = {
-        .code = COMPOUND_STRING("F3"), .label = COMPOUND_STRING("Legacy save: Empoleon Relic"),
-        .purpose = COMPOUND_STRING("Checks that a legacy Hoenn save\nkeeps its legacy starter getters\nand treats only the Empoleon\nRelic line as owned."),
-        .system = PHASE_G_SYSTEM_LEGACY_HOENN, .starter = 0, .speciesLine = STARTER_LINE_PIPLUP,
-        .item = ITEM_EMPOLEON_RELIC, .bagRelicMask = PHASE_G_RELIC_BAG_EMPOLEON,
-        .expectedOwnedMask = PHASE_G_OWNS_PIPLUP,
-        .expectedOwnedLine = STARTER_LINE_NONE, .expectedMapping = STARTER_LINE_PIPLUP,
-        .expectedSpeciesOwned = TRUE, .expectedMarker = FALSE, .expectedIsStarterInParty = TRUE,
-    },
     [PHASE_G_TEST_UNKNOWN_INFERNAPE] = {
         .code = COMPOUND_STRING("G1"), .label = COMPOUND_STRING("Unknown save: Infernape Relic"),
         .purpose = COMPOUND_STRING("Checks that an unknown save\nreports no starter species and\nstill treats the Infernape Relic\nline as owned."),
@@ -246,8 +214,6 @@ struct PhaseGResult
     bool8 pcHasItem;
     enum Species ownedStarterSpecies;
     enum Species baseStarterSpecies;
-    enum Species legacyStarterSpecies;
-    bool8 legacyIspRelic;
 };
 
 static void SetPhaseGError(const u8 *message)
@@ -261,8 +227,6 @@ static const u8 *GetSystemName(u8 system)
     {
     case STARTER_SYSTEM_NEW_SINNOH:
         return COMPOUND_STRING("New Sinnoh");
-    case STARTER_SYSTEM_LEGACY_HOENN:
-        return COMPOUND_STRING("Legacy Hoenn");
     case STARTER_SYSTEM_UNKNOWN:
     default:
         return COMPOUND_STRING("Unknown");
@@ -294,8 +258,6 @@ static const u8 *GetLineName(u8 line)
 
 static const u8 *GetSetupStarterName(const struct PhaseGTestConfig *config)
 {
-    if (config->system == PHASE_G_SYSTEM_LEGACY_HOENN)
-        return COMPOUND_STRING("Not used (legacy)");
     if (config->system == PHASE_G_SYSTEM_UNKNOWN)
         return COMPOUND_STRING("Unknown");
     return GetLineName(StarterOwnership_GetLineForStarter(config->starter));
@@ -340,15 +302,6 @@ static void RestoreState(void)
     gPartiesCount[B_TRAINER_PLAYER] = sSavedPartyCount;
 }
 
-static bool32 SetSinglePartySpecies(enum Species species)
-{
-    ZeroPlayerPartyMons();
-    CreateMon(&gParties[B_TRAINER_PLAYER][0], species, PHASE_G_PARTY_LEVEL, 0, OTID_STRUCT_PLAYER_ID);
-    CalculateMonStats(&gParties[B_TRAINER_PLAYER][0]);
-    gPartiesCount[B_TRAINER_PLAYER] = 1;
-    return CalculatePlayerPartyCount() == 1;
-}
-
 static bool32 ConfigureParty(const struct PhaseGTestConfig *config)
 {
     u32 i;
@@ -356,32 +309,20 @@ static bool32 ConfigureParty(const struct PhaseGTestConfig *config)
 
     ZeroPlayerPartyMons();
 
-    if (config->system == PHASE_G_SYSTEM_LEGACY_HOENN)
-    {
-        for (i = 0; i < ARRAY_COUNT(sLegacyPartySpecies); i++)
-        {
-            CreateMon(&gParties[B_TRAINER_PLAYER][i], sLegacyPartySpecies[i], PHASE_G_PARTY_LEVEL, 0, OTID_STRUCT_PLAYER_ID);
-            CalculateMonStats(&gParties[B_TRAINER_PLAYER][i]);
-        }
-        gPartiesCount[B_TRAINER_PLAYER] = ARRAY_COUNT(sLegacyPartySpecies);
-    }
+    if (config->system == PHASE_G_SYSTEM_NEW_SINNOH)
+        line = StarterOwnership_GetLineForStarter(config->starter);
     else
+        line = STARTER_LINE_TURTWIG;
+
+    if (line < STARTER_LINE_TURTWIG || line > STARTER_LINE_PIPLUP)
+        return FALSE;
+
+    for (i = 0; i < 3; i++)
     {
-        if (config->system == PHASE_G_SYSTEM_NEW_SINNOH)
-            line = StarterOwnership_GetLineForStarter(config->starter);
-        else
-            line = STARTER_LINE_TURTWIG;
-
-        if (line < STARTER_LINE_TURTWIG || line > STARTER_LINE_PIPLUP)
-            return FALSE;
-
-        for (i = 0; i < 3; i++)
-        {
-            CreateMon(&gParties[B_TRAINER_PLAYER][i], sStarterLineSpecies[line][i], PHASE_G_PARTY_LEVEL, 0, OTID_STRUCT_PLAYER_ID);
-            CalculateMonStats(&gParties[B_TRAINER_PLAYER][i]);
-        }
-        gPartiesCount[B_TRAINER_PLAYER] = 3;
+        CreateMon(&gParties[B_TRAINER_PLAYER][i], sStarterLineSpecies[line][i], PHASE_G_PARTY_LEVEL, 0, OTID_STRUCT_PLAYER_ID);
+        CalculateMonStats(&gParties[B_TRAINER_PLAYER][i]);
     }
+    gPartiesCount[B_TRAINER_PLAYER] = 3;
 
     return CalculatePlayerPartyCount() == 3;
 }
@@ -393,11 +334,6 @@ static bool32 ConfigureSystem(const struct PhaseGTestConfig *config)
     if (config->system == PHASE_G_SYSTEM_NEW_SINNOH)
     {
         FlagSet(FLAG_SYSTEM_NEW_SINNOH);
-        FlagSet(FLAG_SYS_POKEMON_GET);
-    }
-    else if (config->system == PHASE_G_SYSTEM_LEGACY_HOENN)
-    {
-        FlagClear(FLAG_SYSTEM_NEW_SINNOH);
         FlagSet(FLAG_SYS_POKEMON_GET);
     }
     else
@@ -547,8 +483,6 @@ static void CollectResults(const struct PhaseGTestConfig *config, struct PhaseGR
     result->pcHasItem = CheckPCHasItem(config->item, 1);
     result->ownedStarterSpecies = StarterOwnership_GetOwnedStarterSpecies();
     result->baseStarterSpecies = StarterOwnership_GetBaseStarterSpecies();
-    result->legacyStarterSpecies = StarterOwnership_GetLegacyStarterSpecies();
-    result->legacyIspRelic = FALSE;
 }
 
 static bool32 EvaluateChecks(const struct PhaseGTestConfig *config, const struct PhaseGResult *result)
@@ -578,17 +512,9 @@ static bool32 EvaluateChecks(const struct PhaseGTestConfig *config, const struct
      && (!result->pcHasItem || result->testedInBag))
         return FALSE;
 
-    if (config->system == PHASE_G_SYSTEM_LEGACY_HOENN
-     && (result->baseStarterSpecies != SPECIES_TREECKO
-      || result->legacyStarterSpecies != SPECIES_TREECKO
-      || result->ownedStarterSpecies != SPECIES_NONE
-      || result->legacyIspRelic))
-        return FALSE;
-
     if (config->system == PHASE_G_SYSTEM_UNKNOWN
      && (result->ownedStarterSpecies != SPECIES_NONE
-      || result->baseStarterSpecies != SPECIES_NONE
-      || result->legacyStarterSpecies != SPECIES_NONE))
+      || result->baseStarterSpecies != SPECIES_NONE))
         return FALSE;
 
     return TRUE;
@@ -686,25 +612,12 @@ static u8 *BuildMismatchReport(const struct PhaseGTestConfig *config, const stru
             end = AppendExpectedActualYesNo(end, COMPOUND_STRING("Tested item in Bag"), FALSE, result->testedInBag);
     }
 
-    if (config->system == PHASE_G_SYSTEM_LEGACY_HOENN)
-    {
-        if (result->baseStarterSpecies != SPECIES_TREECKO)
-            end = AppendExpectedActualText(end, COMPOUND_STRING("Legacy base starter"), GetSpeciesName(SPECIES_TREECKO), GetSpeciesName(result->baseStarterSpecies));
-        if (result->legacyStarterSpecies != SPECIES_TREECKO)
-            end = AppendExpectedActualText(end, COMPOUND_STRING("Legacy starter species"), GetSpeciesName(SPECIES_TREECKO), GetSpeciesName(result->legacyStarterSpecies));
-        if (result->ownedStarterSpecies != SPECIES_NONE)
-            end = AppendExpectedActualText(end, COMPOUND_STRING("Legacy owned starter"), COMPOUND_STRING("None"), GetSpeciesName(result->ownedStarterSpecies));
-        if (result->legacyIspRelic)
-            end = AppendExpectedActualYesNo(end, COMPOUND_STRING("Legacy starter in party"), FALSE, result->legacyIspRelic);
-    }
     if (config->system == PHASE_G_SYSTEM_UNKNOWN)
     {
         if (result->ownedStarterSpecies != SPECIES_NONE)
             end = AppendExpectedActualText(end, COMPOUND_STRING("Owned starter species"), COMPOUND_STRING("None"), GetSpeciesName(result->ownedStarterSpecies));
         if (result->baseStarterSpecies != SPECIES_NONE)
             end = AppendExpectedActualText(end, COMPOUND_STRING("Base starter species"), COMPOUND_STRING("None"), GetSpeciesName(result->baseStarterSpecies));
-        if (result->legacyStarterSpecies != SPECIES_NONE)
-            end = AppendExpectedActualText(end, COMPOUND_STRING("Legacy starter species"), COMPOUND_STRING("None"), GetSpeciesName(result->legacyStarterSpecies));
     }
 
     if (end == gStringVar4)
@@ -849,25 +762,12 @@ static void BuildReport(const struct PhaseGTestConfig *config, const struct Phas
         end = CopyItemName(config->item, end);
     }
 
-    if (config->system == PHASE_G_SYSTEM_LEGACY_HOENN)
-    {
-        end = StringCopy(end, COMPOUND_STRING("\n\nLegacy Hoenn checks:\nLegacy base starter: "));
-        end = StringCopy(end, GetSpeciesName(result->baseStarterSpecies));
-        end = StringCopy(end, COMPOUND_STRING("\nLegacy starter species: "));
-        end = StringCopy(end, GetSpeciesName(result->legacyStarterSpecies));
-        end = StringCopy(end, COMPOUND_STRING("\nLegacy owned starter: "));
-        end = StringCopy(end, GetSpeciesNameOrNone(result->ownedStarterSpecies));
-        end = StringCopy(end, COMPOUND_STRING("\nLegacy starter in party: "));
-        end = AppendYesNo(end, result->legacyIspRelic);
-    }
-    else if (config->system == PHASE_G_SYSTEM_UNKNOWN)
+    if (config->system == PHASE_G_SYSTEM_UNKNOWN)
     {
         end = StringCopy(end, COMPOUND_STRING("\n\nUnknown save checks:\nOwned starter species: "));
         end = StringCopy(end, GetSpeciesNameOrNone(result->ownedStarterSpecies));
         end = StringCopy(end, COMPOUND_STRING("\nBase starter species: "));
         end = StringCopy(end, GetSpeciesName(result->baseStarterSpecies));
-        end = StringCopy(end, COMPOUND_STRING("\nLegacy starter species: "));
-        end = StringCopy(end, GetSpeciesName(result->legacyStarterSpecies));
     }
 
     StringCopy(end, COMPOUND_STRING("\n\nOwnership rules:\n- Selected starter line is\nalways owned.\n- A Relic adds its line only\nwhile it is in the Bag.\n- A Relic held by a Pokemon or\nstored in the PC does not count.\n"));
@@ -875,7 +775,7 @@ static void BuildReport(const struct PhaseGTestConfig *config, const struct Phas
 
 static bool32 ValidateConfig(const struct PhaseGTestConfig *config)
 {
-    if (config->system > PHASE_G_SYSTEM_LEGACY_HOENN)
+    if (config->system > PHASE_G_SYSTEM_NEW_SINNOH)
         return FALSE;
     if (config->system == PHASE_G_SYSTEM_UNKNOWN)
     {
@@ -919,7 +819,6 @@ bool32 PhaseGTestSuite_Apply(u32 testId)
     const struct PhaseGTestConfig *config;
     struct PhaseGResult result = {0};
     bool32 checkOk;
-    enum Species relicBaseSpecies;
 
     gStringVar1[0] = EOS;
 
@@ -966,13 +865,6 @@ bool32 PhaseGTestSuite_Apply(u32 testId)
         goto Failed;
 
     CollectResults(config, &result);
-
-    if (config->system == PHASE_G_SYSTEM_LEGACY_HOENN)
-    {
-        relicBaseSpecies = sStarterLineSpecies[config->speciesLine][0];
-        if (SetSinglePartySpecies(relicBaseSpecies))
-            result.legacyIspRelic = IsStarterInParty();
-    }
 
     checkOk = EvaluateChecks(config, &result);
     BuildReport(config, &result, checkOk);

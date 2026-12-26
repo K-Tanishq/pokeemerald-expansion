@@ -459,8 +459,6 @@ extern const u8 Debug_EventScript_PhaseE_RivalRoute110[];
 extern const u8 Debug_EventScript_PhaseE_RivalRoute119[];
 extern const u8 Debug_EventScript_PhaseE_RivalLilycove[];
 extern const u8 Debug_EventScript_PhaseE_MotherNewSystem[];
-extern const u8 Debug_EventScript_PhaseE_LegacyMale[];
-extern const u8 Debug_EventScript_PhaseE_LegacyFemale[];
 
 extern const u8 Debug_EventScript_PhaseG_A1[];
 extern const u8 Debug_EventScript_PhaseG_A2[];
@@ -475,9 +473,6 @@ extern const u8 Debug_EventScript_PhaseG_D1[];
 extern const u8 Debug_EventScript_PhaseG_D2[];
 extern const u8 Debug_EventScript_PhaseG_D3[];
 extern const u8 Debug_EventScript_PhaseG_E1[];
-extern const u8 Debug_EventScript_PhaseG_F1[];
-extern const u8 Debug_EventScript_PhaseG_F2[];
-extern const u8 Debug_EventScript_PhaseG_F3[];
 extern const u8 Debug_EventScript_PhaseG_G1[];
 extern const u8 Debug_EventScript_PhaseG_H1[];
 extern const u8 Debug_EventScript_PhaseG_H2[];
@@ -671,10 +666,10 @@ static const struct DebugMenuOption sDebugMenu_Actions_StorySystems[] =
     { COMPOUND_STRING("Reset Petalburg encounter"), DebugAction_ExecuteScript, Debug_EventScript_StoryResetPetalburg },
     { COMPOUND_STRING("Reset cinematic prototype"), DebugAction_ExecuteScript, Debug_EventScript_StoryResetCinematic },
     { COMPOUND_STRING("Infernape Story: Turtwig (Blue owns)"), DebugAction_ExecuteScript, Debug_EventScript_StoryInfernapeTurtwig },
-    { COMPOUND_STRING("Infernape Story: Chimchar (Green owns)"), DebugAction_ExecuteScript, Debug_EventScript_StoryInfernapeChimchar },
-    { COMPOUND_STRING("Infernape Story: Piplup (Leaf/Red owns)"), DebugAction_ExecuteScript, Debug_EventScript_StoryInfernapePiplup },
+    { COMPOUND_STRING("Infernape Story: Chimchar (Player owns)"), DebugAction_ExecuteScript, Debug_EventScript_StoryInfernapeChimchar },
+    { COMPOUND_STRING("Infernape Story: Piplup (Third trainer owns)"), DebugAction_ExecuteScript, Debug_EventScript_StoryInfernapePiplup },
     { COMPOUND_STRING("Infernape Story: No 6th Badge"), DebugAction_ExecuteScript, Debug_EventScript_StoryInfernapeNoBadge },
-    { COMPOUND_STRING("Reset Infernape story"), DebugAction_ExecuteScript, Debug_EventScript_StoryResetInfernape },
+    { COMPOUND_STRING("Infernape Story: Reset"), DebugAction_ExecuteScript, Debug_EventScript_StoryResetInfernape },
     { COMPOUND_STRING("Show story state"),     DebugAction_ExecuteScript, Debug_EventScript_StoryShowState },
     { COMPOUND_STRING("Force special encounter…"), DebugAction_Selection_Init, &sForceSpecialEncounterSelection },
     { COMPOUND_STRING("Inspect special encounter"), DebugAction_ExecuteScript, Debug_EventScript_SpecialEncounterState },
@@ -918,13 +913,6 @@ static const struct DebugMenuOption sDebugMenu_Actions_PhaseE_D[] =
     { NULL }
 };
 
-static const struct DebugMenuOption sDebugMenu_Actions_PhaseE_F[] =
-{
-    { COMPOUND_STRING("1. Legacy Male"),      DebugAction_ExecuteScript, Debug_EventScript_PhaseE_LegacyMale },
-    { COMPOUND_STRING("2. Legacy Female"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_LegacyFemale },
-    { NULL }
-};
-
 static const struct DebugMenuOption sDebugMenu_Actions_PhaseE[] =
 {
     { COMPOUND_STRING("PHASE E - THIRD TRAINER"), NULL },
@@ -933,7 +921,6 @@ static const struct DebugMenuOption sDebugMenu_Actions_PhaseE[] =
     { COMPOUND_STRING("C. Starter Lilycove…"), DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseE_C },
     { COMPOUND_STRING("D. Blue Rival…"),     DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseE_D },
     { COMPOUND_STRING("E. Blue's Mother"),    DebugAction_ExecuteScript, Debug_EventScript_PhaseE_MotherNewSystem },
-    { COMPOUND_STRING("F. Legacy Hoenn…"),   DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseE_F },
     { NULL }
 };
 
@@ -969,14 +956,6 @@ static const struct DebugMenuOption sDebugMenu_Actions_PhaseG_D[] =
     { NULL }
 };
 
-static const struct DebugMenuOption sDebugMenu_Actions_PhaseG_F[] =
-{
-    { COMPOUND_STRING("1. Legacy + Infernape"), DebugAction_ExecuteScript, Debug_EventScript_PhaseG_F1 },
-    { COMPOUND_STRING("2. Legacy + Torterra"),  DebugAction_ExecuteScript, Debug_EventScript_PhaseG_F2 },
-    { COMPOUND_STRING("3. Legacy + Empoleon"),  DebugAction_ExecuteScript, Debug_EventScript_PhaseG_F3 },
-    { NULL }
-};
-
 static const struct DebugMenuOption sDebugMenu_Actions_PhaseG_H[] =
 {
     { COMPOUND_STRING("1. Held Infernape Relic"), DebugAction_ExecuteScript, Debug_EventScript_PhaseG_H1 },
@@ -992,7 +971,6 @@ static const struct DebugMenuOption sDebugMenu_Actions_PhaseG[] =
     { COMPOUND_STRING("C. Multiple Relics…"),  DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseG_C },
     { COMPOUND_STRING("D. Evolution forms…"),  DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseG_D },
     { COMPOUND_STRING("E. No Relic on Chimchar"), DebugAction_ExecuteScript, Debug_EventScript_PhaseG_E1 },
-    { COMPOUND_STRING("F. Legacy Hoenn…"),     DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseG_F },
     { COMPOUND_STRING("G. Unknown + Infernape"), DebugAction_ExecuteScript, Debug_EventScript_PhaseG_G1 },
     { COMPOUND_STRING("H. Bag storage…"),      DebugAction_OpenSubMenu, sDebugMenu_Actions_PhaseG_H },
     { NULL }

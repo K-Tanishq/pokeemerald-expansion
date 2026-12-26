@@ -906,6 +906,7 @@ Debug_EventScript_StoryResetCinematic::
 Debug_EventScript_StoryResetInfernapeState::
 	clearflag FLAG_INFERNAPE_STORY_DONE
 	clearflag FLAG_INFERNAPE_RELIC_KEPT_BY_NPC
+	clearflag FLAG_INFERNAPE_STORY_WARDEN_MET
 	setvar VAR_INFERNAPE_STORY_STATE, 0
 	setvar VAR_TEMP_0, 0
 	setflag FLAG_HIDE_ANCIENT_FOREST_BLUE
@@ -932,6 +933,10 @@ Debug_EventScript_StoryInfernapeTurtwig::
 	setvar VAR_STARTER_MON, 0
 	call Debug_EventScript_StoryResetInfernapeState
 	setflag FLAG_BADGE06_GET
+	special InfernapeStory_ClearPlayerPartySpecial
+	givemon SPECIES_TORTERRA, 50, ITEM_NONE, move1 = MOVE_WOOD_HAMMER, move2 = MOVE_EARTHQUAKE, move3 = MOVE_STONE_EDGE, move4 = MOVE_CRUNCH
+	givemon SPECIES_STARAPTOR, 45, ITEM_NONE, move1 = MOVE_BRAVE_BIRD, move2 = MOVE_RETURN, move3 = MOVE_CLOSE_COMBAT, move4 = MOVE_U_TURN
+	givemon SPECIES_FLOATZEL, 45, ITEM_NONE, move1 = MOVE_WATERFALL, move2 = MOVE_CRUNCH, move3 = MOVE_ICE_PUNCH, move4 = MOVE_AQUA_JET
 	special HealPlayerParty
 	msgbox Debug_EventScript_StoryInfernapeTurtwig_Text, MSGBOX_DEFAULT
 	closemessage
@@ -946,6 +951,10 @@ Debug_EventScript_StoryInfernapeChimchar::
 	setvar VAR_STARTER_MON, 1
 	call Debug_EventScript_StoryResetInfernapeState
 	setflag FLAG_BADGE06_GET
+	special InfernapeStory_ClearPlayerPartySpecial
+	givemon SPECIES_INFERNAPE, 50, ITEM_NONE, move1 = MOVE_FLARE_BLITZ, move2 = MOVE_CLOSE_COMBAT, move3 = MOVE_THUNDER_PUNCH, move4 = MOVE_U_TURN
+	givemon SPECIES_STARAPTOR, 45, ITEM_NONE, move1 = MOVE_BRAVE_BIRD, move2 = MOVE_RETURN, move3 = MOVE_CLOSE_COMBAT, move4 = MOVE_U_TURN
+	givemon SPECIES_FLOATZEL, 45, ITEM_NONE, move1 = MOVE_WATERFALL, move2 = MOVE_CRUNCH, move3 = MOVE_ICE_PUNCH, move4 = MOVE_AQUA_JET
 	special HealPlayerParty
 	msgbox Debug_EventScript_StoryInfernapeChimchar_Text, MSGBOX_DEFAULT
 	closemessage
@@ -960,6 +969,10 @@ Debug_EventScript_StoryInfernapePiplup::
 	setvar VAR_STARTER_MON, 2
 	call Debug_EventScript_StoryResetInfernapeState
 	setflag FLAG_BADGE06_GET
+	special InfernapeStory_ClearPlayerPartySpecial
+	givemon SPECIES_EMPOLEON, 50, ITEM_NONE, move1 = MOVE_HYDRO_PUMP, move2 = MOVE_FLASH_CANNON, move3 = MOVE_ICE_BEAM, move4 = MOVE_DRILL_PECK
+	givemon SPECIES_STARAPTOR, 45, ITEM_NONE, move1 = MOVE_BRAVE_BIRD, move2 = MOVE_RETURN, move3 = MOVE_CLOSE_COMBAT, move4 = MOVE_U_TURN
+	givemon SPECIES_FLOATZEL, 45, ITEM_NONE, move1 = MOVE_WATERFALL, move2 = MOVE_CRUNCH, move3 = MOVE_ICE_PUNCH, move4 = MOVE_AQUA_JET
 	special HealPlayerParty
 	msgbox Debug_EventScript_StoryInfernapePiplup_Text, MSGBOX_DEFAULT
 	closemessage
@@ -974,6 +987,9 @@ Debug_EventScript_StoryInfernapeNoBadge::
 	setvar VAR_STARTER_MON, 1
 	call Debug_EventScript_StoryResetInfernapeState
 	clearflag FLAG_BADGE06_GET
+	special InfernapeStory_ClearPlayerPartySpecial
+	givemon SPECIES_INFERNAPE, 50, ITEM_NONE, move1 = MOVE_FLARE_BLITZ, move2 = MOVE_CLOSE_COMBAT, move3 = MOVE_THUNDER_PUNCH, move4 = MOVE_U_TURN
+	special HealPlayerParty
 	msgbox Debug_EventScript_StoryInfernapeNoBadge_Text, MSGBOX_DEFAULT
 	closemessage
 	fadescreen FADE_TO_BLACK
@@ -1040,19 +1056,38 @@ Debug_EventScript_StoryResetCinematic_Text:
 	.string "Cinematic prototype flag reset.\nTalk to the Researcher in Littleroot\lTown to replay the sequence.$"
 
 Debug_EventScript_StoryResetInfernape_Text:
-	.string "Infernape story reset.\nFlags, state var and relic are clear.$"
+	.string "Infernape story reset.\n"
+	.string "Flags, warden flag, state var and\l"
+	.string "the relic are clear.$"
 
 Debug_EventScript_StoryInfernapeTurtwig_Text:
-	.string "Turtwig save: BLUE owns CHIMCHAR.\nWarped to ROUTE 121. Walk up onto\lthe forest entrance tile.$"
+	.string "Turtwig save: BLUE owns INFERNAPE.\n"
+	.string "Party: TORTERRA and allies.\p"
+	.string "Talk to the warden at the forest\n"
+	.string "gateway. BLUE's INFERNAPE wins in a\l"
+	.string "short overworld scene.$"
 
 Debug_EventScript_StoryInfernapeChimchar_Text:
-	.string "Chimchar save: GREEN owns CHIMCHAR.\nWarped to ROUTE 121. Walk up onto\lthe forest entrance tile.$"
+	.string "Chimchar save: PLAYER owns INFERNAPE.\n"
+	.string "Party: INFERNAPE plus two allies.\p"
+	.string "Talk to the warden. Only INFERNAPE\n"
+	.string "may fight RILLABOOM.\p"
+	.string "Player > Toggle gender tests RED\n"
+	.string "and LEAF as the player.$"
 
 Debug_EventScript_StoryInfernapePiplup_Text:
-	.string "Piplup save: LEAF/RED owns CHIMCHAR.\nWarped to ROUTE 121. Walk up onto\lthe forest entrance tile.$"
+	.string "Piplup save: third trainer owns\n"
+	.string "INFERNAPE.\p"
+	.string "RED player: LEAF owns INFERNAPE.\n"
+	.string "LEAF player: RED owns INFERNAPE.\p"
+	.string "Use Player > Toggle gender to test\n"
+	.string "both. Talk to the warden.$"
 
 Debug_EventScript_StoryInfernapeNoBadge_Text:
-	.string "No 6th BADGE test setup.\nWarped to ROUTE 121. The forest\lseal must block entry.$"
+	.string "No 6th BADGE test setup.\n"
+	.string "Party: INFERNAPE.\p"
+	.string "Talk to the warden: entry must be\n"
+	.string "refused.$"
 
 Debug_EventScript_StoryFriendship60_Text:
 	.string "Rival friendship set to 60.\nThe rival-help path is armed.$"
@@ -1385,24 +1420,6 @@ Debug_EventScript_PhaseE_MotherNewSystem::
 	releaseall
 	end
 
-Debug_EventScript_PhaseE_LegacyMale::
-	setvar VAR_0x8004, PHASE_E_TEST_LEGACY_MALE
-	callnative PhaseETestSuite_ApplyFromScript
-	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
-	warp MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, 2, 8
-	waitstate
-	releaseall
-	end
-
-Debug_EventScript_PhaseE_LegacyFemale::
-	setvar VAR_0x8004, PHASE_E_TEST_LEGACY_FEMALE
-	callnative PhaseETestSuite_ApplyFromScript
-	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
-	warp MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F, 8, 8
-	waitstate
-	releaseall
-	end
-
 Debug_EventScript_PhaseG_Report::
 	callnative PhaseGTestSuite_ApplyFromScript
 	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_PhaseE_SetupFailed
@@ -1463,18 +1480,6 @@ Debug_EventScript_PhaseG_D3::
 
 Debug_EventScript_PhaseG_E1::
 	setvar VAR_0x8004, PHASE_G_TEST_NO_RELIC_OTHER_LINE
-	goto Debug_EventScript_PhaseG_Report
-
-Debug_EventScript_PhaseG_F1::
-	setvar VAR_0x8004, PHASE_G_TEST_LEGACY_INFERNAPE
-	goto Debug_EventScript_PhaseG_Report
-
-Debug_EventScript_PhaseG_F2::
-	setvar VAR_0x8004, PHASE_G_TEST_LEGACY_TORTERRA
-	goto Debug_EventScript_PhaseG_Report
-
-Debug_EventScript_PhaseG_F3::
-	setvar VAR_0x8004, PHASE_G_TEST_LEGACY_EMPOLEON
 	goto Debug_EventScript_PhaseG_Report
 
 Debug_EventScript_PhaseG_G1::

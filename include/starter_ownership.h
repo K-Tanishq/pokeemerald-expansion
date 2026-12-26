@@ -9,7 +9,6 @@ enum StarterOwnershipSystem
 {
     STARTER_SYSTEM_UNKNOWN = 0,
     STARTER_SYSTEM_NEW_SINNOH,
-    STARTER_SYSTEM_LEGACY_HOENN,
 };
 
 enum StarterLine
@@ -32,7 +31,6 @@ bool32 StarterOwnership_IsOwnedSpecies(enum Species species);
 enum Species StarterOwnership_GetStarterSpecies(u16 starterMon);
 enum Species StarterOwnership_GetOwnedStarterSpecies(void);
 enum Species StarterOwnership_GetBaseStarterSpecies(void);
-enum Species StarterOwnership_GetLegacyStarterSpecies(void);
 void StarterOwnership_SetNewSystemMarker(void);
 
 #endif // GUARD_STARTER_OWNERSHIP_H

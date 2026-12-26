@@ -17,23 +17,6 @@ static const struct StarterRelicLine
     { ITEM_EMPOLEON_RELIC, STARTER_LINE_PIPLUP },
 };
 
-#if !IS_FRLG
-static enum Species GetHoennStarterSpecies(u16 starterMon)
-{
-    switch (starterMon)
-    {
-    case 0:
-        return SPECIES_TREECKO;
-    case 1:
-        return SPECIES_TORCHIC;
-    case 2:
-        return SPECIES_MUDKIP;
-    default:
-        return SPECIES_NONE;
-    }
-}
-#endif
-
 enum StarterOwnershipSystem StarterOwnership_GetSystem(void)
 {
 #if IS_FRLG
@@ -41,16 +24,8 @@ enum StarterOwnershipSystem StarterOwnership_GetSystem(void)
 #else
     u16 starterMon = VarGet(VAR_STARTER_MON);
 
-    if (FlagGet(FLAG_SYSTEM_NEW_SINNOH))
-    {
-        if (starterMon < 3)
-            return STARTER_SYSTEM_NEW_SINNOH;
-        return STARTER_SYSTEM_UNKNOWN;
-    }
-
-    if (starterMon < 3
-     && (FlagGet(FLAG_SYS_POKEMON_GET) || CalculatePlayerPartyCount() > 0))
-        return STARTER_SYSTEM_LEGACY_HOENN;
+    if (FlagGet(FLAG_SYSTEM_NEW_SINNOH) && starterMon < 3)
+        return STARTER_SYSTEM_NEW_SINNOH;
 
     return STARTER_SYSTEM_UNKNOWN;
 #endif
@@ -177,28 +152,10 @@ enum Species StarterOwnership_GetBaseStarterSpecies(void)
 #if IS_FRLG
     return (enum Species)GetStarterPokemon(VarGet(VAR_STARTER_MON));
 #else
-    switch (StarterOwnership_GetSystem())
-    {
-    case STARTER_SYSTEM_NEW_SINNOH:
-        return StarterOwnership_GetStarterSpecies(VarGet(VAR_STARTER_MON));
-    case STARTER_SYSTEM_LEGACY_HOENN:
-        return GetHoennStarterSpecies(VarGet(VAR_STARTER_MON));
-    case STARTER_SYSTEM_UNKNOWN:
-    default:
-        return SPECIES_NONE;
-    }
-#endif
-}
-
-enum Species StarterOwnership_GetLegacyStarterSpecies(void)
-{
-#if IS_FRLG
-    return SPECIES_NONE;
-#else
-    if (StarterOwnership_GetSystem() != STARTER_SYSTEM_LEGACY_HOENN)
+    if (StarterOwnership_GetSystem() != STARTER_SYSTEM_NEW_SINNOH)
         return SPECIES_NONE;
 
-    return GetHoennStarterSpecies(VarGet(VAR_STARTER_MON));
+    return StarterOwnership_GetStarterSpecies(VarGet(VAR_STARTER_MON));
 #endif
 }
 

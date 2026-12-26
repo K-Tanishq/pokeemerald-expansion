@@ -18,7 +18,7 @@
     {
       "local_id": "LOCALID_ANCIENT_FOREST_BLUE",
       "graphics_id": "OBJ_EVENT_GFX_VAR_0",
-      "x": 11,
+      "x": 12,
       "y": 17,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
@@ -32,7 +32,7 @@
     {
       "local_id": "LOCALID_ANCIENT_FOREST_THIRD",
       "graphics_id": "OBJ_EVENT_GFX_VAR_1",
-      "x": 12,
+      "x": 13,
       "y": 17,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
@@ -46,7 +46,7 @@
     {
       "local_id": "LOCALID_ANCIENT_FOREST_OWNER_MON",
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(INFERNAPE)",
-      "x": 11,
+      "x": 12,
       "y": 16,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_UP",
@@ -61,7 +61,7 @@
       "local_id": "LOCALID_ANCIENT_FOREST_RILLABOOM",
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(RILLABOOM)",
       "x": 18,
-      "y": 8,
+      "y": 10,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
       "movement_range_x": 0,
@@ -90,15 +90,6 @@
   "coord_events": [
     {
       "type": "trigger",
-      "x": 11,
-      "y": 19,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "0",
-      "script": "AncientForest_EventScript_Exit"
-    },
-    {
-      "type": "trigger",
       "x": 12,
       "y": 19,
       "elevation": 3,
@@ -108,8 +99,44 @@
     },
     {
       "type": "trigger",
+      "x": 13,
+      "y": 19,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "AncientForest_EventScript_Exit"
+    },
+    {
+      "type": "trigger",
+      "x": 12,
+      "y": 13,
+      "elevation": 3,
+      "var": "VAR_INFERNAPE_STORY_STATE",
+      "var_value": "1",
+      "script": "AncientForest_EventScript_RillaboomConfrontation"
+    },
+    {
+      "type": "trigger",
+      "x": 13,
+      "y": 13,
+      "elevation": 3,
+      "var": "VAR_INFERNAPE_STORY_STATE",
+      "var_value": "1",
+      "script": "AncientForest_EventScript_RillaboomConfrontation"
+    },
+    {
+      "type": "trigger",
+      "x": 14,
+      "y": 13,
+      "elevation": 3,
+      "var": "VAR_INFERNAPE_STORY_STATE",
+      "var_value": "1",
+      "script": "AncientForest_EventScript_RillaboomConfrontation"
+    },
+    {
+      "type": "trigger",
       "x": 15,
-      "y": 11,
+      "y": 13,
       "elevation": 3,
       "var": "VAR_INFERNAPE_STORY_STATE",
       "var_value": "1",
@@ -118,7 +145,7 @@
     {
       "type": "trigger",
       "x": 16,
-      "y": 11,
+      "y": 13,
       "elevation": 3,
       "var": "VAR_INFERNAPE_STORY_STATE",
       "var_value": "1",
@@ -127,7 +154,7 @@
     {
       "type": "trigger",
       "x": 17,
-      "y": 11,
+      "y": 13,
       "elevation": 3,
       "var": "VAR_INFERNAPE_STORY_STATE",
       "var_value": "1",
@@ -136,7 +163,7 @@
     {
       "type": "trigger",
       "x": 18,
-      "y": 11,
+      "y": 13,
       "elevation": 3,
       "var": "VAR_INFERNAPE_STORY_STATE",
       "var_value": "1",
@@ -145,7 +172,7 @@
     {
       "type": "trigger",
       "x": 19,
-      "y": 11,
+      "y": 13,
       "elevation": 3,
       "var": "VAR_INFERNAPE_STORY_STATE",
       "var_value": "1",
@@ -154,7 +181,16 @@
     {
       "type": "trigger",
       "x": 20,
-      "y": 11,
+      "y": 13,
+      "elevation": 3,
+      "var": "VAR_INFERNAPE_STORY_STATE",
+      "var_value": "1",
+      "script": "AncientForest_EventScript_RillaboomConfrontation"
+    },
+    {
+      "type": "trigger",
+      "x": 21,
+      "y": 13,
       "elevation": 3,
       "var": "VAR_INFERNAPE_STORY_STATE",
       "var_value": "1",

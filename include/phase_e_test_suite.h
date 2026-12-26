@@ -11,7 +11,6 @@ enum PhaseETestKind
     PHASE_E_KIND_THIRD_BATTLE,
     PHASE_E_KIND_RIVAL,
     PHASE_E_KIND_MOTHER,
-    PHASE_E_KIND_LEGACY,
 };
 
 enum PhaseETestArea
@@ -35,7 +34,6 @@ struct PhaseETestConfig
     u8 area;
     u8 gender;
     u8 starter;
-    bool8 newSystem;
     u16 map;
     u8 x;
     u8 y;

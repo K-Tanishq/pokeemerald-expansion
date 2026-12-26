@@ -1,5 +1,6 @@
 #include "global.h"
 #include "battle.h"
+#include "infernape_story.h"
 #include "battle_ai_main.h"
 #include "battle_ai_util.h"
 #include "battle_anim.h"
@@ -522,6 +523,13 @@ static void SetBattlePartyIds(void)
             }
             if (!foundValidMon && faintedMon != PARTY_SLOT_NONE)
                 gBattlerPartyIndexes[i] = faintedMon;
+        }
+
+        if (HasAnyBattleFlags(BATTLE_TYPE_INFERNAPE_DUEL))
+        {
+            u8 slot = InfernapeStory_GetPlayerInfernapeSlot();
+            if (slot != INFERNAPE_PARTY_SLOT_NONE)
+                gBattlerPartyIndexes[0] = slot;
         }
 
         if (HasAnyBattleFlags(BATTLE_TYPE_TWO_OPPONENTS))

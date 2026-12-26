@@ -17,28 +17,63 @@ Route121_EventScript_AncientForestSign::
 	msgbox Route121_Text_AncientForestSign, MSGBOX_SIGN
 	end
 
-@ Phase B: 6th Badge and new-system gate. Legacy Hoenn saves stay out.
-Route121_EventScript_AncientForestEntrance::
-	lockall
-	goto_if_unset FLAG_SYSTEM_NEW_SINNOH, Route121_EventScript_AncientForestSealed
-	goto_if_unset FLAG_BADGE06_GET, Route121_EventScript_AncientForestSealed
-	fadescreen FADE_TO_BLACK
-	warp MAP_ANCIENT_FOREST, 11, 18
-	waitstate
-	releaseall
-	end
-
-Route121_EventScript_AncientForestSealed::
-	msgbox Route121_Text_AncientForestSealed, MSGBOX_DEFAULT
+@ Warden at the ANCIENT FOREST gateway. He is the source of the initial lore
+@ and controls entry. Badge 6 and the new-system marker gate the forest.
+Route121_EventScript_AncientForestWarden::
+	lock
+	faceplayer
+	goto_if_unset FLAG_SYSTEM_NEW_SINNOH, Route121_EventScript_WardenRefuse
+	goto_if_unset FLAG_BADGE06_GET, Route121_EventScript_WardenRefuse
+	goto_if_set FLAG_INFERNAPE_STORY_DONE, Route121_EventScript_WardenAfterStory
+	goto_if_set FLAG_INFERNAPE_STORY_WARDEN_MET, Route121_EventScript_WardenReminder
+	msgbox Route121_Text_WardenWarningTerritories, MSGBOX_DEFAULT
 	closemessage
-	applymovement LOCALID_PLAYER, Route121_Movement_StepDown1
-	waitmovement 0
-	releaseall
+	msgbox Route121_Text_WardenWarningChampions, MSGBOX_DEFAULT
+	closemessage
+	msgbox Route121_Text_WardenWarningDanger, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_INFERNAPE_STORY_WARDEN_MET
+	goto Route121_EventScript_WardenAskEntry
+
+Route121_EventScript_WardenReminder::
+	msgbox Route121_Text_WardenReminder, MSGBOX_DEFAULT
+	closemessage
+	goto Route121_EventScript_WardenAskEntry
+
+Route121_EventScript_WardenAfterStory::
+	msgbox Route121_Text_WardenAfterStory, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route121_EventScript_WardenDeclineAfterStory
+	goto Route121_EventScript_WardenEnter
+
+Route121_EventScript_WardenAskEntry::
+	msgbox Route121_Text_WardenAskEntry, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route121_EventScript_WardenDecline
+
+Route121_EventScript_WardenEnter::
+	closemessage
+	fadescreen FADE_TO_BLACK
+	warp MAP_ANCIENT_FOREST, 12, 18
+	waitstate
+	release
 	end
 
-Route121_Movement_StepDown1:
-	walk_down
-	step_end
+Route121_EventScript_WardenDeclineAfterStory::
+	msgbox Route121_Text_WardenDeclineAfterStory, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route121_EventScript_WardenDecline::
+	msgbox Route121_Text_WardenDecline, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
+
+Route121_EventScript_WardenRefuse::
+	msgbox Route121_Text_WardenRefuse, MSGBOX_DEFAULT
+	closemessage
+	release
+	end
 
 Route121_EventScript_AquaGruntsMoveOut::
 	lockall
@@ -218,8 +253,50 @@ Route121_Text_AncientForestSign:
 	.string "An old path winds between the trees.\n"
 	.string "Something stirs deep inside…$"
 
-Route121_Text_AncientForestSealed:
-	.string "A strange seal bars the way.\n"
-	.string "Only a trainer with six BADGES who\n"
-	.string "walks the SINNOH path may enter.$"
+Route121_Text_WardenWarningTerritories:
+	.string "This forest is split in two.\p"
+	.string "The west belongs to the INFERNAPE\n"
+	.string "line. The east belongs to the\l"
+	.string "RILLABOOM line.$"
+
+Route121_Text_WardenWarningChampions:
+	.string "Each line has a reigning champion.\n"
+	.string "The title passes from one generation\l"
+	.string "to the next.\p"
+	.string "For generations the INFERNAPE champion\n"
+	.string "has trespassed east to challenge\l"
+	.string "the RILLABOOM champion.$"
+
+Route121_Text_WardenWarningDanger:
+	.string "That hostility has spread even to\n"
+	.string "baby CHIMCHAR and GROOKEY.\p"
+	.string "The forest is dangerous. Do not\n"
+	.string "enter it casually.$"
+
+Route121_Text_WardenReminder:
+	.string "The forest is dangerous. The two\n"
+	.string "territories still hold their old\l"
+	.string "grudge. Do you wish to enter?$"
+
+Route121_Text_WardenAskEntry:
+	.string "Will you enter the ANCIENT FOREST?$"
+
+Route121_Text_WardenDecline:
+	.string "Then stay on the path outside.\n"
+	.string "Come back when you are ready.$"
+
+Route121_Text_WardenAfterStory:
+	.string "The forest is peaceful now.\n"
+	.string "The two lineages have made peace.\l"
+	.string "Would you like to visit again?$"
+
+Route121_Text_WardenDeclineAfterStory:
+	.string "The forest will be here when\n"
+	.string "you return.$"
+
+Route121_Text_WardenRefuse:
+	.string "Stay out. The forest is dangerous,\n"
+	.string "and you are not ready.\p"
+	.string "Only a trainer walking the SINNOH\n"
+	.string "path with six BADGES may enter.$"
 

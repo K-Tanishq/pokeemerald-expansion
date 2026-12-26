@@ -89,13 +89,13 @@ static void ExpectOriginalStatePreserved(void)
     EXPECT(!CheckPCHasItem(ITEM_EMPOLEON_RELIC, 1));
 }
 
-TEST("Phase G test suite: table defines 19 valid scenarios")
+TEST("Phase G test suite: table defines 16 valid scenarios")
 {
     u32 i;
     const struct PhaseGTestConfig *config;
 
     EXPECT_EQ(PhaseGTestSuite_GetCount(), PHASE_G_TEST_COUNT);
-    EXPECT_EQ(PhaseGTestSuite_GetCount(), 19);
+    EXPECT_EQ(PhaseGTestSuite_GetCount(), 16);
     EXPECT(PhaseGTestSuite_GetConfig(PHASE_G_TEST_COUNT) == NULL);
 
     for (i = 0; i < PhaseGTestSuite_GetCount(); i++)
@@ -105,7 +105,7 @@ TEST("Phase G test suite: table defines 19 valid scenarios")
         EXPECT(config->code != NULL && config->code[0] != EOS);
         EXPECT(config->label != NULL && config->label[0] != EOS);
         EXPECT(config->purpose != NULL && config->purpose[0] != EOS);
-        EXPECT(config->system <= PHASE_G_SYSTEM_LEGACY_HOENN);
+        EXPECT(config->system <= PHASE_G_SYSTEM_NEW_SINNOH);
         EXPECT(config->starter <= 3);
         EXPECT(config->speciesLine >= STARTER_LINE_TURTWIG);
         EXPECT(config->speciesLine <= STARTER_LINE_PIPLUP);
@@ -120,7 +120,7 @@ TEST("Phase G test suite: table defines 19 valid scenarios")
     }
 }
 
-TEST("Phase G test suite: all 19 scenarios pass production checks and restore Bag, party and PC")
+TEST("Phase G test suite: all 16 scenarios pass production checks and restore Bag, party and PC")
 {
     u32 i;
     const struct PhaseGTestConfig *config;
@@ -230,25 +230,6 @@ TEST("Phase G test suite: evolution reports query base, middle, final and Ancest
     ExpectContains(gStringVar4, COMPOUND_STRING("Mid Prinplup: YES"));
     ExpectContains(gStringVar4, COMPOUND_STRING("Final Empoleon: YES"));
     ExpectContains(gStringVar4, COMPOUND_STRING("Ancestral form: YES"));
-}
-
-TEST("Phase G test suite: legacy Hoenn report preserves legacy getters and party behaviour")
-{
-    ResetPhaseGTestState();
-    EXPECT(PhaseGTestSuite_Apply(PHASE_G_TEST_LEGACY_INFERNAPE));
-    EXPECT_EQ(StarterOwnership_GetSystem(), STARTER_SYSTEM_LEGACY_HOENN);
-    EXPECT(!FlagGet(FLAG_SYSTEM_NEW_SINNOH));
-    ExpectContains(gStringVar4, COMPOUND_STRING("Save type: Legacy Hoenn"));
-    ExpectContains(gStringVar4, COMPOUND_STRING("New-system marker: not set"));
-    ExpectContains(gStringVar3, COMPOUND_STRING("Owned starter line: None"));
-    ExpectContains(gStringVar2, COMPOUND_STRING("Relic line: Chimchar"));
-    ExpectContains(gStringVar4, COMPOUND_STRING("Owns Chimchar line: YES"));
-    ExpectContains(gStringVar4, COMPOUND_STRING("Starter in party check: YES"));
-    ExpectContains(gStringVar4, COMPOUND_STRING("Legacy base starter: Treecko"));
-    ExpectContains(gStringVar4, COMPOUND_STRING("Legacy starter species: Treecko"));
-    ExpectContains(gStringVar4, COMPOUND_STRING("Legacy owned starter: None"));
-    ExpectContains(gStringVar4, COMPOUND_STRING("Legacy starter in party: NO"));
-    ExpectOriginalStatePreserved();
 }
 
 TEST("Phase G test suite: unknown save report preserves unknown getters and false party check")

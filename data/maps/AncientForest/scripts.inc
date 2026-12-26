@@ -23,12 +23,16 @@ AncientForest_OnFrame:
 	map_script_2 VAR_TEMP_0, 0, AncientForest_EventScript_CheckAccess
 	.2byte 0
 
-@ Badge 6 gate and first-entry story opening.
+@ Badge 6 gate, new-system check, and first-entry story opening.
 AncientForest_EventScript_CheckAccess::
 	setvar VAR_TEMP_0, 1
-	goto_if_set FLAG_INFERNAPE_STORY_DONE, AncientForest_EventScript_CheckAccessDone
+	goto_if_set FLAG_INFERNAPE_STORY_DONE, AncientForest_EventScript_CheckAccessGate
 	goto_if_unset FLAG_SYSTEM_NEW_SINNOH, AncientForest_EventScript_Sealed
 	goto_if_unset FLAG_BADGE06_GET, AncientForest_EventScript_Sealed
+AncientForest_EventScript_CheckAccessGate:
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
+	goto_if_set FLAG_INFERNAPE_STORY_DONE, AncientForest_EventScript_CheckAccessDone
 	goto_if_eq VAR_INFERNAPE_STORY_STATE, 0, AncientForest_EventScript_Opening
 AncientForest_EventScript_CheckAccessDone:
 	end
@@ -38,7 +42,7 @@ AncientForest_EventScript_Sealed::
 	msgbox AncientForest_Text_Sealed, MSGBOX_DEFAULT
 	closemessage
 	fadescreen FADE_TO_BLACK
-	warp MAP_ROUTE121, 20, 7
+	warp MAP_ROUTE121, 20, 5
 	waitstate
 	releaseall
 	end
@@ -46,37 +50,34 @@ AncientForest_EventScript_Sealed::
 AncientForest_EventScript_Exit::
 	lockall
 	fadescreen FADE_TO_BLACK
-	warp MAP_ROUTE121, 20, 7
+	warp MAP_ROUTE121, 20, 5
 	waitstate
 	releaseall
 	end
 
-@ Phase B-D: Birch task, the two territories and their inherited champions,
-@ then the owner's Infernape bursting out and running to Rillaboom territory.
+@ Birch task, the gateway threshold, and the owner's Infernape bursting out.
+@ Detailed forest lore is not known here; the Route 121 warden gave the warning.
 AncientForest_EventScript_Opening::
 	lockall
 	call Common_EventScript_SetupRivalGfxId
 	call Common_EventScript_SetupThirdTrainerCameo
 	special InfernapeStory_GetOwnerSpecial
-	copyvar VAR_0x8004, VAR_RESULT
-	goto_if_eq VAR_0x8004, INFERNAPE_OWNER_NONE, AncientForest_EventScript_OpeningAbort
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_BLUE, FLAG_HIDE_ANCIENT_FOREST_BLUE, 11, 17
-	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_THIRD, FLAG_HIDE_ANCIENT_FOREST_THIRD, 12, 17
+	copyvar VAR_TEMP_2, VAR_RESULT
+	goto_if_eq VAR_TEMP_2, INFERNAPE_OWNER_NONE, AncientForest_EventScript_OpeningAbort
+	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_BLUE, FLAG_HIDE_ANCIENT_FOREST_BLUE, 12, 17
+	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_THIRD, FLAG_HIDE_ANCIENT_FOREST_THIRD, 13, 17
 	msgbox AncientForest_Text_BirchTask, MSGBOX_DEFAULT
 	closemessage
 	call AncientForest_EventScript_SayThirdLine
-	msgbox AncientForest_Text_TwoTerritories, MSGBOX_DEFAULT
+	msgbox AncientForest_Text_Threshold, MSGBOX_DEFAULT
 	closemessage
-	msgbox AncientForest_Text_InheritedRivalry, MSGBOX_DEFAULT
-	closemessage
-	msgbox AncientForest_Text_BabyHostility, MSGBOX_DEFAULT
-	closemessage
+	special SpawnCameraObject
+	applymovement LOCALID_CAMERA, AncientForest_Movement_CameraPanUp2
+	waitmovement 0
 	playse SE_BALL_OPEN
 	waitse
 	cinematic_flash_white
-	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_OWNER_MON, FLAG_HIDE_ANCIENT_FOREST_OWNER_MON, 11, 16
+	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_OWNER_MON, FLAG_HIDE_ANCIENT_FOREST_OWNER_MON, 12, 16
 	playmoncry SPECIES_INFERNAPE, CRY_MODE_ENCOUNTER
 	waitmoncry
 	call AncientForest_EventScript_SayOwnerBurstOut
@@ -98,6 +99,7 @@ AncientForest_EventScript_Opening::
 	cinematic_despawn_actor LOCALID_ANCIENT_FOREST_BLUE, FLAG_HIDE_ANCIENT_FOREST_BLUE
 	cinematic_despawn_actor LOCALID_ANCIENT_FOREST_THIRD, FLAG_HIDE_ANCIENT_FOREST_THIRD
 	cinematic_despawn_actor LOCALID_ANCIENT_FOREST_OWNER_MON, FLAG_HIDE_ANCIENT_FOREST_OWNER_MON
+	special RemoveCameraObject
 	setvar VAR_INFERNAPE_STORY_STATE, 1
 	cinematic_fade_in
 	cinematic_end
@@ -106,27 +108,30 @@ AncientForest_EventScript_OpeningAbort::
 	releaseall
 	end
 
-@ Phase E: Rillaboom confrontation and the real battle.
-@ The owner of the Chimchar line fights: Green alone, or Blue/Leaf/Red as
-@ the AI partner in a 2-vs-1 battle, because the engine cannot give an NPC
-@ control of the player's side.
+@ Rillaboom confrontation. Only the player-owned scenario starts a real battle.
+@ The owner is kept in VAR_TEMP_2 because the cinematic macros use VAR_0x8004..7.
 AncientForest_EventScript_RillaboomConfrontation::
 	lockall
 	special InfernapeStory_GetOwnerSpecial
-	copyvar VAR_0x8004, VAR_RESULT
-	goto_if_eq VAR_0x8004, INFERNAPE_OWNER_NONE, AncientForest_EventScript_OpeningAbort
-	goto_if_eq VAR_0x8004, INFERNAPE_OWNER_PLAYER, AncientForest_EventScript_CheckRelicSpace
-	goto AncientForest_EventScript_ConfrontationSpawn
-AncientForest_EventScript_CheckRelicSpace:
+	copyvar VAR_TEMP_2, VAR_RESULT
+	goto_if_eq VAR_TEMP_2, INFERNAPE_OWNER_NONE, AncientForest_EventScript_OpeningAbort
+	goto_if_ne VAR_TEMP_2, INFERNAPE_OWNER_PLAYER, AncientForest_EventScript_ConfrontationSpawn
 	setvar VAR_0x8005, TRAINER_RILLABOOM
 	checktrainerflag VAR_0x8005
-	goto_if TRUE, AncientForest_EventScript_CheckRelicSpaceFlag
+	goto_if TRUE, AncientForest_EventScript_ConfrontationSpawn
 	checkitemspace ITEM_INFERNAPE_RELIC
 	goto_if_eq VAR_RESULT, FALSE, AncientForest_EventScript_BagFull
+	special InfernapeStory_HasPlayerInfernapeSpecial
+	goto_if_eq VAR_RESULT, FALSE, AncientForest_EventScript_NoInfernape
 	goto AncientForest_EventScript_ConfrontationSpawn
-AncientForest_EventScript_CheckRelicSpaceFlag:
-	checkitemspace ITEM_INFERNAPE_RELIC
-	goto_if_eq VAR_RESULT, FALSE, AncientForest_EventScript_BagFull
+
+AncientForest_EventScript_NoInfernape::
+	msgbox AncientForest_Text_NoInfernape, MSGBOX_DEFAULT
+	closemessage
+	cinematic_move LOCALID_PLAYER, Cinematic_Movement_StepDown2
+	releaseall
+	end
+
 AncientForest_EventScript_BagFull::
 	msgbox AncientForest_Text_BagFull, MSGBOX_DEFAULT
 	closemessage
@@ -137,13 +142,16 @@ AncientForest_EventScript_BagFull::
 AncientForest_EventScript_ConfrontationSpawn::
 	call Common_EventScript_SetupRivalGfxId
 	call Common_EventScript_SetupThirdTrainerCameo
+	special SpawnCameraObject
+	applymovement LOCALID_CAMERA, AncientForest_Movement_CameraPanUp2
+	waitmovement 0
 	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_BLUE, FLAG_HIDE_ANCIENT_FOREST_BLUE, 15, 12
 	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_THIRD, FLAG_HIDE_ANCIENT_FOREST_THIRD, 16, 12
-	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_OWNER_MON, FLAG_HIDE_ANCIENT_FOREST_OWNER_MON, 17, 10
-	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_RILLABOOM, FLAG_HIDE_ANCIENT_FOREST_RILLABOOM, 18, 8
+	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_OWNER_MON, FLAG_HIDE_ANCIENT_FOREST_OWNER_MON, 17, 11
+	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_RILLABOOM, FLAG_HIDE_ANCIENT_FOREST_RILLABOOM, 18, 10
 	setvar VAR_0x8005, TRAINER_RILLABOOM
 	checktrainerflag VAR_0x8005
-	goto_if TRUE, AncientForest_EventScript_AfterBattle
+	goto_if TRUE, AncientForest_EventScript_ConfrontationSkip
 	playbgm MUS_ENCOUNTER_INTENSE, FALSE
 	playmoncry SPECIES_RILLABOOM, CRY_MODE_ENCOUNTER
 	waitmoncry
@@ -154,61 +162,78 @@ AncientForest_EventScript_ConfrontationSpawn::
 	call AncientForest_EventScript_StartBattle
 	end
 
-AncientForest_EventScript_StartBattle::
-	goto_if_eq VAR_0x8004, INFERNAPE_OWNER_PLAYER, AncientForest_EventScript_BattleSolo
-	goto_if_eq VAR_0x8004, INFERNAPE_OWNER_BLUE, AncientForest_EventScript_BattleBlue
-	checkplayergender
-	goto_if_eq VAR_RESULT, MALE, AncientForest_EventScript_BattleLeaf
-	goto AncientForest_EventScript_BattleRed
+AncientForest_EventScript_ConfrontationSkip::
+	special RemoveCameraObject
+	goto AncientForest_EventScript_AfterBattle
 
+AncientForest_EventScript_StartBattle::
+	call Common_EventScript_SetupRivalGfxId
+	call Common_EventScript_SetupThirdTrainerCameo
+	goto_if_eq VAR_TEMP_2, INFERNAPE_OWNER_PLAYER, AncientForest_EventScript_BattleSolo
+	goto AncientForest_EventScript_NpcVictory
+
+@ Player owns Infernape: restricted one-on-one battle (Infernape vs Rillaboom).
 AncientForest_EventScript_BattleSolo::
+	special RemoveCameraObject
+	special InfernapeStory_ArmDuelBattleSpecial
 	trainerbattle_no_intro TRAINER_RILLABOOM, AncientForest_Text_RillaboomDefeated
 	setvar VAR_0x8005, TRAINER_RILLABOOM
 	checktrainerflag VAR_0x8005
 	goto_if FALSE, AncientForest_EventScript_SoloLost
 	goto AncientForest_EventScript_AfterBattle
 
-AncientForest_EventScript_BattleBlue::
-	multi_2_vs_1 TRAINER_RILLABOOM, AncientForest_Text_RillaboomDefeated, PARTNER_BLUE_STORY
-	goto_if_ne VAR_RESULT, 1, AncientForest_EventScript_MultiLost
-	goto AncientForest_EventScript_AfterBattle
-
-AncientForest_EventScript_BattleLeaf::
-	multi_2_vs_1 TRAINER_RILLABOOM, AncientForest_Text_RillaboomDefeated, PARTNER_LEAF_STORY
-	goto_if_ne VAR_RESULT, 1, AncientForest_EventScript_MultiLost
-	goto AncientForest_EventScript_AfterBattle
-
-AncientForest_EventScript_BattleRed::
-	multi_2_vs_1 TRAINER_RILLABOOM, AncientForest_Text_RillaboomDefeated, PARTNER_RED_STORY
-	goto_if_ne VAR_RESULT, 1, AncientForest_EventScript_MultiLost
-	goto AncientForest_EventScript_AfterBattle
-
 AncientForest_EventScript_SoloLost::
-	releaseall
-	end
-
-@ Multi battle losses return to the field without a whiteout. Put the player
-@ outside the trigger line and leave the state at 1 so the battle can retry.
-AncientForest_EventScript_MultiLost::
 	playbgm MUS_PETALBURG_WOODS, FALSE
-	cinematic_despawn_actor LOCALID_ANCIENT_FOREST_RILLABOOM, FLAG_HIDE_ANCIENT_FOREST_RILLABOOM
-	cinematic_despawn_actor LOCALID_ANCIENT_FOREST_BLUE, FLAG_HIDE_ANCIENT_FOREST_BLUE
-	cinematic_despawn_actor LOCALID_ANCIENT_FOREST_THIRD, FLAG_HIDE_ANCIENT_FOREST_THIRD
-	cinematic_despawn_actor LOCALID_ANCIENT_FOREST_OWNER_MON, FLAG_HIDE_ANCIENT_FOREST_OWNER_MON
-	msgbox AncientForest_Text_MultiLost, MSGBOX_DEFAULT
-	closemessage
-	cinematic_move LOCALID_PLAYER, Cinematic_Movement_StepDown2
 	releaseall
 	end
 
-@ Phase F-G: the relic is discovered BEFORE reconciliation. Only then does the
-@ reigning Infernape lift Rillaboom to its feet and shake hands.
+@ Blue or the third trainer owns Infernape: short overworld victory cinematic.
+@ The trainer-owned Infernape, never the reigning champion, fights Rillaboom here.
+AncientForest_EventScript_NpcVictory::
+	playmoncry SPECIES_INFERNAPE, CRY_MODE_ENCOUNTER
+	waitmoncry
+	applymovement LOCALID_ANCIENT_FOREST_OWNER_MON, AncientForest_Movement_OwnerAttacks
+	waitmovement 0
+	playse SE_M_FIRE_PUNCH
+	cinematic_flash_white
+	cinematic_shake 3, 3, 10, 3
+	applymovement LOCALID_ANCIENT_FOREST_RILLABOOM, AncientForest_Movement_RillaboomStruck
+	waitmovement 0
+	playmoncry SPECIES_RILLABOOM, CRY_MODE_ENCOUNTER
+	waitmoncry
+	msgbox AncientForest_Text_NpcStrike, MSGBOX_DEFAULT
+	closemessage
+	playse SE_M_DOUBLE_SLAP
+	cinematic_flash_white
+	cinematic_shake 3, 3, 10, 3
+	applymovement LOCALID_ANCIENT_FOREST_OWNER_MON, Common_Movement_WalkInPlaceFasterRight
+	applymovement LOCALID_ANCIENT_FOREST_RILLABOOM, AncientForest_Movement_RillaboomStruck
+	waitmovement 0
+	playmoncry SPECIES_RILLABOOM, CRY_MODE_ENCOUNTER
+	waitmoncry
+	msgbox AncientForest_Text_RillaboomFalls, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_ANCIENT_FOREST_OWNER_MON, AncientForest_Movement_OwnerReturns
+	waitmovement 0
+	playmoncry SPECIES_INFERNAPE, CRY_MODE_NORMAL
+	waitmoncry
+	cinematic_sparkle 17, 11
+	call AncientForest_EventScript_SayOwnerVictory
+	setvar VAR_0x8005, TRAINER_RILLABOOM
+	settrainerflag VAR_0x8005
+	playbgm MUS_PETALBURG_WOODS, FALSE
+	special RemoveCameraObject
+	goto AncientForest_EventScript_RelicReveal
+
+@ The relic is discovered BEFORE reconciliation. Only then does the reigning
+@ Infernape approach, lift Rillaboom, and shake its hand.
 AncientForest_EventScript_AfterBattle::
 	settrainerflag TRAINER_RILLABOOM
 	playbgm MUS_PETALBURG_WOODS, FALSE
 	msgbox AncientForest_Text_RillaboomFalls, MSGBOX_DEFAULT
 	closemessage
-	cinematic_sparkle 18, 7
+AncientForest_EventScript_RelicReveal::
+	cinematic_sparkle 16, 11
 	cinematic_flash_white
 	playfanfare MUS_OBTAIN_ITEM
 	waitfanfare
@@ -218,11 +243,11 @@ AncientForest_EventScript_AfterBattle::
 	msgbox AncientForest_Text_RelicSource, MSGBOX_DEFAULT
 	closemessage
 	special InfernapeStory_GetOwnerSpecial
-	copyvar VAR_0x8004, VAR_RESULT
+	copyvar VAR_TEMP_2, VAR_RESULT
 	special InfernapeStory_AwardRelicSpecial
 	goto_if_eq VAR_RESULT, FALSE, AncientForest_EventScript_BagFull
-	goto_if_eq VAR_0x8004, INFERNAPE_OWNER_PLAYER, AncientForest_EventScript_RelicToPlayer
-	goto_if_eq VAR_0x8004, INFERNAPE_OWNER_BLUE, AncientForest_EventScript_RelicBlueText
+	goto_if_eq VAR_TEMP_2, INFERNAPE_OWNER_PLAYER, AncientForest_EventScript_RelicToPlayer
+	goto_if_eq VAR_TEMP_2, INFERNAPE_OWNER_BLUE, AncientForest_EventScript_RelicBlueText
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, AncientForest_EventScript_RelicLeafText
 	goto AncientForest_EventScript_RelicRedText
@@ -248,7 +273,7 @@ AncientForest_EventScript_RelicRedText::
 	goto AncientForest_EventScript_Reconciliation
 
 AncientForest_EventScript_Reconciliation::
-	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_INFERNAPE, FLAG_HIDE_ANCIENT_FOREST_INFERNAPE, 14, 8
+	cinematic_spawn_actor LOCALID_ANCIENT_FOREST_INFERNAPE, FLAG_HIDE_ANCIENT_FOREST_INFERNAPE, 15, 10
 	applymovement LOCALID_ANCIENT_FOREST_INFERNAPE, AncientForest_Movement_ChampionApproach
 	waitmovement 0
 	playmoncry SPECIES_INFERNAPE, CRY_MODE_ENCOUNTER
@@ -262,7 +287,7 @@ AncientForest_EventScript_Reconciliation::
 	applymovement LOCALID_ANCIENT_FOREST_INFERNAPE, Common_Movement_WalkInPlaceFasterRight
 	applymovement LOCALID_ANCIENT_FOREST_RILLABOOM, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
-	cinematic_sparkle 18, 8
+	cinematic_sparkle 18, 10
 	cinematic_flash_white
 	call Cinematic_EventScript_FlashAndShake
 	playmoncry SPECIES_INFERNAPE, CRY_MODE_NORMAL
@@ -297,7 +322,8 @@ AncientForest_EventScript_InfernapeObject::
 	release
 	end
 
-@ Shared dialogue branches.
+@ Shared dialogue branches. Red is the male player, Leaf the female player.
+@ Blue is always the rival. The third trainer is Leaf when Red is played, Red when Leaf is played.
 AncientForest_EventScript_SayThirdLine::
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, AncientForest_EventScript_SayThirdLineLeaf
@@ -310,8 +336,8 @@ AncientForest_EventScript_SayThirdLineLeaf::
 	return
 
 AncientForest_EventScript_SayOwnerBurstOut::
-	goto_if_eq VAR_0x8004, INFERNAPE_OWNER_PLAYER, AncientForest_EventScript_SayBurstPlayer
-	goto_if_eq VAR_0x8004, INFERNAPE_OWNER_BLUE, AncientForest_EventScript_SayBurstBlue
+	goto_if_eq VAR_TEMP_2, INFERNAPE_OWNER_PLAYER, AncientForest_EventScript_SayBurstPlayer
+	goto_if_eq VAR_TEMP_2, INFERNAPE_OWNER_BLUE, AncientForest_EventScript_SayBurstBlue
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, AncientForest_EventScript_SayBurstLeaf
 	msgbox AncientForest_Text_BurstOutRed, MSGBOX_DEFAULT
@@ -342,8 +368,8 @@ AncientForest_EventScript_SayThirdReactsLeaf::
 	return
 
 AncientForest_EventScript_SayOwnerAnswers::
-	goto_if_eq VAR_0x8004, INFERNAPE_OWNER_PLAYER, AncientForest_EventScript_SayAnswerPlayer
-	goto_if_eq VAR_0x8004, INFERNAPE_OWNER_BLUE, AncientForest_EventScript_SayAnswerBlue
+	goto_if_eq VAR_TEMP_2, INFERNAPE_OWNER_PLAYER, AncientForest_EventScript_SayAnswerPlayer
+	goto_if_eq VAR_TEMP_2, INFERNAPE_OWNER_BLUE, AncientForest_EventScript_SayAnswerBlue
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, AncientForest_EventScript_SayAnswerLeaf
 	msgbox AncientForest_Text_AnswerRed, MSGBOX_DEFAULT
@@ -362,18 +388,35 @@ AncientForest_EventScript_SayAnswerLeaf::
 	closemessage
 	return
 
+AncientForest_EventScript_SayOwnerVictory::
+	goto_if_eq VAR_TEMP_2, INFERNAPE_OWNER_BLUE, AncientForest_EventScript_SayVictoryBlue
+	checkplayergender
+	goto_if_eq VAR_RESULT, MALE, AncientForest_EventScript_SayVictoryLeaf
+	msgbox AncientForest_Text_NpcVictoryRed, MSGBOX_DEFAULT
+	closemessage
+	return
+AncientForest_EventScript_SayVictoryBlue::
+	msgbox AncientForest_Text_NpcVictoryBlue, MSGBOX_DEFAULT
+	closemessage
+	return
+AncientForest_EventScript_SayVictoryLeaf::
+	msgbox AncientForest_Text_NpcVictoryLeaf, MSGBOX_DEFAULT
+	closemessage
+	return
+
+AncientForest_Movement_CameraPanUp2:
+	walk_up
+	walk_up
+	step_end
+
 AncientForest_Movement_OwnerInfernapeRuns:
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
+	walk_fast_right
 	walk_fast_up
 	walk_fast_up
-	walk_fast_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_right
-	walk_fast_right
 	walk_fast_up
 	step_end
 
@@ -384,9 +427,6 @@ AncientForest_Movement_BlueFollow:
 	walk_right
 	walk_right
 	walk_right
-	walk_right
-	walk_up
-	walk_up
 	step_end
 
 AncientForest_Movement_ThirdFollow:
@@ -396,9 +436,6 @@ AncientForest_Movement_ThirdFollow:
 	walk_right
 	walk_right
 	walk_right
-	walk_right
-	walk_up
-	walk_up
 	step_end
 
 AncientForest_Movement_PlayerFollow:
@@ -410,7 +447,23 @@ AncientForest_Movement_PlayerFollow:
 AncientForest_Movement_ChampionApproach:
 	walk_fast_right
 	walk_fast_right
-	walk_fast_right
+	step_end
+
+AncientForest_Movement_OwnerAttacks:
+	walk_fast_up
+	walk_in_place_faster_right
+	step_end
+
+AncientForest_Movement_OwnerReturns:
+	walk_fast_down
+	walk_in_place_faster_right
+	step_end
+
+AncientForest_Movement_RillaboomStruck:
+	emote_exclamation_mark
+	delay_16
+	delay_16
+	walk_in_place_faster_left
 	step_end
 
 AncientForest_Movement_RillaboomRises:
@@ -429,33 +482,19 @@ AncientForest_Text_BirchTask:
 	.string "BLUE: PROF. BIRCH asked the three of\n"
 	.string "us to survey the ANCIENT FOREST\l"
 	.string "beyond ROUTE 121.\p"
-	.string "Stay alert. This place is old.$"
+	.string "Stay close. This place is old.$"
 
 AncientForest_Text_ThirdTaskLeaf:
-	.string "LEAF: Two POKéMON territories,\n"
-	.string "right? I can feel eyes on us.$"
+	.string "LEAF: The warden told us to stay on\n"
+	.string "the path. I can feel eyes on us.$"
 
 AncientForest_Text_ThirdTaskRed:
-	.string "RED: Two POKéMON territories,\n"
-	.string "right? I can feel eyes on us.$"
+	.string "RED: The warden told us to stay on\n"
+	.string "the path. I can feel eyes on us.$"
 
-AncientForest_Text_TwoTerritories:
-	.string "The trees divide the forest in two.\p"
-	.string "The west belongs to the INFERNAPE\n"
-	.string "line. The east belongs to the\l"
-	.string "RILLABOOM line.$"
-
-AncientForest_Text_InheritedRivalry:
-	.string "Each generation raises a new champion.\n"
-	.string "The title and the old grudge pass\l"
-	.string "down to the next champion.\p"
-	.string "For centuries, the INFERNAPE champion\n"
-	.string "has trespassed east to duel the\l"
-	.string "RILLABOOM champion.$"
-
-AncientForest_Text_BabyHostility:
-	.string "The hostility runs deep.\n"
-	.string "Even CHIMCHAR and GROOKEY inherit it.$"
+AncientForest_Text_Threshold:
+	.string "The three trainers step past the\n"
+	.string "gateway. The air is still and old.$"
 
 AncientForest_Text_BurstOutPlayer:
 	.string "Your INFERNAPE burst out of its\n"
@@ -503,18 +542,27 @@ AncientForest_Text_AnswerBlue:
 
 AncientForest_Text_AnswerLeaf:
 	.string "LEAF: My INFERNAPE has to answer\n"
-	.string "this. We fight together!$"
+	.string "this. I believe in it!$"
 
 AncientForest_Text_AnswerRed:
 	.string "RED: My INFERNAPE has to answer\n"
-	.string "this. We fight together!$"
+	.string "this. I believe in it!$"
 
 AncientForest_Text_RillaboomDefeated:
-	.string "RILLABOOM: ..."
+	.string "RILLABOOM: ...$"
 
-AncientForest_Text_MultiLost:
-	.string "The reigning RILLABOOM holds its\n"
-	.string "ground. You are pushed back.$"
+AncientForest_Text_NpcStrike:
+	.string "The trainer's INFERNAPE strikes!\n"
+	.string "RILLABOOM staggers under the blow!$"
+
+AncientForest_Text_NpcVictoryBlue:
+	.string "BLUE: My INFERNAPE stands victorious!$"
+
+AncientForest_Text_NpcVictoryLeaf:
+	.string "LEAF: My INFERNAPE stands victorious!$"
+
+AncientForest_Text_NpcVictoryRed:
+	.string "RED: My INFERNAPE stands victorious!$"
 
 AncientForest_Text_RillaboomFalls:
 	.string "The reigning RILLABOOM sinks to\n"
@@ -528,8 +576,10 @@ AncientForest_Text_RelicDiscovered:
 AncientForest_Text_RelicSource:
 	.string "The relic pulses with old power.\n"
 	.string "Its resonance washes over the\l"
-	.string "forest. The centuries of hate\l"
-	.string "begin to lift from both lineages.$"
+	.string "forest. The relic was the source\l"
+	.string "of the centuries-old hostility.\p"
+	.string "The hate begins to lift from\n"
+	.string "both lineages.$"
 
 AncientForest_Text_RelicPlayerGot:
 	.string "You obtained the INFERNAPE RELIC!$"
@@ -573,3 +623,7 @@ AncientForest_Text_InfernapePeace:
 AncientForest_Text_BagFull:
 	.string "Your BAG is full.\n"
 	.string "Make room before the duel can begin.$"
+
+AncientForest_Text_NoInfernape:
+	.string "Your INFERNAPE is not able to fight.\n"
+	.string "Heal it before facing RILLABOOM.$"

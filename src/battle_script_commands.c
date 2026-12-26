@@ -1,5 +1,6 @@
 #include "global.h"
 #include "battle.h"
+#include "infernape_story.h"
 #include "battle_hold_effects.h"
 #include "battle_message.h"
 #include "battle_anim.h"
@@ -1971,10 +1972,25 @@ static void Cmd_getexp(void)
     }
 }
 
+static bool32 IsInfernapeDuelPlayerBattler(enum BattlerId battler)
+{
+    return HasAnyBattleFlags(BATTLE_TYPE_INFERNAPE_DUEL)
+        && GetBattlerSide(battler) == B_SIDE_PLAYER;
+}
+
 static u32 CountAliveMonsForBattlerSide(enum BattlerId battler)
 {
     u32 aliveMons = 0;
     struct Pokemon *party = GetBattlerParty(battler);
+
+    if (IsInfernapeDuelPlayerBattler(battler))
+    {
+        u8 slot = InfernapeStory_GetPlayerInfernapeSlot();
+
+        if (slot == INFERNAPE_PARTY_SLOT_NONE)
+            return 0;
+        return IsMonValidAndAliveForBattle(&party[slot]) ? 1 : 0;
+    }
 
     for (enum PartySlot slot = 0; slot < PARTY_SIZE; slot++)
     {
@@ -2005,6 +2021,15 @@ bool32 NoAliveMonsForBattlerSide(enum BattlerId battler)
 
 static u32 DoesPartyHaveBattleReadyMons(enum BattleTrainer trainer)
 {
+    if (trainer == B_TRAINER_PLAYER && HasAnyBattleFlags(BATTLE_TYPE_INFERNAPE_DUEL))
+    {
+        u8 slot = InfernapeStory_GetPlayerInfernapeSlot();
+
+        if (slot == INFERNAPE_PARTY_SLOT_NONE)
+            return FALSE;
+        return IsMonValidAndAliveForBattle(&gParties[trainer][slot]);
+    }
+
     for (enum PartySlot i = PARTY_SLOT_0; i < PARTY_SIZE; i++)
     {
         struct Pokemon mon = gParties[trainer][i];
@@ -2856,6 +2881,10 @@ bool32 CanBattlerSwitch(enum BattlerId battler)
 bool32 HasBattlerViablePartyMonsForSwitch(enum BattlerId battler)
 {
     s32 lastMonId;
+
+    if (IsInfernapeDuelPlayerBattler(battler))
+        return FALSE;
+
     enum BattlerId battlerIn1, battlerIn2;
     struct Pokemon *party = GetBattlerParty(battler);
 
@@ -3074,7 +3103,8 @@ static void Cmd_openpartyscreen(void)
         {
             gBattlescriptCurrInstr = cmd->nextInstr;
         }
-        else if (HasNoMonsToSwitch(battler, PARTY_SLOT_NONE, PARTY_SLOT_NONE))
+        else if (HasNoMonsToSwitch(battler, PARTY_SLOT_NONE, PARTY_SLOT_NONE)
+              || IsInfernapeDuelPlayerBattler(battler))
         {
             gAbsentBattlerFlags |= 1u << battler;
             gHitMarker &= ~HITMARKER_FAINTED(battler);

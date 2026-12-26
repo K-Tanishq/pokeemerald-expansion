@@ -2,9 +2,14 @@
 #include "infernape_story.h"
 #include "event_data.h"
 #include "item.h"
+#include "pokemon.h"
 #include "starter_ownership.h"
 #include "constants/flags.h"
 #include "constants/items.h"
+#include "constants/opponents.h"
+#include "constants/species.h"
+
+static bool32 sInfernapeDuelBattleRequested = FALSE;
 
 u16 InfernapeStory_GetOwner(void)
 {
@@ -44,6 +49,17 @@ bool32 InfernapeStory_AwardRelic(void)
     return FALSE;
 }
 
+u8 InfernapeStory_GetPlayerInfernapeSlot(void)
+{
+    for (u8 i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES, NULL) == SPECIES_INFERNAPE
+         && IsMonValidAndAliveForBattle(&gParties[B_TRAINER_PLAYER][i]))
+            return i;
+    }
+    return INFERNAPE_PARTY_SLOT_NONE;
+}
+
 void InfernapeStory_GetOwnerSpecial(void)
 {
     gSpecialVar_Result = InfernapeStory_GetOwner();
@@ -52,4 +68,28 @@ void InfernapeStory_GetOwnerSpecial(void)
 void InfernapeStory_AwardRelicSpecial(void)
 {
     gSpecialVar_Result = InfernapeStory_AwardRelic();
+}
+
+void InfernapeStory_HasPlayerInfernapeSpecial(void)
+{
+    gSpecialVar_Result = (InfernapeStory_GetPlayerInfernapeSlot() != INFERNAPE_PARTY_SLOT_NONE);
+}
+
+void InfernapeStory_ArmDuelBattleSpecial(void)
+{
+    sInfernapeDuelBattleRequested = TRUE;
+}
+
+bool32 InfernapeStory_ConsumeDuelBattleFlag(u16 opponentA)
+{
+    bool32 requested = sInfernapeDuelBattleRequested && opponentA == TRAINER_RILLABOOM;
+
+    sInfernapeDuelBattleRequested = FALSE;
+    return requested;
+}
+
+void InfernapeStory_ClearPlayerPartySpecial(void)
+{
+    ZeroPlayerPartyMons();
+    gSpecialVar_Result = TRUE;
 }
